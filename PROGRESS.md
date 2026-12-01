@@ -4,6 +4,68 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 1 — All content, static (overnight run, 2 Dec 2026)
+
+### Status: done on `overnight-build`. Not merged, not pushed.
+
+### Done
+- **`src/content/site.ts`** now holds every piece of home-page copy from SPEC §5–§6 (hero, Signal → Value, about, experience +
+  leadership, work, hackathons, publications, skills, contact), plus `wizex.productLive = false`, `kidsMart.underConstruction`,
+  `kidsMart.stages` and the Run → Build skill relations Phase 3 will use. Components hard-code no copy.
+- **Layout:** full-width hero → full-width Signal → Value → two columns on desktop ≥1024px (sticky left column with name,
+  tagline, section nav that marks the section in view, socials; content on the right) → full-width contact. Single column on phones.
+- **Sections:** `Hero`, `SignalToValue`, `Sidebar`, `About`, `Experience`, `Work` (`CaseStudyCard` ×3, `ProjectCard` ×4),
+  `Hackathons`, `Publications`, `Skills`, `Contact`, plus small `Icon`, `Accent`, `Rich`, `SectionHeading`, `ConstructionTape` parts.
+- **Hero:** added GitHub / LinkedIn / email icon links and the `scroll` cue (1px line, CSS only).
+- **Signal → Value:** static version, which is also the reduced-motion end state. Desktop: 5 nodes in a horizontal flow joined by a
+  sunset edge. Mobile: vertical flow with a line down the left. It's a real `<ol>`, so screen readers get the five steps in order.
+- **Case-study cards:**
+  - wizechat: inbox screenshot cropped to the chat area (`sips`, from `assets-inbox`), with the WhatsApp customer view overlapping in a phone frame, plus the wizechat logo (white fills → `currentColor`)
+  - Kids Mart: building photo with a light grade and the on-palette construction tape across the lower-left corner
+  - Domain adaptation: before/after t-SNE (cloned from `RonnMath03/UDA-mfdwc-wavelet_features`) on a light "paper" frame in both themes
+  All images go through `astro:assets` (WebP, responsive widths, lazy). Biggest image shipped: ~48 kB.
+- **Contact:** the email button copies the address and shows a "Copied" toast (`aria-live`). If the Clipboard API is missing, it falls back to `mailto:`.
+  There's also a separate "Open in mail app" link. LinkedIn, GitHub and Résumé PDF buttons.
+- **Tokens:** added theme-invariant tokens (`--screen-bg`, `--device`, `--paper`, `--paper-line`, `--paper-ink`, `--fixed-ink`,
+  `--fixed-parchment`) so components still use no raw hex. Shared `.btn`, `.chip`, `.tag`, `.pill-link`, `.card`, `.sr-only` live in `global.css`.
+- **Scripts:** `npm run shots` now scrolls the page so lazy images load before the full-page shot. It also saves viewport-height
+  slices (`*-full-NN.png`) for review at full resolution. `check-theme.mjs` now also tests copy-to-clipboard (email copied, toast, no navigation).
+
+### Verification
+- `npx astro check` ✓ (0 errors, 0 warnings, 0 hints) · `npm run build` ✓
+- `node scripts/check-theme.mjs`: **14/14 pass** (no-flash, toggle, persistence, menu, copy-to-clipboard).
+- Screenshots in `.screenshots/phase-1/` (390×844 and 1440×900, dark and light) reviewed slice by slice. What I fixed after looking:
+  - wizechat card: the contact-panel avatar peeked out above the phone, and the logo chip covered a bubble. The screenshot is now cropped, the panel faded behind the phone, and the bottom edge faded.
+  - Kids Mart photo: re-framed so the "Kids Mart" sign is visible
+  - t-SNE card: on mobile it was a 4:3 box with a large empty band. It now sizes to its content.
+  - Skills: removed the dangling "·" separators at line ends (clipped leading-separator technique)
+  - Missing space in "WizeX · BigBytes LLP"; straight apostrophes in the hero sub are now curly
+- **Lighthouse (home, preview build):** mobile: Performance 100 · Accessibility 100 · Best Practices 100 · SEO 100.
+  Desktop: 100 · 100 · 100 · 100.
+- Home JS: still only small inline module scripts (theme, menu, section-in-view, copy). No external bundle. No `TODO` in the built HTML.
+
+### Decisions made overnight
+- **Case-study links hidden until Phase 4:** `caseStudiesPublished = false` in `site.ts`. Cards say "Full case study coming soon"
+  instead of linking to pages that don't exist yet, and the experience row's "Case study" link is hidden. Phase 4 flips the flag.
+- **Section headings** use a mono label style ("01 — About") instead of big headings, so I didn't have to write new copy. Only
+  Signal → Value and Contact have display headings, both from SPEC.
+- **Signal → Value node values:** SPEC's one-line metrics are split into big number + label + small detail, e.g.
+  Signal = "10 scenes / Audio from 6 devices / DCASE TAU 2020". Same facts, no new ones.
+- **Experience tags** are always visible for now (hover-reveal is motion, so it waits for Phase 3). They only use tools and skills
+  named in SPEC for that role.
+- **Construction tape** is static for now. The slow marquee comes in Phase 3, with motion.
+- **Sustania** has no image on the home page. Compact project rows are text-only for consistency, and Sustania is styled the quietest.
+- The research repo was cloned into `.overnight/clones/` (gitignored). Only the two t-SNE PNGs were copied into `src/assets/work/`.
+
+### TODO(Ron)
+- Review the cropped wizechat inbox image (`src/assets/work/wizechat-inbox-chat.png`). It shows your own test conversation only.
+- Everything under Phase 0 TODO(Ron) still applies (push the tag, merge, approve the light amber).
+
+### Next
+- Phase 2: hero waveform (SPEC §10).
+
+---
+
 ## Phase 0 — Clean slate & skeleton (overnight run, 2 Dec 2026)
 
 ### Status: done on `overnight-build`. Not merged, not pushed (Ron reviews in the morning).
