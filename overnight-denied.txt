@@ -1,0 +1,13 @@
+# Always blocked, even if an allow rule matches.
+Bash(git push*)
+Bash(git merge*)
+Bash(git rebase*)
+Bash(git reset --hard*)
+Bash(git clean*)
+Bash(git checkout main*)
+Bash(git switch main*)
+Bash(sudo *)
+Bash(rm -rf ~*)
+Bash(rm -rf /*)
+Bash(rm -rf ..*)
+Bash(rm -rf .git*)
