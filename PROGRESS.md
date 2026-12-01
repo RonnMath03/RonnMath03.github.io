@@ -187,3 +187,5 @@ A first overnight attempt had no shell permissions and left the files on disk un
 PHASE 0: DONE — Astro 7 + Tailwind 4 skeleton, tokens, fonts, no-flash theme toggle, nav/footer, placeholder home, deploy workflow, shots/Lighthouse scripts; build, check and Lighthouse 100s pass (tag old-site-2024 created locally, not pushed)
 
 PHASE 1: DONE — all home sections built static and responsive from site.ts (hero links, Signal → Value flow, sticky sidebar, about, experience, case-study + project cards, hackathons, publications, skills, contact with copy-to-clipboard); check/build pass, smoke tests 14/14, Lighthouse 100s mobile + desktop
+
+PHASE 2: DONE — hero canvas waveform (idle breathing, pointer/touch swell with spectrogram dots, scroll calm-and-converge, off-screen/hidden-tab pause, DPR ≤ 2, static under reduced motion) + staggered headline entrance; check/build pass, hero tests 23/23, Lighthouse 100s mobile + desktop, home JS 2.1 kB gz
