@@ -91,6 +91,17 @@ try {
   expect('menu closed on Esc', await m.isVisible('#mobile-menu'), false);
   expect('focus back on button', await m.evaluate(() => document.activeElement?.hasAttribute('data-menu-btn')), true);
   await mctx.close();
+
+  // 4. Contact email button copies the address and shows the "Copied" toast.
+  const cctx = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+  const c = await cctx.newPage();
+  await c.goto(BASE);
+  await c.click('[data-copy-email]');
+  await c.waitForTimeout(100);
+  expect('email copied', await c.evaluate(() => navigator.clipboard.readText()), 'ronnmathewsino@gmail.com');
+  expect('toast says Copied', await c.textContent('[data-toast]'), 'Copied');
+  expect('stayed on page (no mailto navigation)', c.url().startsWith(BASE), true);
+  await cctx.close();
 } finally {
   await browser.close();
   stop();

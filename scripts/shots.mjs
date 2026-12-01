@@ -93,7 +93,35 @@ try {
         await page.evaluate(() => document.fonts.ready);
         const base = `${outDir}/${p.name}-${vp.name}-${theme}`;
         await page.screenshot({ path: `${base}.png` });
+        // Scroll through once so lazy images load, then wait for them before the full-page shot.
+        await page.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+            window.scrollTo(0, y);
+            await new Promise((r) => setTimeout(r, 60));
+          }
+          await Promise.all(
+            [...document.images].map((img) =>
+              img.complete
+                ? null
+                : new Promise((r) => {
+                    img.addEventListener('load', r, { once: true });
+                    img.addEventListener('error', r, { once: true });
+                  }),
+            ),
+          );
+          window.scrollTo(0, 0);
+        });
+        await page.waitForTimeout(150);
         await page.screenshot({ path: `${base}-full.png`, fullPage: true });
+        // Slices of the full page at viewport height, for reviewing at real resolution.
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        for (let i = 0, y = 0; y < height; i++, y += vp.height) {
+          await page.screenshot({
+            path: `${base}-full-${String(i).padStart(2, '0')}.png`,
+            fullPage: true,
+            clip: { x: 0, y, width: vp.width, height: Math.min(vp.height, height - y) },
+          });
+        }
         console.log(`saved ${base}.png`);
         // Mobile menu, open (once per theme, on the home page).
         if (vp.name === 'mobile' && p.path === '/') {
