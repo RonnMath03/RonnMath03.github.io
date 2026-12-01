@@ -64,3 +64,5 @@ A first overnight attempt had no shell permissions and left the files on disk un
 - Phase 1: all content, static (SPEC §10).
 
 ---
+
+PHASE 0: DONE — Astro 7 + Tailwind 4 skeleton, tokens, fonts, no-flash theme toggle, nav/footer, placeholder home, deploy workflow, shots/Lighthouse scripts; build, check and Lighthouse 100s pass (tag old-site-2024 created locally, not pushed)
