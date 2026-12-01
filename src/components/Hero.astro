@@ -1,16 +1,37 @@
 ---
-// Hero (SPEC §5.1). Phase 1: static copy. The canvas waveform arrives in Phase 2.
-import { hero, links, socials, ui } from '../content/site';
-import Accent from './Accent.astro';
+// Hero (SPEC §5.1): living waveform canvas + word-by-word headline entrance.
+// The headline is split into words here, at build time, and the entrance is a CSS animation, so the text is in
+// the HTML from the first paint (no JS needed to show it, no re-layout when a script splits it).
+import { hero, links, socials, splitAccent, ui } from '../content/site';
 import Icon from './Icon.astro';
+
+// "Tech that *works* for the business." → [{ word, accent }], spaces handled in the markup.
+const words = splitAccent(hero.headline).flatMap((part) =>
+  part.text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => ({ word, accent: part.accent })),
+);
 ---
 
-<section id="hero" class="hero" aria-labelledby="hero-title">
+<section id="hero" class="hero" aria-labelledby="hero-title" data-hero>
+  <canvas class="wave" aria-hidden="true" data-hero-wave></canvas>
   <div class="inner">
-    <p class="label eyebrow">{hero.eyebrow}</p>
-    <h1 id="hero-title"><Accent text={hero.headline} /></h1>
-    <p class="sub">{hero.sub}</p>
-    <p class="status label">
+    <p class="label eyebrow enter" style="--d: 0ms">{hero.eyebrow}</p>
+    <h1 id="hero-title">
+      {
+        words.map((w, i) => (
+          <>
+            {i > 0 && ' '}
+            <span class:list={['w', { accent: w.accent }]} style={`--d: ${80 + i * 40}ms`}>
+              {w.word}
+            </span>
+          </>
+        ))
+      }
+    </h1>
+    <p class="sub enter" style={`--d: ${120 + words.length * 40}ms`}>{hero.sub}</p>
+    <p class="status label enter" style={`--d: ${180 + words.length * 40}ms`}>
       <span class="dot" aria-hidden="true"></span>
       <span class="status-text">
         {
@@ -23,7 +44,7 @@ import Icon from './Icon.astro';
         }
       </span>
     </p>
-    <div class="ctas">
+    <div class="ctas enter" style={`--d: ${240 + words.length * 40}ms`}>
       <a href={hero.ctaPrimary.href} class="btn btn-primary">
         {hero.ctaPrimary.label}
         <Icon name="arrow-right" size={16} />
@@ -55,18 +76,78 @@ import Icon from './Icon.astro';
   </a>
 </section>
 
+<script>
+  import { initHeroWaveform } from '../scripts/hero-waveform';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-wave]');
+  if (hero && canvas) initHeroWaveform(hero, canvas);
+</script>
+
 <style>
   .hero {
+    /* Height of the band the waveform lives in, at the bottom of the hero. */
+    --wave-h: clamp(220px, 40svh, 420px);
     position: relative;
     min-height: calc(100svh - 64px);
     display: grid;
     align-items: center;
+    overflow: hidden;
+  }
+  .wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: var(--wave-h);
+    pointer-events: none;
+    /* Fade the top so swells rising behind the copy stay quiet. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 48%);
+    mask-image: linear-gradient(to bottom, transparent 0%, black 48%);
+    opacity: 0;
+    transition: opacity 900ms var(--ease-out);
+  }
+  .wave:global(.is-ready) {
+    opacity: 1;
   }
   .inner {
+    position: relative;
+    z-index: 1;
     max-width: 1200px;
     width: 100%;
     margin-inline: auto;
-    padding: var(--space-12) var(--space-3);
+    padding: var(--space-8) var(--space-3) calc(var(--wave-h) * 0.55);
+  }
+
+  /* Entrance: words rise + fade (40 ms stagger), then the rest of the copy follows. Plays once, on load. */
+  .w {
+    display: inline-block;
+    animation: word-in 800ms var(--ease-out) var(--d) both;
+  }
+  .enter {
+    animation: copy-in 700ms var(--ease-out) var(--d) both;
+  }
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+    }
+  }
+  @keyframes copy-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w,
+    .enter {
+      animation: none;
+    }
+    .wave {
+      transition: none;
+    }
   }
   .eyebrow {
     margin: 0 0 var(--space-3);
@@ -188,8 +269,11 @@ import Icon from './Icon.astro';
   }
 
   @media (max-width: 767px) {
+    .hero {
+      --wave-h: clamp(180px, 30svh, 260px);
+    }
     .inner {
-      padding: var(--space-8) var(--space-2) var(--space-12);
+      padding: var(--space-6) var(--space-2) calc(var(--wave-h) * 0.5);
     }
     .socials {
       margin-left: 0;
@@ -215,7 +299,8 @@ import Icon from './Icon.astro';
       color: var(--muted);
     }
   }
-  @media (max-height: 700px) {
+  /* Phones: the waveform already says "there's more below", and the cue would sit on top of it. */
+  @media (max-width: 767px), (max-height: 700px) {
     .scroll-cue {
       display: none;
     }
