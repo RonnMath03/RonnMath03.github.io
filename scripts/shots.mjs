@@ -91,6 +91,8 @@ try {
       for (const p of pages) {
         await page.goto(BASE + p.path, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready);
+        // Let entrance animations (hero headline, waveform intro) finish before the first shot.
+        await page.waitForTimeout(1800);
         const base = `${outDir}/${p.name}-${vp.name}-${theme}`;
         await page.screenshot({ path: `${base}.png` });
         // Scroll through once so lazy images load, then wait for them before the full-page shot.
