@@ -4,6 +4,63 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 2 — Hero waveform (overnight run, 2 Dec 2026)
+
+### Status: done on `overnight-build`. Not merged, not pushed.
+
+### Done
+- **`src/scripts/hero-waveform.ts`**: one `<canvas>` in a band at the bottom of the hero. It draws 4 layered lines (two sines + low-frequency
+  value noise, slightly offset), stroked with the sunset gradient built from the `--teal / --amber / --coral` tokens.
+  - **Idle:** slow travel plus a gentle "breathing" amplitude. On load the lines grow from flat to full over ~1.4 s, and the canvas fades in.
+  - **Pointer:** amplitude swells around the pointer's x (Gaussian falloff, smoothed). Inside the swell a fine high-frequency
+    component appears, so it reads as "louder audio". A faint spectrogram-like column of dots is left where the pointer passes and fades over ~1.1 s.
+  - **Touch:** dragging on the hero does the same, using passive touch listeners, so page scrolling stays native.
+  - **Scroll hand-off:** as the hero scrolls away, the amplitude calms and the four lines converge into a single line (fully calm at 70% of the hero).
+  - **Reduced motion:** drawn once, statically. No rAF loop, no pointer or scroll response, and the headline is shown immediately.
+  - **Perf:** DPR capped at 2. The rAF loop runs only while the hero intersects the viewport and the tab is visible. The canvas
+    resizes with a ResizeObserver and repaints on theme toggle (MutationObserver on `data-theme`).
+- **Headline entrance:** words rise + fade with a 40 ms stagger. The eyebrow comes first; sub, status pill and CTAs follow
+  (700 ms, `--ease-out`). Phones hide the `scroll` cue, because it sat on top of the waveform there.
+- **`scripts/check-hero.mjs`**: smoke test for drawing, idle animation, DPR, pointer swell, frame time, scroll, off-screen
+  pause/resume, theme repaint, hidden-tab pause, reduced motion and phone touch drag.
+  `shots.mjs` now waits 1.8 s so the entrance has finished before the first screenshot.
+
+### Verification
+- `npx astro check` ✓ (0 errors, 0 warnings, 0 hints) · `npm run build` ✓
+- `node scripts/check-hero.mjs`: **23/23 pass**. That includes 16.7 ms/frame while animating (headless Chromium), 0 rAF callbacks while
+  off-screen or in a hidden tab, a static canvas under reduced motion, and a 780 px backing store for a 390 px canvas at DPR 3 (cap works).
+- `node scripts/check-theme.mjs`: 14/14 still pass.
+- Screenshots in `.screenshots/phase-2/` (plus interaction shots in `.screenshots/hero/`: pointer swell dark/light, mid-scroll
+  convergence, reduced motion, phone touch drag) reviewed. Fixed after looking: the waveform was too timid on desktop (amplitude 22 → 30 px,
+  back lines a little stronger), the `scroll` cue overlapped the waveform on phones (now hidden below 768px), and the swell's
+  fine detail was a bit spiky (toned down).
+- **Lighthouse (home, preview build):** mobile: Performance 100 · Accessibility 100 · Best Practices 100 · SEO 100.
+  Desktop: 100 · 100 · 100 · 100.
+- **Home JS:** one module, 2.1 kB gzipped.
+
+### Decisions made overnight
+- **No GSAP / SplitText yet.** I used a CSS animation for the headline entrance on words split at build time in `Hero.astro`, instead of SplitText.
+  The visual is the same (words rise + fade, 40 ms stagger, ease-out). The reasons:
+  - the H1 is in the HTML from the first paint (no JS needed to show it, no re-layout when a script splits it)
+  - it runs on the compositor
+  - it keeps LCP and the JS budget intact (~40 kB of GSAP for one entrance)
+  The waveform is a plain rAF loop, and its scroll hand-off reads `scrollY` with a passive listener (this also works with Lenis, which drives native scroll).
+  GSAP + ScrollTrigger come in with Phase 3, where pinning and scrubbing actually need them.
+- The waveform lives in a band at the bottom of the hero (`--wave-h`), not behind the headline, so the copy is never on top of moving
+  lines. The top of the band is masked, so swells that rise towards the CTAs fade out.
+- The headline's accent word keeps its gradient because the `.accent` class sits on the animated word span itself (a gradient-clipped
+  parent with transformed children can go blank in Chromium).
+
+### TODO(Ron)
+- Have a play with the waveform on a real phone (touch drag) and a mid-range Android if you have one. Headless Chromium
+  can't tell me what it feels like.
+- Everything under Phase 0 and Phase 1 TODO(Ron) still applies.
+
+### Next
+- Phase 3: Signal → Value pinned sequence + site-wide motion (SPEC §10).
+
+---
+
 ## Phase 1 — All content, static (overnight run, 2 Dec 2026)
 
 ### Status: done on `overnight-build`. Not merged, not pushed.
