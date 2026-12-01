@@ -1,0 +1,195 @@
+---
+import { meta, links, nav, ui } from '../content/site';
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<header class="site-header">
+  <div class="bar">
+    <a href="/" class="brand label" aria-label={`${meta.name} — home`}>RMS</a>
+
+    <nav aria-label="Primary" class="desktop-nav">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href} class="nav-link">{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <ThemeToggle />
+      <a href={links.resume} class="resume-btn" target="_blank" rel="noopener">{ui.resumeButton}</a>
+      <button
+        type="button"
+        class="menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-btn
+        data-label-open={ui.menuOpen}
+        data-label-close={ui.menuClose}
+        aria-label={ui.menuOpen}
+      >
+        <span class="menu-line"></span>
+        <span class="menu-line"></span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-menu" class="mobile-nav" aria-label="Mobile" data-menu hidden>
+    <ul>
+      {nav.map((item) => (
+        <li><a href={item.href} class="mobile-link">{item.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: var(--space-2) var(--space-3);
+    height: 64px;
+  }
+  .brand {
+    color: var(--text);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+  }
+  .desktop-nav ul {
+    display: flex;
+    gap: var(--space-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-link {
+    font-size: 0.9375rem;
+    color: var(--muted);
+    transition: color var(--dur-ui) var(--ease-out);
+  }
+  .nav-link:hover {
+    color: var(--text);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .resume-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: transform var(--dur-ui-fast) var(--ease-out), opacity var(--dur-ui) var(--ease-out);
+  }
+  .resume-btn:hover {
+    opacity: 0.88;
+  }
+  .resume-btn:active {
+    transform: scale(0.97);
+  }
+
+  .menu-btn {
+    display: none;
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .menu-line {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    height: 1.5px;
+    background: currentColor;
+    border-radius: 1px;
+    transition: transform 250ms var(--ease-out);
+  }
+  .menu-line:first-child {
+    transform: translateY(-3px);
+  }
+  .menu-line:last-child {
+    transform: translateY(3px);
+  }
+  .menu-btn[aria-expanded='true'] .menu-line:first-child {
+    transform: rotate(45deg);
+  }
+  .menu-btn[aria-expanded='true'] .menu-line:last-child {
+    transform: rotate(-45deg);
+  }
+
+  .mobile-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-1) var(--space-3) var(--space-3);
+    display: grid;
+    gap: var(--space-1);
+  }
+  .mobile-link {
+    display: block;
+    padding-block: var(--space-1);
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-display);
+  }
+
+  @media (max-width: 767px) {
+    .desktop-nav {
+      display: none;
+    }
+    .menu-btn {
+      display: inline-block;
+    }
+    .bar {
+      padding-inline: var(--space-2);
+    }
+  }
+  @media (min-width: 768px) {
+    .mobile-nav {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+
+  function setOpen(open: boolean) {
+    if (!btn || !menu) return;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? '');
+    menu.hidden = !open;
+  }
+
+  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      btn.focus();
+    }
+  });
+</script>

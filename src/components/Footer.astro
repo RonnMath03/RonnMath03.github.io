@@ -1,0 +1,58 @@
+---
+import { meta, links, ui } from '../content/site';
+---
+
+<footer class="site-footer">
+  <div class="inner">
+    <p class="label">{ui.footer}</p>
+    <ul class="socials">
+      <li><a href={`mailto:${links.email}`}>Email</a></li>
+      <li><a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href={links.github} target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href={meta.repo} target="_blank" rel="noopener">{ui.footerSource}</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+  }
+  .inner {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: var(--space-4) var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .inner p {
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  .socials {
+    display: flex;
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9375rem;
+  }
+  .socials a {
+    color: var(--muted);
+    transition: color var(--dur-ui) var(--ease-out);
+  }
+  .socials a:hover {
+    color: var(--teal);
+  }
+  @media (max-width: 767px) {
+    .inner {
+      padding-inline: var(--space-2);
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

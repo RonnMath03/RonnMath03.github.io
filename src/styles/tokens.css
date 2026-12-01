@@ -1,0 +1,70 @@
+/* Design tokens — SPEC.md §4. Components use these (or the Tailwind aliases in global.css), never raw hex. */
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b1210;
+  --surface: #121c19;
+  --surface-2: #1a2622;
+  --line: #24332e;
+  --text: #ece6d8;
+  --muted: #9aa69f;
+  --teal: #2f9c95;
+  --teal-deep: #17607a;
+  --amber: #f2a65a;
+  --coral: #e4734f;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f0e6;
+  --surface: #fbf8f2;
+  --surface-2: #ede6d8;
+  --line: #ddd4c3;
+  --text: #14201c;
+  --muted: #5b6660;
+  --teal: #17607a;
+  --teal-deep: #0f4a5e;
+  --amber: #985616; /* SPEC #B8691F darkened for AA text contrast (PROGRESS.md) */
+  --coral: #b5492b;
+}
+
+:root {
+  --sunset: linear-gradient(90deg, var(--teal) 0%, var(--amber) 65%, var(--coral) 100%);
+
+  /* Type */
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --text-body: clamp(1.0625rem, 0.4vw + 0.98rem, 1.125rem); /* 17 → 18px */
+  --text-label: 0.75rem;
+  --text-h1: clamp(2.6rem, 7vw, 6rem);
+  --text-h2: clamp(2rem, 4vw, 3.25rem);
+  --leading-body: 1.6;
+  --tracking-display: -0.02em;
+  --tracking-label: 0.08em;
+  --measure: 68ch;
+
+  /* Spacing — 8px grid */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+  --space-12: 6rem;
+  --space-16: 8rem;
+
+  /* Shape */
+  --radius-card: 16px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-ui: 200ms;
+  --dur-ui-fast: 150ms;
+  --dur-reveal: 700ms;
+  --stagger: 60ms;
+}
