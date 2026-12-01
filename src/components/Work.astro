@@ -1,0 +1,35 @@
+---
+import { work } from '../content/site';
+import SectionHeading from './SectionHeading.astro';
+import CaseStudyCard from './CaseStudyCard.astro';
+import ProjectCard from './ProjectCard.astro';
+---
+
+<section id="work" class="block" aria-labelledby="work-title">
+  <SectionHeading id="work" index={3} label={work.label} />
+
+  <div class="cases">
+    {work.caseStudies.map((study, i) => <CaseStudyCard study={study} index={i + 1} />)}
+  </div>
+
+  <h3 class="label projects-title">{work.projectsLabel}</h3>
+  <div class="projects">
+    {work.projects.map((p) => <ProjectCard project={p} />)}
+  </div>
+</section>
+
+<style>
+  .cases {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .projects-title {
+    margin: var(--space-8) 0 var(--space-1);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+  }
+  .projects {
+    border-bottom: 1px solid var(--line);
+  }
+</style>

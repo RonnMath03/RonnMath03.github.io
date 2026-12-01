@@ -30,6 +30,16 @@
 }
 
 :root {
+  /* Theme-invariant surfaces: things that look the same in both themes
+     (dark product screenshots, white-background research plots, device frames). */
+  --fixed-ink: #0b1210; /* = dark --bg */
+  --fixed-parchment: #ece6d8; /* = dark --text */
+  --screen-bg: #0e1512; /* backdrop behind dark app screenshots */
+  --device: #050807; /* phone bezel */
+  --paper: #fbf8f2; /* = light --surface; frame for white plots */
+  --paper-line: #ddd4c3; /* = light --line */
+  --paper-ink: #5b6660; /* = light --muted */
+
   --sunset: linear-gradient(90deg, var(--teal) 0%, var(--amber) 65%, var(--coral) 100%);
 
   /* Type */

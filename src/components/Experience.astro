@@ -1,0 +1,206 @@
+---
+import { experience, caseStudiesPublished, ui } from '../content/site';
+import SectionHeading from './SectionHeading.astro';
+import Rich from './Rich.astro';
+import Icon from './Icon.astro';
+---
+
+<section id="experience" class="block" aria-labelledby="experience-title">
+  <SectionHeading id="experience" index={2} label={experience.label} />
+
+  <ol class="timeline">
+    {
+      experience.items.map((item) => {
+        const itemLinks = (item.links ?? []).filter((l) => !l.caseStudy || caseStudiesPublished);
+        return (
+          <li class="row">
+            <p class="dates label">{item.dates}</p>
+            <div class="body">
+              <h3>
+                {item.role}
+                <span class="org">
+                  {' '}
+                  <span aria-hidden="true">· </span>
+                  {item.org}
+                </span>
+              </h3>
+              {item.note && <p class="note">{item.note}</p>}
+              <ul class="bullets">
+                {item.bullets.map((b) => (
+                  <li>
+                    <Rich text={b} />
+                  </li>
+                ))}
+              </ul>
+              {itemLinks.length > 0 && (
+                <ul class="link-list links">
+                  {itemLinks.map((l) => {
+                    const external = l.href.startsWith('http');
+                    return (
+                      <li>
+                        <a
+                          href={l.href}
+                          class="pill-link"
+                          {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+                        >
+                          {l.label}
+                          <Icon name={external ? 'arrow-up-right' : 'arrow-right'} size={12} />
+                          {external && <span class="sr-only"> {ui.newTab}</span>}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {item.tags.length > 0 && (
+                <ul class="tag-list tags" aria-label={ui.skillsUsed}>
+                  {item.tags.map((t) => (
+                    <li class="tag">{t}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <div class="leadership">
+    <h3 class="label">{ui.leadership}</h3>
+    <ul>
+      {
+        experience.leadership.map((l) => (
+          <li>
+            <p class="lead-head">
+              <span class="lead-role">{l.role}</span>
+              <span class="label lead-dates">{l.dates}</span>
+            </p>
+            <p class="lead-text">{l.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--space-3);
+  }
+  .dates {
+    margin: 0;
+    padding-top: 5px;
+    line-height: 1.5;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.1875rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .org {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .note {
+    margin: 4px 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--teal);
+  }
+  .bullets {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-1);
+    max-width: var(--measure);
+  }
+  .bullets li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .bullets li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.78em;
+    width: 8px;
+    height: 1px;
+    background: var(--teal);
+  }
+  .bullets :global(strong) {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .links {
+    margin-top: var(--space-2);
+  }
+  .tags {
+    margin-top: var(--space-2);
+  }
+
+  .leadership {
+    margin-top: var(--space-8);
+    padding: var(--space-3);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-card);
+  }
+  .leadership h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+  }
+  .leadership ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .leadership p {
+    margin: 0;
+  }
+  .lead-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px var(--space-2);
+  }
+  .lead-role {
+    font-weight: 500;
+  }
+  .lead-text {
+    margin-top: 4px !important;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 639px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+    .dates {
+      padding-top: 0;
+    }
+    .leadership {
+      padding: var(--space-2);
+    }
+  }
+</style>

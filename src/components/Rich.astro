@@ -1,0 +1,11 @@
+---
+// Renders body copy from site.ts, turning **bold** markers into <strong>.
+import { splitBold } from '../content/site';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+{splitBold(text).map((p) => (p.bold ? <strong>{p.text}</strong> : p.text))}

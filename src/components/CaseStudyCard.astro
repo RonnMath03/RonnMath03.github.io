@@ -1,0 +1,307 @@
+---
+import { Image } from 'astro:assets';
+import { caseStudiesPublished, kidsMart, ui, work, type CaseStudyCard } from '../content/site';
+import Icon from './Icon.astro';
+import ConstructionTape from './ConstructionTape.astro';
+import wizechatLogo from '../assets/logos/wizechat-logo.svg?raw';
+import inbox from '../assets/work/wizechat-inbox-chat.png';
+import customerView from '../assets/work/wizechat-whatsapp-customer-view.png';
+import building from '../assets/work/kids-mart-building.webp';
+import tsneBefore from '../assets/work/tsne-passt-baseline.png';
+import tsneAfter from '../assets/work/tsne-passt-grl.png';
+
+interface Props {
+  study: CaseStudyCard;
+  index: number;
+}
+const { study, index } = Astro.props;
+const href = `/work/${study.slug}`;
+const titleId = `cs-${study.slug}`;
+// Card visuals are ~700px wide in the right column on desktop, full width on phones.
+const sizes = '(min-width: 1024px) 720px, (min-width: 768px) 90vw, 100vw';
+---
+
+<article class="cs card" aria-labelledby={titleId} data-slug={study.slug}>
+  <div class={`visual visual-${study.visual}`}>
+    {
+      study.visual === 'wizechat' && (
+        <>
+          <Image src={inbox} alt={study.alt} widths={[720, 1080, 1568]} sizes={sizes} class="inbox" loading="lazy" />
+          <div class="phone" aria-hidden="true">
+            <Image src={customerView} alt="" widths={[260, 420]} sizes="(min-width: 1024px) 210px, 30vw" loading="lazy" />
+          </div>
+          <span class="logo" aria-hidden="true" set:html={wizechatLogo} />
+        </>
+      )
+    }
+    {
+      study.visual === 'kids-mart' && (
+        <>
+          <Image src={building} alt={study.alt} widths={[700, 1040]} sizes={sizes} class="photo" loading="lazy" />
+          {kidsMart.underConstruction && <ConstructionTape text={kidsMart.tape} variant="corner" />}
+        </>
+      )
+    }
+    {
+      study.visual === 'tsne' && (
+        <div class="paper" role="img" aria-label={study.alt}>
+          <figure>
+            <Image src={tsneBefore} alt="" widths={[360, 600]} sizes="(min-width: 1024px) 320px, 45vw" loading="lazy" />
+            <figcaption class="label">{work.tsneLabels.before}</figcaption>
+          </figure>
+          <span class="arrow" aria-hidden="true">
+            <Icon name="arrow-right" size={18} />
+          </span>
+          <figure>
+            <Image src={tsneAfter} alt="" widths={[360, 600]} sizes="(min-width: 1024px) 320px, 45vw" loading="lazy" />
+            <figcaption class="label">{work.tsneLabels.after}</figcaption>
+          </figure>
+        </div>
+      )
+    }
+  </div>
+
+  <div class="body">
+    <p class="kicker label">
+      <span class="num">{String(index).padStart(2, '0')}</span>
+      {study.kicker}
+    </p>
+    <h3 id={titleId}>
+      {caseStudiesPublished ? <a href={href} class="stretched">{study.title}</a> : study.title}
+    </h3>
+    <p class="outcome">{study.outcome}</p>
+    <ul class="chips">
+      {
+        study.chips.map((c) => (
+          <li class="chip">
+            {c.value && <span class="chip-value">{c.value}</span>}
+            <span>{c.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+    {
+      caseStudiesPublished ? (
+        <p class="cta" aria-hidden="true">
+          {ui.readCaseStudy} <Icon name="arrow-right" size={16} />
+        </p>
+      ) : (
+        <p class="cta soon label">{ui.caseStudySoon}</p>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .cs {
+    position: relative;
+    overflow: hidden;
+    transition:
+      transform var(--dur-ui) var(--ease-out),
+      border-color var(--dur-ui) var(--ease-out),
+      box-shadow var(--dur-ui) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cs:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--teal) 45%, var(--line));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--teal) 12%, transparent),
+        0 18px 40px -24px color-mix(in srgb, var(--teal) 45%, transparent);
+    }
+  }
+  .cs:focus-within {
+    border-color: color-mix(in srgb, var(--teal) 60%, var(--line));
+  }
+
+  /* ---------- Visual area ---------- */
+  .visual {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* wizechat: inbox cropped to the chat area, WhatsApp view overlapping in a phone frame */
+  .visual-wizechat {
+    background: var(--screen-bg);
+  }
+  .inbox {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+  .visual-wizechat::after {
+    /* soft vignette so the screenshot sits in the card */
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* fade the screenshot's contact panel behind the phone, and the bottom edge into the card */
+    background: linear-gradient(90deg, transparent 54%, var(--screen-bg) 66%),
+      linear-gradient(0deg, color-mix(in srgb, var(--screen-bg) 92%, transparent) 4%, transparent 38%);
+    pointer-events: none;
+  }
+  .phone {
+    position: absolute;
+    z-index: 2;
+    right: 6%;
+    top: 10%;
+    width: 29%;
+    padding: 5px;
+    border-radius: 22px;
+    background: var(--device);
+    border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+    box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.6);
+  }
+  .phone :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 17px;
+  }
+  .logo {
+    position: absolute;
+    z-index: 3;
+    left: var(--space-2);
+    bottom: var(--space-2);
+    display: inline-flex;
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--fixed-ink) 78%, transparent);
+    backdrop-filter: blur(8px);
+    color: var(--fixed-parchment); /* logo sits on the dark screenshot in both themes */
+  }
+  .logo :global(svg) {
+    display: block;
+    width: auto;
+    height: 18px;
+  }
+
+  /* Kids Mart: photo with a consistent subtle grade */
+  .photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 12%;
+    filter: saturate(0.85) contrast(1.02);
+  }
+  .visual-kids-mart::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 35%, transparent), transparent 45%);
+    pointer-events: none;
+  }
+
+  /* t-SNE: plots have white backgrounds, so they sit on a light "paper" in both themes */
+  .visual-tsne {
+    aspect-ratio: auto;
+  }
+  .paper {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--paper);
+  }
+  .paper figure {
+    margin: 0;
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
+  }
+  .paper :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--paper-line);
+  }
+  .paper figcaption {
+    color: var(--paper-ink);
+    font-size: 0.6875rem;
+    text-align: center;
+  }
+  .arrow {
+    color: var(--paper-ink);
+  }
+
+  /* ---------- Body ---------- */
+  .body {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .kicker {
+    margin: 0 0 var(--space-1);
+  }
+  .num {
+    color: var(--amber);
+    margin-right: 6px;
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(1.375rem, 2.2vw, 1.625rem);
+    line-height: 1.2;
+  }
+  .stretched {
+    color: inherit;
+  }
+  .stretched::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: inherit;
+  }
+  .stretched:focus-visible {
+    outline: none;
+  }
+  .outcome {
+    margin: var(--space-1) 0 0;
+    max-width: 58ch;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: var(--space-3) 0 0;
+    font-weight: 500;
+    color: var(--teal);
+  }
+  .cta.soon {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  @media (max-width: 639px) {
+    .visual:not(.visual-tsne) {
+      aspect-ratio: 4 / 3;
+    }
+    .phone {
+      width: 36%;
+      right: 5%;
+      top: 14%;
+      border-radius: 18px;
+    }
+    .phone :global(img) {
+      border-radius: 13px;
+    }
+    .paper {
+      gap: var(--space-1);
+      padding: var(--space-2);
+    }
+    .body {
+      padding: var(--space-3) var(--space-2) var(--space-3);
+    }
+  }
+</style>

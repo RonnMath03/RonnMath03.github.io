@@ -1,0 +1,138 @@
+---
+// Build | Run (+ Learning). data-related attributes are wired to the subtle highlight in Phase 3.
+import { skills, ui } from '../content/site';
+import SectionHeading from './SectionHeading.astro';
+
+const columns = [
+  { key: 'build', ...skills.build },
+  { key: 'run', ...skills.run },
+] as const;
+---
+
+<section id="skills" class="block" aria-labelledby="skills-title">
+  <SectionHeading id="skills" index={6} label={skills.label} />
+  <div class="cols">
+    {
+      columns.map((col) => (
+        <div class={`col col-${col.key}`}>
+          <h3>{col.title}</h3>
+          <dl>
+            {col.groups.map((g) => (
+              <div class="group" data-skill-group={g.id} data-related={'related' in g ? g.related?.join('|') : undefined}>
+                <dt class="label">{g.title}</dt>
+                <dd>
+                  <ul>
+                    {g.items.map((item) => (
+                      <li data-skill={item}>{item}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))
+    }
+  </div>
+  <div class="learning">
+    <p class="label">{ui.learning}</p>
+    <ul>
+      {skills.learning.map((l) => <li>{l}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  h3 {
+    margin: 0 0 var(--space-3);
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--line);
+    font-size: 1.5rem;
+  }
+  .col-build h3::before,
+  .col-run h3::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    border-radius: 2px;
+    vertical-align: 0.2em;
+    background: var(--teal);
+  }
+  .col-run h3::before {
+    background: var(--amber);
+    border-radius: 50%;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  dt {
+    margin-bottom: 6px;
+  }
+  dd {
+    margin: 0;
+  }
+  /* Inline list with "·" separators. Each item carries a leading separator; the list is shifted left and
+     clipped so separators that land at the start of a line are hidden (no dangling dots at line ends). */
+  dd {
+    overflow: hidden;
+  }
+  dd ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 0;
+    list-style: none;
+    margin: 0 0 0 -1.25em;
+    padding: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  dd li::before {
+    content: '·';
+    display: inline-block;
+    width: 1.25em;
+    text-align: center;
+    color: var(--muted);
+  }
+  .learning {
+    margin-top: var(--space-6);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+  .learning p {
+    margin: 0;
+    color: var(--amber);
+  }
+  .learning ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 767px) {
+    .cols {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    .learning {
+      flex-direction: column;
+      padding: var(--space-2);
+    }
+  }
+</style>

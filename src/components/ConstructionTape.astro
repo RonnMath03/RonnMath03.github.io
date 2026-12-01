@@ -1,0 +1,81 @@
+---
+// Kids Mart "under construction" tape (SPEC §7.3). On-palette stripes (amber + bg), rotated ≈ −4°.
+// Phase 1: static. Phase 3 adds the slow marquee (pauses on hover; static with reduced motion).
+interface Props {
+  text: string;
+  /** corner: crosses one corner of the home card. full: runs across the page width. */
+  variant?: 'corner' | 'full';
+}
+const { text, variant = 'full' } = Astro.props;
+---
+
+<div class={`tape tape-${variant}`} aria-hidden="true">
+  <div class="track">
+    <span>{text}</span>
+    <span>{text}</span>
+    <span>{text}</span>
+  </div>
+</div>
+<p class="sr-only">{text.replaceAll('●', '.')}</p>
+
+<style>
+  .tape {
+    position: absolute;
+    z-index: 4;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--amber);
+    color: var(--fixed-ink);
+    box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.55);
+  }
+  [data-theme='light'] .tape {
+    color: var(--bg);
+  }
+  /* Striped edges in amber + bg */
+  .tape::before,
+  .tape::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(-45deg, var(--amber) 0 10px, var(--bg) 10px 20px);
+  }
+  .tape::before {
+    top: 0;
+  }
+  .tape::after {
+    bottom: 0;
+  }
+  .track {
+    display: flex;
+    gap: 2.5em;
+    white-space: nowrap;
+    padding-left: 1em;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+  .tape-corner {
+    left: -10%;
+    right: 28%;
+    bottom: 16%;
+    transform: rotate(-4deg);
+    transform-origin: left center;
+  }
+  .tape-full {
+    left: -2%;
+    right: -2%;
+    transform: rotate(-4deg);
+  }
+  @media (max-width: 639px) {
+    .tape-corner {
+      right: 12%;
+      bottom: 12%;
+      height: 30px;
+    }
+  }
+</style>

@@ -1,0 +1,194 @@
+---
+// Signal → Value (SPEC §5.2). Phase 1: static process-flow diagram (also the reduced-motion end state).
+// Phase 3 adds the pinned scroll sequence, travelling tokens and count-ups on top of this markup.
+import { signalToValue as s, ui } from '../content/site';
+import Accent from './Accent.astro';
+---
+
+<section id="signal-to-value" class="stv" aria-labelledby="stv-title">
+  <div class="inner">
+    <header class="head">
+      <p class="label">{s.label}</p>
+      <h2 id="stv-title"><Accent text={s.caption} /></h2>
+      <p class="line">{s.line}</p>
+    </header>
+
+    <p id="stv-intro" class="sr-only">{ui.srFlowIntro}</p>
+    <ol class="flow" aria-labelledby="stv-intro">
+      {
+        s.nodes.map((n, i) => (
+          <li class="node">
+            <span class="edge" aria-hidden="true" />
+            <span class="marker" aria-hidden="true">
+              <span class="marker-dot" />
+            </span>
+            <div class="node-body">
+              <p class="step label">
+                <span class="step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span> {n.step}
+              </p>
+              <p class="value">{n.value}</p>
+              <p class="metric">{n.metric}</p>
+              <p class="detail">{n.detail}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .stv {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--teal) 7%, transparent), transparent 60%),
+      radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--amber) 6%, transparent), transparent 60%);
+  }
+  .inner {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: var(--space-16) var(--space-3);
+  }
+  .head {
+    max-width: 40rem;
+  }
+  .head .label {
+    margin: 0 0 var(--space-2);
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--text-h2);
+  }
+  .line {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+
+  .flow {
+    list-style: none;
+    margin: var(--space-12) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+  .node {
+    position: relative;
+  }
+  /* Edge: the line from the previous node (first node: the line coming in from the hero). */
+  .edge {
+    position: absolute;
+    top: 11px;
+    left: calc(-1 * var(--space-3));
+    right: 0;
+    height: 1px;
+    background: var(--sunset);
+    opacity: 0.55;
+  }
+  .node:first-child .edge {
+    left: calc(-1 * var(--space-6));
+    background: linear-gradient(90deg, transparent, var(--teal));
+  }
+  .marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--teal) 60%, var(--line));
+    background: var(--bg);
+  }
+  .marker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+  .node:last-child .marker {
+    border-color: color-mix(in srgb, var(--amber) 70%, var(--line));
+  }
+  .node:last-child .marker-dot {
+    background: var(--amber);
+  }
+  .node-body {
+    margin-top: var(--space-3);
+  }
+  .node-body p {
+    margin: 0;
+  }
+  .step {
+    color: var(--text);
+  }
+  .step-num {
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .value {
+    margin-top: var(--space-2) !important;
+    font-family: var(--font-mono);
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+  .metric {
+    margin-top: var(--space-1) !important;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .detail {
+    margin-top: 4px !important;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Mobile / tablet: vertical flow with the line running down the left. */
+  @media (max-width: 899px) {
+    .inner {
+      padding: var(--space-12) var(--space-2);
+    }
+    .flow {
+      grid-template-columns: 1fr;
+      gap: 0;
+      margin-top: var(--space-8);
+    }
+    .node {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      column-gap: var(--space-3);
+      padding-bottom: var(--space-4);
+    }
+    .node:last-child {
+      padding-bottom: 0;
+    }
+    .edge,
+    .node:first-child .edge {
+      top: 24px;
+      bottom: 0;
+      left: 11.5px;
+      right: auto;
+      width: 1px;
+      height: auto;
+      background: linear-gradient(180deg, var(--teal), color-mix(in srgb, var(--amber) 70%, var(--teal)));
+    }
+    .node:last-child .edge {
+      display: none;
+    }
+    .node-body {
+      margin-top: 0;
+      padding-top: 2px;
+    }
+    .value {
+      margin-top: var(--space-1) !important;
+      font-size: 1.75rem;
+    }
+  }
+</style>

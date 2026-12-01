@@ -1,0 +1,223 @@
+---
+// Hero (SPEC §5.1). Phase 1: static copy. The canvas waveform arrives in Phase 2.
+import { hero, links, socials, ui } from '../content/site';
+import Accent from './Accent.astro';
+import Icon from './Icon.astro';
+---
+
+<section id="hero" class="hero" aria-labelledby="hero-title">
+  <div class="inner">
+    <p class="label eyebrow">{hero.eyebrow}</p>
+    <h1 id="hero-title"><Accent text={hero.headline} /></h1>
+    <p class="sub">{hero.sub}</p>
+    <p class="status label">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="status-text">
+        {
+          hero.status.split(' · ').map((part, i) => (
+            <>
+              {i > 0 && <span class="status-sep" aria-hidden="true"> · </span>}
+              <span class="status-part">{part}</span>
+            </>
+          ))
+        }
+      </span>
+    </p>
+    <div class="ctas">
+      <a href={hero.ctaPrimary.href} class="btn btn-primary">
+        {hero.ctaPrimary.label}
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <a href={links.resume} class="btn btn-ghost" target="_blank" rel="noopener">
+        {ui.resumeButton}<span class="sr-only"> {ui.newTab}</span>
+      </a>
+      <ul class="socials" aria-label={ui.elsewhere}>
+        {
+          socials.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                class="icon-link"
+                aria-label={s.label}
+                {...(s.icon !== 'mail' ? { target: '_blank', rel: 'noopener' } : {})}
+              >
+                <Icon name={s.icon} size={18} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <a href="#signal-to-value" class="scroll-cue label" aria-hidden="true" tabindex="-1">
+    <span>{ui.scrollCue}</span>
+    <span class="cue-line"></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: calc(100svh - 64px);
+    display: grid;
+    align-items: center;
+  }
+  .inner {
+    max-width: 1200px;
+    width: 100%;
+    margin-inline: auto;
+    padding: var(--space-12) var(--space-3);
+  }
+  .eyebrow {
+    margin: 0 0 var(--space-3);
+  }
+  h1 {
+    margin: 0;
+    max-width: 14ch;
+    font-size: var(--text-h1);
+  }
+  .sub {
+    margin: var(--space-4) 0 0;
+    max-width: 60ch;
+    color: var(--muted);
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: var(--space-4) 0 0;
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  .status-part {
+    white-space: nowrap;
+  }
+  .dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    flex: none;
+  }
+  .dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: pulse 2.4s var(--ease-out) infinite;
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+  .socials {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0 0 0 var(--space-1);
+    padding: 0;
+  }
+  .icon-link {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+    transition:
+      color var(--dur-ui) var(--ease-out),
+      background-color var(--dur-ui) var(--ease-out);
+  }
+  .icon-link:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-3);
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    font-size: 0.6875rem;
+  }
+  .cue-line {
+    position: relative;
+    width: 1px;
+    height: 40px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .cue-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--teal);
+    transform: translateY(-100%);
+    animation: cue 2.2s var(--ease-in-out) infinite;
+  }
+  @keyframes cue {
+    0% {
+      transform: translateY(-100%);
+    }
+    60%,
+    100% {
+      transform: translateY(100%);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .inner {
+      padding: var(--space-8) var(--space-2) var(--space-12);
+    }
+    .socials {
+      margin-left: 0;
+      width: 100%;
+    }
+    /* Too long for one line at 390px: stack the two parts inside a softer card-shaped pill. */
+    .status {
+      align-items: flex-start;
+      border-radius: var(--radius-card);
+      padding: 10px 16px;
+    }
+    .dot {
+      margin-top: 0.45em;
+    }
+    .status-text {
+      display: grid;
+      gap: 2px;
+    }
+    .status-sep {
+      display: none;
+    }
+    .status-part ~ .status-part {
+      color: var(--muted);
+    }
+  }
+  @media (max-height: 700px) {
+    .scroll-cue {
+      display: none;
+    }
+  }
+</style>

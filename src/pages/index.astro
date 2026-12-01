@@ -1,155 +1,64 @@
 ---
-// Phase 0 placeholder home: hero copy only. Full sections arrive in Phase 1.
 import Base from '../layouts/Base.astro';
-import { hero, links, ui, splitAccent } from '../content/site';
+import Hero from '../components/Hero.astro';
+import SignalToValue from '../components/SignalToValue.astro';
+import Sidebar from '../components/Sidebar.astro';
+import About from '../components/About.astro';
+import Experience from '../components/Experience.astro';
+import Work from '../components/Work.astro';
+import Hackathons from '../components/Hackathons.astro';
+import Publications from '../components/Publications.astro';
+import Skills from '../components/Skills.astro';
+import Contact from '../components/Contact.astro';
 ---
 
 <Base>
-  <section id="hero" class="hero" aria-labelledby="hero-title">
-    <div class="inner">
-      <p class="label eyebrow">{hero.eyebrow}</p>
-      <h1 id="hero-title">
-        {splitAccent(hero.headline).map((p) => (p.accent ? <span class="accent">{p.text}</span> : p.text))}
-      </h1>
-      <p class="sub">{hero.sub}</p>
-      <p class="status label">
-        <span class="dot" aria-hidden="true"></span>
-        <span class="status-text">
-          {hero.status.split(' · ').map((part, i) => (
-            <>
-              {i > 0 && <span class="status-sep" aria-hidden="true"> · </span>}
-              <span class="status-part">{part}</span>
-            </>
-          ))}
-        </span>
-      </p>
-      <div class="ctas">
-        <a href={hero.ctaPrimary.href} class="btn btn-primary">{hero.ctaPrimary.label}</a>
-        <a href={links.resume} class="btn btn-ghost" target="_blank" rel="noopener">{ui.resumeButton}</a>
-      </div>
+  <Hero />
+  <SignalToValue />
+
+  <div class="columns">
+    <Sidebar />
+    <div class="content">
+      <About />
+      <Experience />
+      <Work />
+      <Hackathons />
+      <Publications />
+      <Skills />
     </div>
-  </section>
+  </div>
+
+  <Contact />
 </Base>
 
 <style>
-  .hero {
-    min-height: calc(100dvh - 64px);
-    display: grid;
-    align-items: center;
-  }
-  .inner {
+  .columns {
     max-width: 1200px;
-    width: 100%;
     margin-inline: auto;
-    padding: var(--space-12) var(--space-3);
+    padding: var(--space-12) var(--space-3) var(--space-8);
   }
-  .eyebrow {
-    margin: 0 0 var(--space-3);
+  .content {
+    min-width: 0;
+    display: grid;
+    gap: var(--space-16);
   }
-  h1 {
-    margin: 0;
-    max-width: 14ch;
-    font-size: var(--text-h1);
+  .content > :global(.block) {
+    scroll-margin-top: calc(64px + var(--space-4));
   }
-  .sub {
-    margin: var(--space-4) 0 0;
-    max-width: 60ch;
-    color: var(--muted);
-  }
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    margin: var(--space-4) 0 0;
-    padding: 6px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    text-transform: none;
-    letter-spacing: 0.02em;
-    color: var(--text);
-  }
-  .status-part {
-    white-space: nowrap;
-  }
-  .dot {
-    position: relative;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--teal);
-    flex: none;
-  }
-  .dot::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--teal);
-    animation: pulse 2.4s var(--ease-out) infinite;
-  }
-  @keyframes pulse {
-    from {
-      transform: scale(1);
-      opacity: 0.6;
+  @media (min-width: 1024px) {
+    .columns {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-8);
+      padding-top: var(--space-16);
     }
-    to {
-      transform: scale(2.6);
-      opacity: 0;
-    }
-  }
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    height: 48px;
-    padding-inline: var(--space-3);
-    border-radius: var(--radius-pill);
-    font-weight: 500;
-    transition:
-      transform var(--dur-ui-fast) var(--ease-out),
-      background-color var(--dur-ui) var(--ease-out),
-      border-color var(--dur-ui) var(--ease-out);
-  }
-  .btn:active {
-    transform: scale(0.97);
-  }
-  .btn-primary {
-    background: var(--teal);
-    color: var(--bg);
-  }
-  .btn-ghost {
-    border: 1px solid var(--line);
-  }
-  .btn-ghost:hover {
-    border-color: var(--teal);
   }
   @media (max-width: 767px) {
-    .inner {
-      padding: var(--space-8) var(--space-2);
+    .columns {
+      padding: var(--space-8) var(--space-2) var(--space-6);
     }
-    /* Too long for one line at 390px: stack the two parts inside a softer card-shaped pill. */
-    .status {
-      align-items: flex-start;
-      border-radius: var(--radius-card);
-      padding: 10px 16px;
-    }
-    .dot {
-      margin-top: 0.45em;
-    }
-    .status-text {
-      display: grid;
-      gap: 2px;
-    }
-    .status-sep {
-      display: none;
-    }
-    .status-part ~ .status-part {
-      color: var(--muted);
+    .content {
+      gap: var(--space-12);
     }
   }
 </style>
