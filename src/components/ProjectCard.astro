@@ -1,0 +1,110 @@
+---
+// Compact project row (SPEC §4 "Length and navigation pass", point 2): title and its context on one line, one sentence,
+// links. Desktop keeps the tag row next to the links; on phones the tags move into "More" with any extra detail.
+import { ui } from '../content/site';
+import Icon from './Icon.astro';
+import More from './More.astro';
+
+interface Props {
+  project: {
+    title: string;
+    meta: string;
+    text: string;
+    more?: string;
+    tags: readonly string[];
+    links: readonly { label: string; href: string }[];
+    quiet: boolean;
+  };
+}
+const { project: p } = Astro.props;
+---
+
+<article class:list={['project', { quiet: p.quiet }]} data-reveal data-press>
+  <h4>
+    {p.title}
+    <span class="label meta">{p.meta}</span>
+  </h4>
+  <p class="text">{p.text}</p>
+  <div class="foot">
+    <ul class="tag-list tags">
+      {p.tags.map((t) => <li class="tag">{t}</li>)}
+    </ul>
+    <ul class="link-list">
+      {
+        p.links.map((l) => (
+          <li>
+            <a href={l.href} class="pill-link" target="_blank" rel="noopener">
+              {l.label}
+              <span class="sr-only">
+                : {p.title} {ui.newTab}
+              </span>
+              <Icon name="arrow-up-right" size={12} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <More context={p.title} text={p.more ? [p.more] : []} tags={p.tags} />
+  </div>
+</article>
+
+<style>
+  .project {
+    padding: var(--space-3) 0;
+    border-top: 1px solid var(--line);
+  }
+  h4 {
+    margin: 0;
+    line-height: 1.35;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .meta {
+    margin-left: var(--space-1);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    letter-spacing: var(--tracking-label);
+    white-space: nowrap;
+  }
+  .text {
+    margin: var(--space-1) 0 0;
+    max-width: var(--measure);
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  /* Tags on the left; the links and the "More" toggle kept together on the right. */
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+  }
+  .foot .link-list {
+    margin-left: auto;
+  }
+  /* Phones: the tags move into "More", which sits next to the links; tighter rows. */
+  @media (max-width: 767px) {
+    .project {
+      padding-block: var(--space-2);
+    }
+    .tags {
+      display: none;
+    }
+    .foot .link-list {
+      margin-left: 0;
+    }
+    .meta {
+      white-space: normal;
+    }
+  }
+  /* Sustania: visually quietest */
+  .quiet h4 {
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .quiet .text {
+    font-size: 0.9375rem;
+  }
+</style>

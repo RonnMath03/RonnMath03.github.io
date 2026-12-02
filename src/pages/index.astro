@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import SignalToValue from '../components/SignalToValue.astro';
+import About from '../components/About.astro';
+import Experience from '../components/Experience.astro';
+import Work from '../components/Work.astro';
+import Publications from '../components/Publications.astro';
+import Skills from '../components/Skills.astro';
+import Contact from '../components/Contact.astro';
+import Shoreline from '../components/Shoreline.astro';
+---
+
+<Base person>
+  <Hero />
+  <SignalToValue />
+
+  <!-- Background bands (SPEC §4 Final polish): the major groups alternate between --lagoon-deep and --lagoon, and the
+       page ends on --sky (Contact and the footer), where it began. A shoreline is the edge between two tones; where
+       there's none (About → Experience) the tones blend over 64px. Each band holds its own page container. -->
+  <div class="band deep first">
+    <div class="band-inner"><About /></div>
+  </div>
+  <div class="band lagoon blend-from-deep">
+    <div class="band-inner"><Experience /></div>
+  </div>
+  <Shoreline from="var(--lagoon)" to="var(--lagoon-deep)" shift={-170} />
+  <div class="band deep">
+    <div class="band-inner"><Work /></div>
+  </div>
+  <Shoreline from="var(--lagoon-deep)" to="var(--lagoon)" shift={-310} />
+  <div class="band lagoon">
+    <div class="band-inner stack">
+      <Publications />
+      <Skills />
+    </div>
+  </div>
+  <Shoreline from="var(--lagoon)" to="var(--sky)" shift={-75} />
+  <Contact />
+</Base>
+
+<script>
+  import { initReveal } from '../scripts/reveal';
+  initReveal();
+</script>
+
+<style>
+  .band.deep {
+    background: var(--lagoon-deep);
+  }
+  .band.lagoon {
+    background: var(--lagoon);
+  }
+  .band.blend-from-deep {
+    background:
+      linear-gradient(to bottom, var(--lagoon-deep), var(--lagoon) 64px) top / 100% 64px no-repeat,
+      var(--lagoon);
+  }
+  @supports (background: linear-gradient(in oklch, red, blue)) {
+    .band.blend-from-deep {
+      background:
+        linear-gradient(in oklch to bottom, var(--lagoon-deep), var(--lagoon) 64px) top / 100% 64px no-repeat,
+        var(--lagoon);
+    }
+  }
+  /* The shared page container (SPEC §4 Alignment), inside each band. */
+  .band-inner {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter);
+  }
+  .first .band-inner {
+    padding-top: var(--space-16);
+  }
+  .stack {
+    display: grid;
+    gap: var(--space-16);
+  }
+  .band-inner > :global(.block),
+  .stack > :global(.block) {
+    /* + html scroll-padding-top (24px): sections land 48px below the top of the viewport. */
+    scroll-margin-top: var(--space-3);
+  }
+  @media (max-width: 767px) {
+    .band-inner {
+      padding-block: var(--space-6);
+    }
+    .first .band-inner {
+      padding-top: var(--space-8);
+    }
+    .stack {
+      gap: var(--space-12);
+    }
+  }
+</style>

@@ -1,0 +1,366 @@
+---
+// /work/wizex — "wizechat at WizeX" (SPEC §7.2). Naming: WizeX, BigBytes LLP, lowercase wizechat / wizeflow / salescamp.
+// Ron project-managed wizechat; nothing here says he built or coded it.
+import { Image } from 'astro:assets';
+import { caseSections as S, wizexCase as c } from '../../content/site';
+import Rich from '../Rich.astro';
+import CaseSection from './CaseSection.astro';
+import Shoreline from '../Shoreline.astro';
+import TwoSides from './TwoSides.astro';
+import PhoneFrame from './PhoneFrame.astro';
+import DemoVideo from './DemoVideo.astro';
+import BigNumbers from './BigNumbers.astro';
+import wizeflowLogo from '../../assets/logos/wizeflow-logo.svg?raw';
+import listServices from '../../assets/work/whatsapp-list-menu-services.png';
+import listBooking from '../../assets/work/whatsapp-list-menu-edit-booking.png';
+import flowBuilder from '../../assets/work/wizechat-flow-builder.png';
+import flowSimulator from '../../assets/work/wizechat-flow-simulator.png';
+import wizeflowQueue from '../../assets/work/wizeflow-queue.png';
+
+const b = c.beyond;
+---
+
+<CaseSection id="problem" index={1} title={S.problem}>
+  <p class="big-text">{c.problem}</p>
+</CaseSection>
+
+<CaseSection id="product" index={2} title={S.product}>
+  <p>{c.productIntro}</p>
+  <ul class="points">
+    {c.productPoints.map((p) => <li><Rich text={p} /></li>)}
+  </ul>
+
+  <TwoSides />
+
+  <figure class="list-menus wide">
+    <div class="phones" data-parallax>
+      <PhoneFrame class="p1">
+        <Image src={listServices} alt={c.listMenus.servicesAlt} widths={[260, 400, 600]} sizes="(min-width: 768px) 260px, 46vw" loading="lazy" />
+      </PhoneFrame>
+      <PhoneFrame class="p2">
+        <Image src={listBooking} alt={c.listMenus.bookingAlt} widths={[260, 400, 600]} sizes="(min-width: 768px) 260px, 46vw" loading="lazy" />
+      </PhoneFrame>
+    </div>
+    <figcaption class="caption">{c.listMenus.caption}</figcaption>
+  </figure>
+
+  <figure class="flows wide">
+    <div class="browser">
+      <div class="chrome" aria-hidden="true"><span></span><span></span><span></span><p class="label">{c.flowBuilder.builderLabel}</p></div>
+      <Image src={flowBuilder} alt={c.flowBuilder.builderAlt} widths={[640, 960, 1304]} sizes="(min-width: 1120px) 860px, 92vw" loading="lazy" />
+    </div>
+    <div class="browser small">
+      <div class="chrome" aria-hidden="true"><span></span><span></span><span></span><p class="label">{c.flowBuilder.simulatorLabel}</p></div>
+      <Image src={flowSimulator} alt={c.flowBuilder.simulatorAlt} widths={[480, 720, 1304]} sizes="(min-width: 1120px) 560px, 80vw" loading="lazy" />
+    </div>
+    <figcaption class="caption">{c.flowBuilder.caption}</figcaption>
+  </figure>
+
+  <div class="campaign wide">
+    <div class="campaign-copy">
+      <h3 class="h3">{c.campaign.title}</h3>
+      <p>{c.campaign.text}</p>
+      <p class="caption">{c.campaign.caption}</p>
+    </div>
+    <DemoVideo label={c.campaign.videoLabel} />
+  </div>
+</CaseSection>
+
+<CaseSection id="what-i-did" index={3} title={S.did}>
+  <ul class="points">
+    {c.did.map((p) => <li>{p}</li>)}
+  </ul>
+</CaseSection>
+
+<Shoreline class="case-break" shift={-140} />
+<CaseSection id="results" index={4} title={S.results}>
+  <BigNumbers items={c.results} note={c.resultsNote} />
+</CaseSection>
+
+<CaseSection id="beyond" index={5} title={S.beyond}>
+  <div class="beyond wide">
+    <article class="card mini">
+      <div class="shot">
+        <Image src={wizeflowQueue} alt={b.wizeflow.alt} widths={[480, 720, 1304]} sizes="(min-width: 900px) 520px, 92vw" loading="lazy" />
+      </div>
+      <div class="mini-body">
+        <h3 class="mini-title">
+          <span class="wf-logo" set:html={wizeflowLogo} aria-hidden="true" />
+          <span class="sr-only">{b.wizeflow.name}</span>
+        </h3>
+        <p>{b.wizeflow.text}</p>
+        <p class="stat"><span class="chip"><span class="chip-value">{b.wizeflow.stat.value}</span>{b.wizeflow.stat.label}</span></p>
+      </div>
+    </article>
+    <article class="card mini">
+      <div class="mini-body">
+        <h3 class="mini-title text-title">
+          {b.salescamp.name}
+          <span class="pilot label">{b.salescamp.tag}</span>
+        </h3>
+        <p>{b.salescamp.text}</p>
+        <p class="stat">
+          {b.salescamp.stats.map((s) => <span class="chip"><span class="chip-value">{s.value}</span>{s.label}</span>)}
+        </p>
+        <p class="note">{b.salescamp.note}</p>
+        <p class="lesson">{b.salescamp.lesson}</p>
+      </div>
+    </article>
+  </div>
+</CaseSection>
+
+<CaseSection id="internal" index={6} title={S.internal}>
+  <p>{c.internal}</p>
+</CaseSection>
+
+<CaseSection id="learned" index={7} title={S.learned}>
+  <p class="big-text">{c.learned}</p>
+</CaseSection>
+
+<style>
+  .big-text {
+    font-size: clamp(1.25rem, 1.6vw + 0.8rem, 1.75rem);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    margin: 0;
+    max-width: 38ch;
+  }
+  .points {
+    list-style: disc;
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding-left: 1.2em;
+  }
+  .points li::marker {
+    color: var(--amber);
+  }
+  .points :global(strong) {
+    font-weight: 600;
+  }
+  .caption {
+    margin: var(--space-2) 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .h3 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  /* List-menu gallery: two phones, slight overlap, gentle parallax (CSS scroll-driven, see below). */
+  .list-menus {
+    margin: var(--space-6) 0 0;
+  }
+  .phones {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .phones :global(.phone-frame) {
+    width: min(260px, 46%);
+  }
+  .phones :global(.p1) {
+    z-index: 1;
+    margin-right: -28px;
+    margin-top: var(--space-6);
+    rotate: -3deg;
+  }
+  .phones :global(.p2) {
+    z-index: 2;
+    rotate: 2deg;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .phones :global(.p1) {
+        animation: drift-a linear both;
+        animation-timeline: view();
+      }
+      .phones :global(.p2) {
+        animation: drift-b linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes drift-a {
+    from {
+      transform: translateY(36px);
+    }
+    to {
+      transform: translateY(-36px);
+    }
+  }
+  @keyframes drift-b {
+    from {
+      transform: translateY(-12px);
+    }
+    to {
+      transform: translateY(12px);
+    }
+  }
+
+  /* Flow builder: wide browser frame, simulator smaller and overlapping. */
+  .flows {
+    position: relative;
+    margin: var(--space-12) 0 0;
+    padding-bottom: 0;
+  }
+  .browser {
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.55);
+  }
+  .browser :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .browser.small {
+    position: relative;
+    width: 42%;
+    margin: calc(-1 * var(--space-16)) var(--space-4) 0 auto;
+  }
+  .chrome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding-inline: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chrome span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .chrome .label {
+    margin: 0 0 0 auto;
+    font-size: 0.625rem;
+  }
+  .flows .caption {
+    text-align: left;
+  }
+
+  /* Campaign video */
+  .campaign {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-8);
+    margin-top: var(--space-12);
+    padding: var(--space-6);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line);
+    background: var(--raised);
+  }
+  .campaign-copy {
+    max-width: 44ch;
+  }
+  .campaign-copy p {
+    margin: var(--space-2) 0 0;
+  }
+  .campaign-copy .caption {
+    text-align: left;
+  }
+
+  /* Beyond wizechat */
+  .beyond {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    align-items: stretch;
+  }
+  .mini {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .shot {
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .mini-body {
+    padding: var(--space-3);
+  }
+  .mini-body p {
+    margin: var(--space-1) 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .mini-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+  }
+  .text-title {
+    font-size: 1.5rem;
+  }
+  .wf-logo {
+    display: inline-flex;
+    color: var(--text);
+    margin-left: -10px; /* the logo's own padding */
+  }
+  .wf-logo :global(svg) {
+    width: auto;
+    height: 40px;
+  }
+  .pilot {
+    padding: 2px 8px;
+    border-radius: var(--radius-tag);
+    corner-shape: squircle;
+    border: 1px solid var(--line);
+  }
+  .stat {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-top: var(--space-2) !important;
+  }
+  .note {
+    font-size: 0.8125rem !important;
+  }
+  .lesson {
+    margin-top: var(--space-2) !important;
+    padding-left: var(--space-2);
+    border-left: 2px solid var(--amber);
+    color: var(--text) !important;
+  }
+
+  @media (max-width: 899px) {
+    .campaign {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-2);
+    }
+    .beyond {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 639px) {
+    .list-menus,
+    .flows,
+    .campaign {
+      margin-top: var(--space-8);
+    }
+    .phones :global(.p1) {
+      margin-right: -18px;
+      margin-top: var(--space-4);
+    }
+    .browser.small {
+      width: 64%;
+      margin-top: calc(-1 * var(--space-4));
+      margin-right: var(--space-1);
+    }
+  }
+</style>

@@ -1,0 +1,180 @@
+---
+// Case-study opening (SPEC §4 "Case-study pages"): a short header band on --sky with the back link, kicker and the
+// case study's name in Archivo, a thin horizon glow strip under it, then on --lagoon the lede and the summary card.
+import { ui, type CaseMeta } from '../../content/site';
+import Icon from '../Icon.astro';
+import Rich from '../Rich.astro';
+
+interface Props {
+  meta: CaseMeta;
+}
+const { meta } = Astro.props;
+---
+
+<header class="case-header">
+  <div class="band">
+    <a href="/#work" class="back label">
+      <Icon name="arrow-left" size={14} />
+      {ui.backToWork}
+    </a>
+    <div class="brand-row">
+      <p class="kicker label">{meta.kicker}</p>
+      <slot name="brand" />
+    </div>
+    <h1 class="title">{meta.title}</h1>
+  </div>
+  <div class="glow-strip" aria-hidden="true"></div>
+  <p class="lede">{meta.lede}</p>
+  <slot name="after-lede" />
+
+  <section class="summary card" aria-labelledby="summary-title">
+    <h2 id="summary-title" class="sr-only">{ui.summary}</h2>
+    <dl>
+      {
+        meta.summary.map((item) => (
+          <div class:list={['item', { wide: item.value.length > 70 }]}>
+            <dt class="label">{item.label}</dt>
+            <dd>
+              {item.value && <Rich text={item.value} />}
+              {item.links && (
+                <ul class="link-list">
+                  {item.links.map((l) => (
+                    <li>
+                      <a href={l.href} class="pill-link" target="_blank" rel="noopener">
+                        {l.label}
+                        <Icon name="arrow-up-right" size={12} />
+                        <span class="sr-only">{ui.newTab}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</header>
+
+<style>
+  /* Full-bleed band from inside the page container; the padding brings its content back onto the container's edge. */
+  .band,
+  .glow-strip {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+  }
+  .band {
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
+    background: var(--sky);
+  }
+  .glow-strip {
+    height: 24px;
+    background: var(--horizon-glow);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    color: var(--muted-sky);
+    transition: color var(--dur-ui) var(--ease-out);
+  }
+  .back :global(svg) {
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .back:hover :global(svg) {
+      transform: translateX(-2px);
+    }
+  }
+  .brand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+  }
+  .kicker {
+    margin: 0;
+    color: var(--amber);
+  }
+  .title {
+    margin: var(--space-2) 0 0;
+    max-width: 20ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 4.4vw, 3.75rem);
+    font-weight: 800;
+    font-stretch: 120%;
+    line-height: 1.02;
+  }
+  .lede {
+    margin: var(--space-6) 0 0;
+    max-width: 52ch;
+    font-size: clamp(1.125rem, 1.2vw + 0.8rem, 1.375rem);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .summary {
+    margin-top: var(--space-6);
+    padding: var(--space-4);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-4);
+    margin: 0;
+  }
+  .item.wide {
+    grid-column: span 2;
+  }
+  dt {
+    margin-bottom: 6px;
+  }
+  dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  dd :global(strong) {
+    color: var(--amber);
+    font-weight: 500;
+  }
+  dd .link-list {
+    margin-top: 2px;
+  }
+
+  @media (max-width: 899px) {
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 639px) {
+    .band {
+      padding-top: var(--space-4);
+      padding-bottom: var(--space-4);
+    }
+    .lede {
+      margin-top: var(--space-4);
+    }
+    .brand-row {
+      margin-top: var(--space-4);
+    }
+    .summary {
+      padding: var(--space-3) var(--space-2);
+    }
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+    .item.wide {
+      grid-column: auto;
+    }
+  }
+</style>

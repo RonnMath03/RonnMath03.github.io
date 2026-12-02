@@ -1,0 +1,341 @@
+---
+// Signal → Value (SPEC §4, §5.2): how Ron worked at WizeX, drawn as one wave. Five steps sit on its crests and troughs;
+// one amber feedback curve runs from step 5 back into step 2. The markup is the finished diagram, which is also the
+// reduced-motion and no-JS state; src/scripts/signal-to-value.ts adds the motion on top.
+// Desktop draws a horizontal wave (viewBox 1200 × 540); phones draw a vertical one in a lane left of the steps.
+import { signalToValue as s } from '../content/site';
+import Shoreline from './Shoreline.astro';
+
+/* ------------------------------------------------ desktop geometry (viewBox units) */
+const VB_W = 1200;
+const VB_H = 540;
+const CREST = 130;
+const TROUGH = 260;
+const MID = (CREST + TROUGH) / 2;
+const xs = [120, 360, 600, 840, 1080];
+// Steps alternate crest / trough. Labels sit above crests and below-left of troughs: the feedback curve leaves step 5
+// down and to the left and comes up into step 2 from below-right, so the labels under the line hang left, out of its
+// way at every width (a centred step 4 label met the curve below 1190px).
+const D = xs.map((x, i) => ({ x, y: i % 2 === 0 ? CREST : TROUGH }));
+const place = ['above', 'below-left', 'above', 'below-left', 'above'] as const;
+const half = (xs[1] - xs[0]) / 2;
+// Lead-in from far off the left edge (the hero's calmed line hands off here), then smooth crests and troughs,
+// then a tail off the right edge. The SVG overflows; the section clips it.
+const mainD =
+  `M -2400 ${MID} H ${xs[0] - 180} C ${xs[0] - 90} ${MID} ${xs[0] - 90} ${D[0].y} ${xs[0]} ${D[0].y} ` +
+  D.slice(1)
+    .map((p, i) => `C ${D[i].x + half} ${D[i].y} ${p.x - half} ${p.y} ${p.x} ${p.y}`)
+    .join(' ') +
+  ` C ${xs[4] + 90} ${D[4].y} ${xs[4] + 90} ${MID} ${xs[4] + 180} ${MID} H 3600`;
+// The feedback curve: one cubic from just under step 5, dipping below everything, rising into step 2.
+const fbD = 'M 1080 146 C 1110 520 460 560 374 274';
+// Small open arrowhead at the end of the curve, pointing along its last tangent (from (460,560) to (374,274)).
+const arrowD = 'M 370.4 284.5 L 373.4 272.1 L 382.8 280.7';
+const feedbackAt = { x: 720, y: 482 };
+
+/* ------------------------------------------------ phone geometry (lane 72 wide, rows of 120) */
+const ROW = 120;
+const M_W = 72;
+const M_H = ROW * 5;
+const M = xs.map((_, i) => ({ x: i % 2 === 0 ? 50 : 28, y: ROW * i + 22 }));
+const mMid = 39;
+const mHalf = ROW / 2;
+// The vertical line starts at step 1's dot (never above it: it would run through the heading, SPEC §4 bug of 2 Dec)
+// and ends with a short tail under step 5, inside the lane.
+const mainM =
+  `M ${M[0].x} ${M[0].y} ` +
+  M.slice(1)
+    .map((p, i) => `C ${M[i].x} ${M[i].y + mHalf} ${p.x} ${p.y - mHalf} ${p.x} ${p.y}`)
+    .join(' ') +
+  ` C ${M[4].x} ${M[4].y + 24} ${mMid} ${M[4].y + 24} ${mMid} ${M[4].y + 48}`;
+const fbM = `M ${M[4].x - 9} ${M[4].y + 4} C -4 ${M[4].y - 20} -4 ${M[1].y + 60} ${M[1].x - 9} ${M[1].y + 5}`;
+const arrowM = 'M 11.5 152 L 19.6 145.6 L 20.7 155.8'; // along the last tangent of fbM, ending under step 2
+---
+
+<section id="signal-to-value" class="stv" aria-labelledby="stv-title" data-stv>
+  <div class="page inner">
+    <header class="head">
+      <h2 id="stv-title">{s.heading}</h2>
+      <p class="line">{s.line}</p>
+    </header>
+
+    <div class="stage" style={`--vb-w:${VB_W};--vb-h:${VB_H};--row:${ROW}px;--lane:${M_W}px`} data-stv-stage>
+      <!-- Desktop: horizontal wave -->
+      <svg class="wave wave-d" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true" data-stv-svg="desktop">
+        <defs>
+          <linearGradient id="stv-grad-d" gradientUnits="userSpaceOnUse" x1={xs[0]} y1="0" x2={xs[4]} y2="0">
+            <stop offset="0" stop-color="var(--teal)"></stop>
+            <stop offset="0.55" stop-color="var(--amber)"></stop>
+            <stop offset="1" stop-color="var(--coral)"></stop>
+          </linearGradient>
+        </defs>
+        <path class="under" d={mainD} transform="translate(0 13)" stroke="url(#stv-grad-d)" data-stv-under></path>
+        <path class="main" d={mainD} stroke="url(#stv-grad-d)" data-stv-main></path>
+        <path class="fb" d={fbD} pathLength="1" data-stv-fb></path>
+        <path class="arrow" d={arrowD} data-stv-arrow></path>
+        <g data-stv-travellers></g>
+        {D.map((p, i) => <circle class:list={['dot', { last: i === 4 }]} cx={p.x} cy={p.y} r={i === 4 ? 11 : 7} data-stv-dot data-x={p.x} />)}
+      </svg>
+
+      <!-- Phones: vertical wave in a lane left of the steps -->
+      <svg class="wave wave-m" viewBox={`0 0 ${M_W} ${M_H}`} width={M_W} height={M_H} aria-hidden="true" data-stv-svg="phone">
+        <defs>
+          <linearGradient id="stv-grad-m" gradientUnits="userSpaceOnUse" x1="0" y1={M[0].y} x2="0" y2={M[4].y}>
+            <stop offset="0" stop-color="var(--teal)"></stop>
+            <stop offset="0.55" stop-color="var(--amber)"></stop>
+            <stop offset="1" stop-color="var(--coral)"></stop>
+          </linearGradient>
+        </defs>
+        <path class="under" d={mainM} transform="translate(8 0)" stroke="url(#stv-grad-m)" data-stv-under></path>
+        <path class="main" d={mainM} stroke="url(#stv-grad-m)" data-stv-main></path>
+        <path class="fb" d={fbM} pathLength="1" data-stv-fb></path>
+        <path class="arrow" d={arrowM} data-stv-arrow></path>
+        {M.map((p, i) => <circle class:list={['dot', { last: i === 4 }]} cx={p.x} cy={p.y} r={i === 4 ? 9 : 6} data-stv-dot />)}
+      </svg>
+
+      <p id="stv-intro" class="sr-only">{s.srIntro}</p>
+      <ol class="steps" aria-labelledby="stv-intro">
+        {
+          s.steps.map((step, i) => (
+            <li
+              class:list={['step', place[i], { last: i === 4 }]}
+              style={`--x:${D[i].x};--y:${D[i].y}`}
+              data-stv-label
+            >
+              <h3 class="step-name">
+                <span class="num">{i + 1}</span> {step.name}
+              </h3>
+              <p class="detail">{step.detail}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="feedback" style={`--x:${feedbackAt.x};--y:${feedbackAt.y}`} data-stv-sentence>{s.feedback}</p>
+    </div>
+
+    <p class="footnote">{s.footnote}</p>
+  </div>
+  <Shoreline class="stv-shore" from="transparent" to="var(--lagoon-deep)" />
+</section>
+
+<script>
+  // With reduced motion the static diagram is the final state, so GSAP isn't even downloaded.
+  const section = document.querySelector<HTMLElement>('[data-stv]');
+  if (section && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    import('../scripts/signal-to-value').then((m) => m.initSignalToValue(section));
+  }
+</script>
+
+<style>
+  .stv {
+    position: relative;
+    overflow: clip; /* the wave runs past both viewport edges */
+    background:
+      var(--water-to-lagoon) top / 100% 320px no-repeat,
+      var(--lagoon);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .inner {
+    padding-top: var(--space-12);
+    padding-bottom: calc(30px + var(--space-8));
+  }
+  .head {
+    max-width: 44rem;
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 2.4vw + 1.2rem, 3.25rem); /* ~52px on desktop */
+    font-weight: 800;
+    font-stretch: 120%;
+    line-height: 1.05;
+  }
+  .line {
+    margin: var(--space-2) 0 0;
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 58ch;
+  }
+
+  /* ------------------------------------------------ the wave */
+  .wave {
+    overflow: visible;
+    fill: none;
+  }
+  .main {
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .under {
+    stroke-width: 1.5;
+    opacity: 0.28;
+  }
+  .fb,
+  .arrow {
+    stroke: var(--amber);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dot {
+    fill: var(--text);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .dot.last {
+    fill: var(--amber);
+  }
+  .wave :global(.traveller) {
+    fill: var(--sun);
+  }
+
+  .step-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-stretch: 110%;
+    line-height: 1.3;
+  }
+  .num {
+    margin-right: 0.3em;
+  }
+  .last .step-name {
+    color: var(--amber);
+  }
+  .detail {
+    margin: 0.3em 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .feedback {
+    margin: 0;
+    font-style: italic;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--sun);
+  }
+  .footnote {
+    margin: var(--space-4) 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  /* ------------------------------------------------ desktop: labels laid over the wave */
+  @media (min-width: 900px) {
+    .stage {
+      position: relative;
+      margin-top: var(--space-6);
+      aspect-ratio: var(--vb-w) / var(--vb-h);
+    }
+    .wave-d {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .wave-m {
+      display: none;
+    }
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .step,
+    .feedback {
+      position: absolute;
+      left: calc(var(--x) / var(--vb-w) * 100%);
+      top: calc(var(--y) / var(--vb-h) * 100%);
+    }
+    .step {
+      width: 15rem;
+      text-align: center;
+    }
+    .step-name {
+      white-space: nowrap;
+    }
+    .step.above {
+      transform: translate(-50%, calc(-100% - 22px));
+    }
+    .step.below {
+      transform: translate(-50%, 22px);
+    }
+    .step.below-left {
+      text-align: right;
+      transform: translate(calc(-100% - 6px), 20px);
+    }
+    .feedback {
+      width: 30rem;
+      text-align: center;
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Desktop with motion: the section fills the viewport while pinned (same query as the script). */
+  @media (min-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    .stv {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .inner {
+      width: 100%;
+      padding-top: var(--space-6);
+      /* Keep the footnote clear of the floating nav while pinned: the nav's offset and height, one gap, the shoreline
+         under the nav. */
+      padding-bottom: var(--nav-clear);
+    }
+    .stage {
+      /* Keep the whole diagram on one screen on shorter desktops. */
+      max-width: calc((100svh - 420px) * var(--vb-w) / var(--vb-h));
+    }
+  }
+
+  /* ------------------------------------------------ phones: a vertical wave with labels to the right */
+  @media (max-width: 899px) {
+    .inner {
+      padding-top: var(--space-8);
+    }
+    .stage {
+      position: relative;
+      margin-top: var(--space-6);
+      padding-left: calc(var(--lane) + var(--space-2));
+    }
+    .wave-d {
+      display: none;
+    }
+    .wave-m {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .step {
+      height: var(--row);
+      padding-top: 10px; /* the name's first line centres on its dot (y = 22) */
+    }
+    .step.last {
+      height: auto;
+    }
+    .feedback {
+      margin-top: var(--space-2);
+      max-width: 32ch;
+    }
+  }
+
+  /* :global because the class lands on the Shoreline component's root, which scoped styles don't reach. */
+  .stv > :global(.stv-shore) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+</style>

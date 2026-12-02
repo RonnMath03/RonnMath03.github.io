@@ -1,0 +1,99 @@
+---
+// Footer as a bookend (SPEC §4 "The rest of the page"): the shoreline line, a thin horizon strip (the hero's glow
+// blend, ~40px, mirrored so the warm edge meets the water), then the footer text on --sky.
+import { meta, links, ui } from '../content/site';
+import Shoreline from './Shoreline.astro';
+---
+
+<footer class="site-footer">
+  <Shoreline variant="line" shift={-220} />
+  <div class="strip" aria-hidden="true"></div>
+  <div class="inner">
+    <p class="label">{ui.footer}</p>
+    <ul class="socials">
+      <li><a href={`mailto:${links.email}`}>Email</a></li>
+      <li><a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href={links.github} target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href={meta.repo} target="_blank" rel="noopener">{ui.footerSource}</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--sky);
+  }
+  /* The shoreline line sits on the edge between the page above and the footer's sky: --lagoon on case pages, --sky on
+     the home page, where Contact is already on --sky (SPEC §4 Final polish). */
+  .site-footer > :global(.shore) {
+    background: linear-gradient(to bottom, var(--lagoon) 4px, var(--sky) 20px); /* blends under the foam */
+  }
+  :global(body:has(#contact)) .site-footer > :global(.shore) {
+    background: var(--sky);
+  }
+  /* The hero's horizon glow, mirrored: coral at the top edge, fading up into the sky. */
+  .strip {
+    height: 24px;
+    background: linear-gradient(
+      to top,
+      var(--sky) 0%,
+      var(--sky) 12%,
+      var(--teal-band) 42%,
+      var(--amber) 78%,
+      var(--coral) 100%
+    );
+  }
+  @supports (background: linear-gradient(in oklch, red, blue)) {
+    .strip {
+      background: linear-gradient(
+        in oklch to top,
+        var(--sky) 0%,
+        var(--sky) 12%,
+        var(--teal-band) 42%,
+        var(--amber) 78%,
+        var(--coral) 100%
+      );
+    }
+  }
+  .inner {
+    max-width: var(--page-width); /* the shared page container (SPEC §4 Alignment) */
+    margin-inline: auto;
+    padding: var(--space-2) var(--gutter);
+    /* Just enough to clear the floating nav: its offset (24px + safe area), its height, and 16px. */
+    padding-bottom: calc(var(--nav-bottom) + var(--nav-h) + var(--space-2));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-2);
+  }
+  .inner p {
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    color: var(--muted-sky);
+  }
+  .socials {
+    display: flex;
+    gap: var(--space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9375rem;
+  }
+  .socials a {
+    color: var(--muted-sky);
+    transition: color var(--dur-ui) ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .socials a:hover {
+      color: var(--teal);
+    }
+  }
+  @media (max-width: 767px) {
+    .inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

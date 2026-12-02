@@ -1,0 +1,339 @@
+---
+// Build | Run (+ Learning). Hovering or tapping a Run group that has related Build items softly highlights them.
+// Phones (<768px, SPEC §4 Length pass, round 2): Build and Run become two tabs with real tab semantics. The tab
+// semantics are added by the script below only while the phone layout applies, so tablet and desktop keep the two
+// plain columns (and without JS, phones show both columns).
+import { skills, ui } from '../content/site';
+import SectionHeading from './SectionHeading.astro';
+
+const columns = [
+  { key: 'build', ...skills.build },
+  { key: 'run', ...skills.run },
+] as const;
+---
+
+<section id="skills" class="block" aria-labelledby="skills-title">
+  <SectionHeading id="skills" index={5} label={skills.label} />
+  <div class="tabs" role="tablist" aria-label={skills.label} data-skill-tabs hidden>
+    {
+      columns.map((col, i) => (
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          id={`skills-tab-${col.key}`}
+          aria-controls={`skills-panel-${col.key}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-skill-tab={col.key}
+        >
+          {col.title}
+        </button>
+      ))
+    }
+  </div>
+  <div class="cols" data-skills>
+    {
+      columns.map((col) => (
+        <div class={`col col-${col.key}`} id={`skills-panel-${col.key}`} data-skill-panel={col.key}>
+          <h3>{col.title}</h3>
+          <dl>
+            {col.groups.map((g) => (
+              <div class="group" data-skill-group={g.id} data-related={'related' in g ? g.related?.join('|') : undefined}>
+                <dt class="label">{g.title}</dt>
+                <dd>
+                  <ul>
+                    {g.items.map((item) => (
+                      <li data-skill={item}>{item}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))
+    }
+  </div>
+  <div class="learning">
+    <p class="label">{ui.learning}</p>
+    <ul>
+      {skills.learning.map((l) => <li>{l}</li>)}
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Run → Build: hover (fine pointer) or tap a Run group to light up the Build items it relies on.
+  const cols = document.querySelector<HTMLElement>('[data-skills]');
+  if (cols) {
+    const buildItems = [...cols.querySelectorAll<HTMLElement>('.col-build li[data-skill]')];
+    const groups = [...cols.querySelectorAll<HTMLElement>('.col-run [data-related]')];
+    let active: HTMLElement | null = null;
+
+    const set = (group: HTMLElement | null) => {
+      if (group === active) return;
+      active?.classList.remove('is-active');
+      active = group;
+      const related = new Set(group?.dataset.related?.split('|') ?? []);
+      cols.classList.toggle('is-linking', !!group);
+      group?.classList.add('is-active');
+      buildItems.forEach((li) => li.classList.toggle('is-related', related.has(li.dataset.skill ?? '')));
+    };
+
+    // A mouse is handled by hover alone; a click on top of it must not toggle the highlight back off.
+    let lastPointer = '';
+    for (const g of groups) {
+      g.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && set(g));
+      g.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && set(null));
+      // Touch / pen: tap toggles; tapping anywhere else clears.
+      g.addEventListener('click', () => {
+        if (lastPointer !== 'mouse') set(active === g ? null : g);
+      });
+    }
+    document.addEventListener('pointerdown', (e) => {
+      lastPointer = e.pointerType;
+      if (active && !active.contains(e.target as Node)) set(null);
+    });
+  }
+
+  // Phones: Build / Run tabs (WAI-ARIA tabs pattern, automatic activation, roving tabindex).
+  const tablist = document.querySelector<HTMLElement>('[data-skill-tabs]');
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-skill-tab]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-skill-panel]')];
+  const phone = window.matchMedia('(max-width: 767px)');
+  if (tablist && tabs.length === 2 && panels.length === 2 && cols) {
+    let selected = 0;
+    const select = (i: number, focus = false) => {
+      selected = i;
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(j === i));
+        t.tabIndex = j === i ? 0 : -1;
+      });
+      panels.forEach((p, j) => {
+        p.hidden = j !== i;
+        if (j === i) {
+          p.classList.remove('is-entering');
+          void p.offsetWidth;
+          p.classList.add('is-entering');
+        }
+      });
+      if (focus) tabs[i].focus();
+    };
+    const apply = () => {
+      if (phone.matches) {
+        tablist.hidden = false;
+        cols.classList.add('is-tabbed');
+        panels.forEach((p, j) => {
+          p.setAttribute('role', 'tabpanel');
+          p.setAttribute('aria-labelledby', tabs[j].id);
+          p.tabIndex = 0;
+        });
+        select(selected);
+      } else {
+        tablist.hidden = true;
+        cols.classList.remove('is-tabbed');
+        panels.forEach((p) => {
+          p.removeAttribute('role');
+          p.removeAttribute('aria-labelledby');
+          p.removeAttribute('tabindex');
+          p.hidden = false;
+          p.classList.remove('is-entering');
+        });
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const keys: Record<string, number> = {
+          ArrowRight: (i + 1) % tabs.length,
+          ArrowLeft: (i - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        if (e.key in keys) {
+          e.preventDefault();
+          select(keys[e.key], true);
+        }
+      });
+    });
+    phone.addEventListener('change', apply);
+    apply();
+  }
+</script>
+
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  h3 {
+    margin: 0 0 var(--space-3);
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--line);
+    font-size: 1.5rem;
+  }
+  .col-build h3::before,
+  .col-run h3::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    border-radius: 2px;
+    vertical-align: 0.2em;
+    background: var(--teal);
+  }
+  .col-run h3::before {
+    background: var(--amber);
+    border-radius: 50%;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  dt {
+    margin-bottom: 6px;
+  }
+  dd {
+    margin: 0;
+  }
+  /* Inline list with "·" separators. Each item carries a leading separator; the list is shifted left and
+     clipped so separators that land at the start of a line are hidden (no dangling dots at line ends). */
+  dd {
+    overflow: hidden;
+  }
+  dd ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 0;
+    list-style: none;
+    margin: 0 0 0 -1.25em;
+    padding: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  dd li::before {
+    content: '·';
+    display: inline-block;
+    width: 1.25em;
+    text-align: center;
+    color: var(--muted);
+  }
+  /* Build ↔ Run highlight (script below). Colour only, 200 ms. */
+  li[data-skill],
+  li[data-skill]::before,
+  .group dt {
+    transition: color var(--dur-ui) ease;
+  }
+  .cols:global(.is-linking) .col-build li[data-skill] {
+    color: var(--muted);
+  }
+  .cols:global(.is-linking) .col-build li[data-skill]:global(.is-related) {
+    color: var(--amber);
+  }
+  .cols:global(.is-linking) .col-build li[data-skill]:global(.is-related)::before {
+    color: var(--amber);
+  }
+  .group[data-related] dt {
+    cursor: default;
+  }
+  .group[data-related]:global(.is-active) dt {
+    color: var(--amber);
+  }
+  .learning {
+    margin-top: var(--space-6);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--raised);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+  .learning p {
+    margin: 0;
+    color: var(--amber);
+  }
+  .learning ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 0.9375rem;
+  }
+  /* Phone tabs: a two-button segmented control; the active tab is filled --raised with --text. */
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    margin-bottom: var(--space-3);
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-squircle);
+    corner-shape: squircle;
+  }
+  .tabs[hidden] {
+    display: none;
+  }
+  .tab {
+    min-width: 96px;
+    height: 40px;
+    padding-inline: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-tag);
+    corner-shape: squircle;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
+  }
+  .tab[aria-selected='true'] {
+    background: var(--raised);
+    color: var(--text);
+  }
+  .col[hidden] {
+    display: none;
+  }
+  .col:global(.is-entering) {
+    animation: panel-in 150ms var(--ease-out);
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .col:focus-visible {
+    outline-offset: 6px;
+  }
+  @media (max-width: 767px) {
+    .cols {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+    /* The tab names the panel, so its own heading is read but not shown. */
+    .cols:global(.is-tabbed) h3 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    /* Learning: two plain lines, no box. */
+    .learning {
+      flex-direction: column;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+  }
+</style>

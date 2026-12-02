@@ -1,0 +1,119 @@
+---
+// Geist Mono and Instrument Serif stay only until the remaining sections are revised (Phase 6).
+import '@fontsource-variable/geist-mono';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/fonts.css';
+import '../styles/global.css';
+// Same hashed files fonts.css points at, preloaded so the hero renders in Literata from the first paint.
+import literata400 from '../assets/fonts/literata-latin-400-normal.woff2?url';
+import literata600 from '../assets/fonts/literata-latin-600-normal.woff2?url';
+// Archivo (variable: weight + width axes), latin only. Same file wdth.css points at; preloaded for the hero name.
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { links, meta, ui } from '../content/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** 'article' for case studies; 'website' otherwise. */
+  ogType?: 'website' | 'article';
+  /** true on the 404 page: keeps it out of search results. */
+  noindex?: boolean;
+  /** Adds the JSON-LD Person block (home page only). */
+  person?: boolean;
+}
+
+const {
+  title = meta.title,
+  description = meta.description,
+  ogType = 'website',
+  noindex = false,
+  person = false,
+} = Astro.props;
+const site = Astro.site ?? new URL(meta.url);
+// Pages are served without a trailing slash; strip one so canonical, og:url and the sitemap agree.
+// With build.format 'file' the home page reports "/index.html" at build time.
+const path =
+  Astro.url.pathname
+    .replace(/\.html$/, '')
+    .replace(/(^|\/)index$/, '$1')
+    .replace(/(.)\/$/, '$1') || '/';
+const canonical = new URL(path, site).href;
+const ogImage = new URL(meta.ogImage, site).href;
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: meta.name,
+  url: meta.url,
+  jobTitle: meta.jobTitle,
+  image: ogImage,
+  sameAs: [links.linkedin, links.github],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: meta.alumniOf },
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={literata600} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={literata400} as="font" type="font/woff2" crossorigin />
+
+    <!-- Card and entry rise-in (SPEC §4 Final polish): the hidden start state exists only behind this class, added
+         before first paint. Without JS, with reduced motion, or on a deep link (#work: content may be in view at
+         load), nothing is ever hidden. src/scripts/reveal.ts does the rest. -->
+    <script is:inline>
+      (function () {
+        try {
+          if (!('IntersectionObserver' in window) || location.hash) return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          document.documentElement.classList.add('reveal-on');
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="author" content={meta.name} />
+    <meta name="theme-color" content="#0E2620" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={meta.name} />
+    <meta property="og:locale" content={meta.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={meta.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={meta.ogImageAlt} />
+
+    {person && <script type="application/ld+json" set:html={JSON.stringify(personLd)} />}
+  </head>
+  <body>
+    <a href="#main" class="skip-link">{ui.skipLink}</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,87 @@
+---
+import { publications, ui } from '../content/site';
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+---
+
+<section id="publications" class="block" aria-labelledby="publications-title">
+  <SectionHeading id="publications" index={4} label={publications.label} />
+  <ul class="pubs">
+    {
+      publications.items.map((p) => (
+        <li class="pub" data-reveal data-press>
+          <h3 class="title">{p.title}</h3>
+          <p class="authors">
+            {p.authors.map((a, i) => (
+              <>
+                {i > 0 && ', '}
+                {'me' in a && a.me ? <strong>{a.name}</strong> : a.name}
+              </>
+            ))}
+          </p>
+          <p class="venue label">{p.venue}</p>
+          <div class="row">
+            <ul class="link-list">
+              {p.links.map((l) => (
+                <li>
+                  <a href={l.href} class="pill-link" target="_blank" rel="noopener">
+                    {l.label}
+                    <span class="sr-only"> {ui.newTab}</span>
+                    <Icon name="arrow-up-right" size={12} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <ul class="tag-list">
+              {p.tags.map((t) => (
+                <li class="tag">{t}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .pubs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pub {
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--teal);
+  }
+  .pub p,
+  .pub h3 {
+    margin: 0;
+  }
+  .title {
+    max-width: 52ch;
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  .authors {
+    margin-top: var(--space-1) !important;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .authors strong {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .venue {
+    margin-top: 4px !important;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+</style>

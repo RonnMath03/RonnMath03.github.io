@@ -1,0 +1,61 @@
+# Commands Claude Code may run unattended (one rule per line). Lines starting with # are ignored.
+Read
+Edit
+Write
+MultiEdit
+Glob
+Grep
+LS
+WebSearch
+WebFetch
+TodoWrite
+Task
+Skill
+Bash(npm *)
+Bash(npx *)
+Bash(node *)
+Bash(git *)
+Bash(cd *)
+Bash(pwd*)
+Bash(ls*)
+Bash(cat *)
+Bash(head *)
+Bash(tail *)
+Bash(wc *)
+Bash(find *)
+Bash(grep *)
+Bash(rg *)
+Bash(echo *)
+Bash(printf *)
+Bash(touch *)
+Bash(mkdir *)
+Bash(cp *)
+Bash(mv *)
+Bash(rm *)
+Bash(rmdir *)
+Bash(ln *)
+Bash(chmod *)
+Bash(sed *)
+Bash(awk *)
+Bash(sort *)
+Bash(uniq *)
+Bash(tr *)
+Bash(cut *)
+Bash(xargs *)
+Bash(diff *)
+Bash(du *)
+Bash(file *)
+Bash(date*)
+Bash(which *)
+Bash(command *)
+Bash(test *)
+Bash(true*)
+Bash(sleep *)
+Bash(curl *)
+Bash(lsof *)
+Bash(kill *)
+Bash(pkill *)
+Bash(ffprobe *)
+Bash(ffmpeg *)
+Bash(sips *)
+Bash(python3 *)

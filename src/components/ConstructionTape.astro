@@ -1,0 +1,96 @@
+---
+// Kids Mart "under construction" tape (SPEC §7.3). On-palette stripes (amber + bg), rotated ≈ −4°.
+// Slow marquee (three identical copies, moved by one copy's width), pauses on hover; static with reduced motion.
+interface Props {
+  text: string;
+  /** corner: crosses the home card's photo, edge to edge. full: runs across the page width. */
+  variant?: 'corner' | 'full';
+}
+const { text, variant = 'full' } = Astro.props;
+---
+
+<div class={`tape tape-${variant}`} aria-hidden="true">
+  <div class="track">
+    <span>{text}</span>
+    <span>{text}</span>
+    <span>{text}</span>
+  </div>
+</div>
+<p class="sr-only">{text.replaceAll('●', '.')}</p>
+
+<style>
+  .tape {
+    position: absolute;
+    z-index: 4;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--amber);
+    color: var(--fixed-ink);
+    box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.55);
+  }
+  /* Striped edges in amber + bg */
+  .tape::before,
+  .tape::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(-45deg, var(--amber) 0 10px, var(--lagoon) 10px 20px);
+  }
+  .tape::before {
+    top: 0;
+  }
+  .tape::after {
+    bottom: 0;
+  }
+  .track {
+    display: flex;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    animation: tape 38s linear infinite;
+  }
+  /* Spacing lives on each copy (not as a gap), so one copy + its padding is exactly a third of the track. */
+  .track span {
+    padding-left: 2.5em;
+  }
+  @keyframes tape {
+    to {
+      transform: translateX(-33.3333%);
+    }
+  }
+  :global(:hover) > .tape .track,
+  .tape:hover .track {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+    }
+  }
+  /* On the home card's photo (SPEC §4 Final polish): inside the photo's frame, which clips it; ~130% of the photo's
+     width and centred, so after the −4° turn it runs off both edges, across the lower third. */
+  .tape-corner {
+    left: -15%;
+    right: -15%;
+    bottom: 20%;
+    transform: rotate(-4deg);
+    transform-origin: center;
+  }
+  .tape-full {
+    left: -2%;
+    right: -2%;
+    transform: rotate(-4deg);
+  }
+  @media (max-width: 639px) {
+    .tape-corner {
+      bottom: 18%;
+      height: 30px;
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+// Minimal device frame (theme-invariant bezel). Content goes in the slot: an <Image>, a <video>, overlays.
+interface Props {
+  class?: string;
+  label?: string;
+}
+const { class: className, label } = Astro.props;
+---
+
+<div class:list={['phone-frame', className]}>
+  <div class="screen">
+    <slot />
+  </div>
+  {label && <p class="frame-label label">{label}</p>}
+</div>
+
+<style>
+  .phone-frame {
+    position: relative;
+  }
+  .screen {
+    position: relative;
+    overflow: hidden;
+    padding: 6px;
+    border-radius: 30px;
+    background: var(--device);
+    border: 1px solid color-mix(in srgb, var(--fixed-parchment) 16%, transparent);
+    box-shadow: 0 30px 60px -28px rgb(0 0 0 / 0.65);
+  }
+  .screen > :global(img),
+  .screen > :global(video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 24px;
+  }
+  .frame-label {
+    margin: var(--space-1) 0 0;
+    text-align: center;
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+// Section heading in the mono-label style: "01 — About ———".
+interface Props {
+  id: string;
+  index: number;
+  label: string;
+}
+const { id, index, label } = Astro.props;
+---
+
+<h2 id={`${id}-title`} class="section-heading">
+  <span class="num" aria-hidden="true">{String(index).padStart(2, '0')}</span>
+  <span>{label}</span>
+</h2>
+
+<style>
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .num {
+    color: var(--amber);
+  }
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+</style>

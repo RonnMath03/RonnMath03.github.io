@@ -1,0 +1,183 @@
+/* Design tokens — SPEC.md §4. Components use these (or the Tailwind aliases in global.css), never raw hex. */
+
+/* Dark only (SPEC §4, final 2 Dec 2026: "sunset over the sea"). No light theme, no toggle. */
+:root {
+  color-scheme: dark;
+
+  /* Palette (SPEC §4) */
+  --sky: #0e2620; /* hero sky, nav, footer */
+  --water: #0a1d18; /* hero sea (night water) */
+  --water-near: #18322b; /* the strip of sea at the horizon, top stop */
+  --water-near-low: #122822; /* ...bottom stop, before it blends into --water */
+  --lagoon: #0b2c2c; /* page background from Signal → Value down */
+  --lagoon-deep: #092424; /* alternate background band (SPEC §4 Final polish): OKLCH lightness 0.03 below --lagoon */
+  --raised: #123a38; /* device frames, table header, tooltip */
+  --line: #24504b; /* hairlines between repeated entries */
+  --text: #ede8dc;
+  --muted: #a9b9be; /* on lagoon */
+  --muted-sky: #a3b5ac; /* on sky and water */
+  --teal: #4fb3a9; /* links, focus ring, cool end of the waves */
+  --teal-band: #2f8f86; /* horizon glow, upper stop */
+  --amber: #f2a65a; /* primary button, key figures, last step, feedback curve, construction tape */
+  --amber-hover: #f5b678; /* primary button hover: amber lightened a touch */
+  --coral: #e8805e; /* horizon glow, lower stop; warm end of the waves */
+  --sun: #f7c98b; /* the sun and its glints */
+  --sand: #e3cfa6; /* shoreline divider only */
+  --foam: #f6eedf; /* shoreline divider only */
+
+  /* Floating glass nav (SPEC §4 Navigation). The fill is 0.78, not SPEC's 0.55 (SPEC: raise it if any spot fails AA).
+     Worst cases, composited with the blur ignored: at 0.55 even --text is only 4.1:1 over the sun (which passes under
+     the nav on phones); the white "paper" frames need 0.78. At 0.78 the item text (80% --text) is ≥ 4.88:1 over
+     everything the nav can float over (node scripts/contrast.mjs). */
+  --glass-fill: rgb(14 38 32 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.14);
+  --glass-highlight: rgb(255 255 255 / 0.25);
+  --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+  --glass-lens: rgb(237 232 220 / 0.12);
+  --glass-lens-highlight: rgb(255 255 255 / 0.22);
+  --nav-text: rgb(237 232 220 / 0.8);
+  --nav-h: 56px;
+  --nav-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  /* Space the nav takes at the bottom of the viewport: its offset, its height and a 24px clearance. */
+  --nav-clear: calc(var(--nav-bottom) + var(--nav-h) + 24px);
+  --scrollbar-thumb: rgb(169 185 190 / 0.45);
+
+  /* Blends, interpolated in OKLCH (SPEC §4). The first declaration of each is the sRGB fallback. */
+  --horizon-glow: linear-gradient(
+    to bottom,
+    var(--sky) 0%,
+    var(--sky) 46%,
+    var(--teal-band) 70%,
+    var(--amber) 90%,
+    var(--coral) 100%
+  );
+  /* Phones: a shorter sky, so the glow starts lower and the three-line name stays on the dark part. */
+  --horizon-glow-compact: linear-gradient(
+    to bottom,
+    var(--sky) 0%,
+    var(--sky) 64%,
+    var(--teal-band) 80%,
+    var(--amber) 93%,
+    var(--coral) 100%
+  );
+  --sea: linear-gradient(to bottom, var(--water-near) 0%, var(--water-near-low) 12%, var(--water) 46%);
+  /* Water → lagoon at the top of Signal → Value: SPEC's precomputed OKLCH stops over ~320px. */
+  --water-to-lagoon: linear-gradient(
+    to bottom,
+    #0a1d18 0,
+    #0a1f1a 64px,
+    #0b221f 128px,
+    #0b2725 192px,
+    #0b2a2a 256px,
+    #0b2c2c 320px
+  );
+
+  /* Transition aliases: sections not yet revised (Phase 6 step 2) still read these. */
+  --bg: var(--lagoon);
+  --surface: var(--raised);
+  --surface-2: var(--raised);
+  --teal-deep: #17607a;
+  --chart-base: #5f6b65; /* neutral "baseline" bars; validated against --amber (dataviz validator, PROGRESS.md) */
+}
+
+@supports (background: linear-gradient(in oklch, red, blue)) {
+  :root {
+    --horizon-glow: linear-gradient(
+      in oklch to bottom,
+      var(--sky) 0%,
+      var(--sky) 46%,
+      var(--teal-band) 70%,
+      var(--amber) 90%,
+      var(--coral) 100%
+    );
+    --horizon-glow-compact: linear-gradient(
+      in oklch to bottom,
+      var(--sky) 0%,
+      var(--sky) 64%,
+      var(--teal-band) 80%,
+      var(--amber) 93%,
+      var(--coral) 100%
+    );
+    --sea: linear-gradient(
+      in oklch to bottom,
+      var(--water-near) 0%,
+      var(--water-near-low) 12%,
+      var(--water) 46%
+    );
+  }
+}
+
+:root {
+  /* Theme-invariant surfaces: things that look the same in both themes
+     (dark product screenshots, white-background research plots, device frames). */
+  --fixed-ink: #0e2620; /* = dark --bg */
+  --fixed-parchment: #ede8dc; /* = dark --text */
+  --screen-bg: #0e1512; /* backdrop behind dark app screenshots */
+  --device: #050807; /* phone bezel */
+  --paper: #fbf8f2; /* = light --surface; frame for white plots */
+  --paper-line: #ddd4c3; /* = light --line */
+  --paper-ink: #5b6660; /* = light --muted */
+
+  --sunset: linear-gradient(90deg, var(--teal) 0%, var(--amber) 65%, var(--coral) 100%);
+
+  /* Type (SPEC §4): Archivo (display) + Literata (text). --font-mono and --font-serif remain only until the remaining sections are revised. */
+  --font-text: 'Literata', 'Literata Fallback', Georgia, serif;
+  --font-display: 'Archivo Variable', 'Arial', sans-serif; /* name, headings, nav, buttons, step names */
+  --font-sans: var(--font-text);
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  /* Scale ≈1.25: 14 · 16 · 18 · 22 · 28 · 36 · 46 · 60. Only the top two are fluid. */
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-body: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.2vw, 2.875rem);
+  --text-h1: clamp(2.75rem, 1.9rem + 3.4vw, 3.75rem);
+  --text-label: 0.75rem;
+  --text-h2: clamp(2rem, 4vw, 3.25rem);
+  --leading-body: 1.6;
+  --tracking-display: -0.02em;
+  --tracking-label: 0.08em;
+  --measure: 68ch;
+
+  /* CV grid (SPEC §4 layout): a margin column for dates and places, then one text column. */
+  --margin-col: 11rem;
+  --text-col: 40rem;
+  --col-gap: 3rem;
+  /* One page container for every section (SPEC §4 Alignment): 1280px of content, side padding 24–80px.
+     At 1440 the content runs from x = 80 to x = 1360. */
+  --page-max: 1280px;
+  --gutter: clamp(24px, 5.5vw, 80px);
+  --page-width: calc(var(--page-max) + 2 * var(--gutter)); /* max-width of the padded (border-box) container */
+  --radius-media: 6px;
+
+  /* Spacing — 8px grid */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-6: 3rem;
+  --space-8: 4rem;
+  --space-12: 6rem;
+  --space-16: 8rem;
+
+  /* Shape */
+  --radius-card: 16px;
+  --radius-pill: 999px; /* only the floating nav; everything that was a pill is a squircle now */
+  /* Squircles (SPEC §4 "The rest of the page"): former pills. Paired with `corner-shape: squircle` where supported. */
+  --radius-squircle: 12px;
+  --radius-tag: 10px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* The card and entry rise-in and the touch press (SPEC §4 Final polish): settles ~1–2px past its place and back. */
+  --ease-overshoot: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-ui: 200ms;
+  --dur-ui-fast: 150ms;
+  --dur-reveal: 700ms;
+  --stagger: 60ms;
+}

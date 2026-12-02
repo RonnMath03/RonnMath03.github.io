@@ -1,0 +1,240 @@
+---
+// Floating bottom nav, "liquid glass" (SPEC §4 Navigation). Replaces the top title bar on every page.
+// A glass pill at the bottom centre; on the home page a smaller glass "lens" sits behind the current section's item
+// and glides to the next one as you scroll (clip-path only, 320ms ease-out; it jumps under reduced motion).
+// Fallbacks: no backdrop-filter, or prefers-reduced-transparency → a solid --sky fill.
+import { links, nav, ui } from '../content/site';
+
+const isHome = Astro.url.pathname === '/' || /^\/index(\.html)?$/.test(Astro.url.pathname);
+// Items follow the page order (SPEC §4 Navigation). The first is the home mark: an "R" monogram that goes back to the
+// hero on the home page (the lens sits behind it over the hero and Signal → Value) and to "/" everywhere else.
+const target = (href: string) => (isHome && href.startsWith('/#') ? href.slice(2) : undefined);
+---
+
+<nav class="bottom-nav" aria-label="Primary" data-bnav>
+  {isHome && <span class="lens" aria-hidden="true" data-lens></span>}
+  <ul>
+    <li>
+      <a
+        href={isHome ? '#hero' : '/'}
+        class="item home"
+        aria-label={isHome ? ui.backToTop : ui.navHome}
+        data-target={isHome ? 'hero' : undefined}
+      >
+        <span aria-hidden="true">{ui.homeMark}</span>
+      </a>
+    </li>
+    {
+      nav.map((item) => (
+        <li>
+          <a href={item.href} class="item" data-target={target(item.href)}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+    <li class="resume">
+      <a href={links.resume} class="item" target="_blank" rel="noopener">
+        {ui.resumeButton}
+        <span class="sr-only"> {ui.newTab}</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .bottom-nav {
+    position: fixed;
+    left: 50%;
+    bottom: var(--nav-bottom);
+    z-index: 50;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 16px);
+    height: var(--nav-h);
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+      inset 0 0 0 1px var(--glass-border),
+      inset 0 1px 0 var(--glass-highlight),
+      var(--glass-shadow);
+    font-family: var(--font-display);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .bottom-nav {
+      background: var(--sky);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .bottom-nav {
+      background: var(--sky);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  ul {
+    position: relative;
+    display: flex;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding-inline: 14px;
+    border-radius: 999px;
+    font-size: 0.9375rem; /* 15px */
+    font-weight: 600;
+    font-stretch: 105%;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--nav-text);
+    transition: color var(--dur-ui) ease;
+  }
+  /* The home mark: the name's face (Archivo 800 at 125%) in a 44px square. */
+  .home {
+    justify-content: center;
+    width: 44px;
+    padding-inline: 0;
+    font-size: 1.1875rem;
+    font-weight: 800;
+    font-stretch: 125%;
+    color: var(--text);
+  }
+  .item[aria-current] {
+    color: var(--text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .item:hover {
+      color: var(--text);
+    }
+  }
+  .item:focus-visible {
+    outline-offset: -2px;
+    border-radius: 999px;
+  }
+
+  /* The lens: a full-size layer clipped to the active item, so it can glide with clip-path alone. */
+  .lens {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--glass-lens);
+    box-shadow: inset 0 1px 0 var(--glass-lens-highlight);
+    clip-path: inset(6px 100% 6px 0 round 22px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      clip-path 320ms var(--ease-out),
+      opacity 200ms var(--ease-out);
+  }
+  .lens:global(.is-placing) {
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  /* Phones: the résumé is in the hero, so it leaves the bar first; then the items tighten (never below 14px). */
+  @media (max-width: 479px) {
+    .resume {
+      display: none;
+    }
+    .item {
+      padding-inline: 10px;
+    }
+  }
+  /* Five items (with "Home", off the home page) need a little less padding on phones. */
+  @media (max-width: 374px) {
+    .item {
+      padding-inline: 7px;
+      font-size: 0.875rem;
+    }
+  }
+  .bottom-nav .home {
+    padding-inline: 0;
+    font-size: 1.1875rem;
+  }
+</style>
+
+<script>
+  // Active section (home page only): the last nav target whose top has passed 45% of the viewport; the last one once
+  // the page is scrolled to the bottom; none above the first (hero and Signal → Value).
+  const bar = document.querySelector<HTMLElement>('[data-bnav]');
+  const lens = bar?.querySelector<HTMLElement>('[data-lens]');
+  const links = [...(bar?.querySelectorAll<HTMLAnchorElement>('a[data-target]') ?? [])];
+  const pairs = links
+    .map((a) => ({ a, el: document.getElementById(a.dataset.target!) }))
+    .filter((p): p is { a: HTMLAnchorElement; el: HTMLElement } => !!p.el);
+
+  if (bar && lens && pairs.length) {
+    let current: HTMLAnchorElement | null = null;
+    let ticking = false;
+
+    // Measured from the bar itself (the lens fills the bar's padding box). offsetLeft would be measured from the <ul>
+    // and miss the bar's 8px side padding, leaving the lens 8px left of the item (SPEC §4 Navigation bug, 2 Dec).
+    const clipFor = (a: HTMLAnchorElement) => {
+      const b = bar.getBoundingClientRect();
+      const r = a.getBoundingClientRect();
+      const left = r.left - b.left - bar.clientLeft;
+      const right = b.right - r.right - bar.clientLeft;
+      const top = r.top - b.top - bar.clientTop;
+      const bottom = b.bottom - r.bottom - bar.clientTop;
+      return `inset(${top}px ${right}px ${bottom}px ${left}px round 22px)`;
+    };
+    const place = (a: HTMLAnchorElement | null, glide: boolean) => {
+      if (!a) {
+        lens.style.opacity = '0';
+        return;
+      }
+      if (!glide) {
+        // Appearing (or resizing): put it in place without gliding, then fade in.
+        lens.classList.add('is-placing');
+        lens.style.clipPath = clipFor(a);
+        void lens.offsetWidth;
+        lens.classList.remove('is-placing');
+      } else {
+        lens.style.clipPath = clipFor(a);
+      }
+      lens.style.opacity = '1';
+    };
+
+    const pick = () => {
+      const line = window.innerHeight * 0.45;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const ordered = [...pairs].sort((x, y) => x.el.getBoundingClientRect().top - y.el.getBoundingClientRect().top);
+      let next: HTMLAnchorElement | null = null;
+      if (atBottom) next = ordered[ordered.length - 1].a;
+      else for (const p of ordered) if (p.el.getBoundingClientRect().top <= line) next = p.a;
+      if (next === current) return;
+      const glide = !!current && !!next;
+      current?.removeAttribute('aria-current');
+      next?.setAttribute('aria-current', 'location');
+      current = next;
+      place(next, glide);
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        pick();
+      });
+    };
+    const reflow = () => {
+      if (current) place(current, false);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      reflow();
+      onScroll();
+    });
+    document.fonts?.ready.then(reflow);
+    pick();
+  }
+</script>

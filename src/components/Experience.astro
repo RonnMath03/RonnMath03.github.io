@@ -1,0 +1,289 @@
+---
+import { experience, caseStudiesPublished, ui } from '../content/site';
+import SectionHeading from './SectionHeading.astro';
+import Rich from './Rich.astro';
+import Icon from './Icon.astro';
+import More from './More.astro';
+---
+
+<section id="experience" class="block" aria-labelledby="experience-title">
+  <SectionHeading id="experience" index={2} label={experience.label} />
+
+  <ol class="timeline">
+    {
+      experience.items.map((item) => {
+        const itemLinks = (item.links ?? []).filter((l) => !l.caseStudy || caseStudiesPublished);
+        return (
+          <li class="row" data-reveal data-press={itemLinks.length > 0 ? "" : undefined}>
+            <p class="dates label">{item.dates}</p>
+            <div class="body">
+              <h3>
+                {item.role}
+                <span class="org">
+                  {' '}
+                  <span aria-hidden="true">· </span>
+                  {item.org}
+                </span>
+              </h3>
+              {item.note && <p class="note">{item.note}</p>}
+              <ul class="bullets">
+                {item.bullets.map((b) => (
+                  <li>
+                    <Rich text={b} />
+                  </li>
+                ))}
+              </ul>
+              {(itemLinks.length > 0 || item.more) && (
+                <div class="actions">
+                {itemLinks.length > 0 && (
+                <ul class="link-list links">
+                  {itemLinks.map((l) => {
+                    const external = l.href.startsWith('http');
+                    return (
+                      <li>
+                        <a
+                          href={l.href}
+                          class="pill-link"
+                          {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+                        >
+                          {l.label}
+                          <Icon name={external ? 'arrow-up-right' : 'arrow-right'} size={12} />
+                          {external && <span class="sr-only"> {ui.newTab}</span>}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+                )}
+                {item.more && <More context={`${item.role}, ${item.org}`} text={item.more} tags={item.tags} variant="bullets" />}
+                </div>
+              )}
+              {item.tags.length > 0 && (
+                <ul class="tag-list tags" aria-label={ui.skillsUsed}>
+                  {item.tags.map((t) => (
+                    <li class="tag">{t}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <!-- Education and Leadership as their own boxed blocks under the jobs (SPEC §4 "Education as its own block"):
+       side by side from 1024px, stacked below (Education first). -->
+  <div class="blocks">
+  <div class="box education" data-reveal>
+    <h3 class="label">{ui.education}</h3>
+    <p class="degree">{experience.education.degree}</p>
+    <p class="school">{experience.education.school}</p>
+    <p class="label edu-dates">{experience.education.dates}</p>
+    <p class="edu-line">{experience.education.line}</p>
+  </div>
+  <div class="box leadership" data-reveal>
+    <h3 class="label">{ui.leadership}</h3>
+    <ul>
+      {
+        experience.leadership.map((l) => (
+          <li class="lead">
+            <p class="lead-line">
+              <span class="lead-role">{l.role}</span>: <span class="lead-text">{l.text}</span>
+            </p>
+            <span class="label lead-dates">{l.dates}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-6);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: var(--space-3);
+  }
+  .dates {
+    margin: 0;
+    padding-top: 5px;
+    line-height: 1.5;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.1875rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .org {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .note {
+    margin: 4px 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--teal);
+  }
+  .bullets {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-1);
+    max-width: var(--measure);
+  }
+  .bullets li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .bullets li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.78em;
+    width: 8px;
+    height: 1px;
+    background: var(--teal);
+  }
+  .bullets :global(strong) {
+    font-weight: 500;
+    color: var(--text);
+  }
+  /* Link buttons and the "More" toggle share one row. */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+  }
+  .tags {
+    margin-top: var(--space-2);
+  }
+  /* Phones: the tag row moves inside "More" (SPEC §4 Length pass). */
+  @media (max-width: 767px) {
+    .tags {
+      display: none;
+    }
+  }
+
+  .blocks {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+  @media (min-width: 1024px) {
+    .blocks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+  .box {
+    padding: var(--space-3);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-card);
+  }
+  .box h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+  }
+  .leadership ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .box p {
+    margin: 0;
+  }
+  .degree {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-stretch: 110%;
+    line-height: 1.35;
+  }
+  .school {
+    margin-top: 2px !important;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .edu-dates {
+    margin-top: var(--space-1) !important;
+  }
+  .edu-line {
+    margin-top: var(--space-2) !important;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  /* One line per role: "Role, organisation: clause." with the dates in mono on the right. */
+  .lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px var(--space-3);
+  }
+  .lead-line {
+    flex: 1 1 32ch;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .lead-role {
+    font-weight: 500;
+  }
+  .lead-text {
+    color: var(--muted);
+  }
+  .lead-dates {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 767px) {
+    .timeline {
+      gap: var(--space-4);
+    }
+  }
+  @media (max-width: 639px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+    .dates {
+      padding-top: 0;
+    }
+    /* Stacked on phones: tighter spacing, so the page doesn't grow (SPEC: Education as its own block). */
+    .blocks {
+      gap: var(--space-2);
+      margin-top: calc(var(--space-4) + var(--space-1)); /* 40px */
+    }
+    .box {
+      padding: var(--space-2);
+    }
+    .box h3 {
+      margin-bottom: 12px;
+    }
+    .edu-line {
+      margin-top: var(--space-1) !important;
+    }
+    .leadership ul {
+      gap: 12px;
+    }
+  }
+</style>

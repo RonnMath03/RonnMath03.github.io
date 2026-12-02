@@ -1,0 +1,206 @@
+---
+import { contact, links, ui } from '../content/site';
+import Icon from './Icon.astro';
+---
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="inner">
+    <h2 id="contact-title">{contact.heading}</h2>
+    <p class="line">{contact.line}</p>
+
+    <div class="actions">
+      <a
+        href={`mailto:${links.email}`}
+        class="btn btn-primary email"
+        data-copy-email={links.email}
+        aria-describedby="copy-hint"
+      >
+        <Icon name="mail" size={18} />
+        <span class="addr">{links.email}</span>
+        <span class="copy-icon" aria-hidden="true"><Icon name="copy" size={16} /></span>
+      </a>
+      <span id="copy-hint" class="sr-only">{ui.copyEmail}</span>
+      <a href={`mailto:${links.email}`} class="mail-app">{ui.openMail}</a>
+    </div>
+
+    <ul class="links">
+      {
+        contact.links.map((l) => (
+          <li>
+            <a href={l.href} target="_blank" rel="noopener" class="btn btn-ghost">
+              <Icon name={l.icon} size={16} />
+              {l.label}
+              <span class="sr-only"> {ui.newTab}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+</section>
+
+<style>
+  /* On --sky with the footer, so the page ends where it began (SPEC §4 Final polish). Tight enough that Contact and
+     the footer are one final screen at 390×844, 360×780 and 1440×900. */
+  .contact {
+    background: var(--sky);
+  }
+  .inner {
+    max-width: var(--page-width); /* the shared page container (SPEC §4 Alignment) */
+    margin-inline: auto;
+    padding: calc(var(--space-8) + var(--space-2)) var(--gutter) var(--space-4); /* 80px top on desktop */
+  }
+  h2 {
+    margin: 0;
+    max-width: 16ch;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+  }
+  .line {
+    margin: var(--space-2) 0 0;
+    max-width: 56ch;
+    color: var(--muted-sky);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-4);
+  }
+  .email {
+    height: 56px;
+    padding-inline: var(--space-3);
+    font-size: 1.0625rem;
+  }
+  .addr {
+    overflow-wrap: anywhere;
+  }
+  .copy-icon {
+    display: inline-grid;
+    place-items: center;
+    margin-left: 4px;
+    padding-left: 12px;
+    border-left: 1px solid color-mix(in srgb, var(--sky) 30%, transparent);
+    opacity: 0.85;
+  }
+  .mail-app {
+    font-size: 0.9375rem;
+    color: var(--muted-sky);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 4px;
+    transition:
+      color var(--dur-ui) var(--ease-out),
+      text-decoration-color var(--dur-ui) var(--ease-out);
+  }
+  .mail-app:hover {
+    color: var(--text);
+    text-decoration-color: var(--teal);
+  }
+  /* LinkedIn, GitHub and Résumé in one row (wrapping only below 380px). */
+  .links {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+  }
+  .links .btn {
+    height: 44px;
+    gap: 8px;
+    font-size: 0.9375rem;
+    padding-inline: 14px 16px;
+    white-space: nowrap;
+  }
+  @media (max-width: 379px) {
+    .links {
+      flex-wrap: wrap;
+    }
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: var(--nav-clear); /* above the floating nav */
+    z-index: 60;
+    padding: 10px 18px;
+    border-radius: var(--radius-squircle);
+    corner-shape: squircle;
+    background: var(--text);
+    color: var(--lagoon);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 8px);
+    transition:
+      opacity var(--dur-ui) var(--ease-out),
+      transform var(--dur-ui) var(--ease-out);
+  }
+  .toast:empty {
+    padding: 0;
+  }
+  .toast[data-show] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (max-width: 767px) {
+    .inner {
+      padding-top: var(--space-6); /* 48px */
+    }
+    h2 {
+      font-size: 2.5rem; /* 40px */
+    }
+    .links {
+      gap: 6px;
+    }
+    .links .btn {
+      gap: 6px;
+      padding-inline: 8px;
+      font-size: 0.875rem;
+    }
+    .email {
+      width: 100%;
+      justify-content: center;
+      font-size: 1rem;
+      padding-inline: var(--space-2);
+    }
+  }
+</style>
+
+<script>
+  import { ui } from '../content/site';
+
+  const btn = document.querySelector<HTMLAnchorElement>('[data-copy-email]');
+  const toast = document.querySelector<HTMLElement>('[data-toast]');
+  let timer: number | undefined;
+
+  function show(message: string) {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.setAttribute('data-show', '');
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      toast.removeAttribute('data-show');
+      window.setTimeout(() => (toast.textContent = ''), 250);
+    }, 1800);
+  }
+
+  btn?.addEventListener('click', async (e) => {
+    const email = btn.dataset.copyEmail;
+    if (!email || !navigator.clipboard?.writeText) return; // fall back to the mailto: href
+    e.preventDefault();
+    try {
+      await navigator.clipboard.writeText(email);
+      show(ui.copied);
+    } catch {
+      show(ui.copyFailed);
+      window.location.href = btn.href;
+    }
+  });
+</script>

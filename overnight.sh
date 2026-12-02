@@ -7,6 +7,11 @@ cd "$(dirname "$0")" || exit 1
 FIRST=${1:-0}
 LAST=${2:-5}
 mkdir -p .overnight
+
+# First run: put the permission rules where Claude Code looks for them.
+if [ -f claude-settings.json ] && [ ! -f .claude/settings.json ]; then
+  mkdir -p .claude && mv claude-settings.json .claude/settings.json
+fi
 LOG=".overnight/run-$(date +%Y%m%d-%H%M).log"
 
 # Keep the Mac awake while this script runs (lid must stay open, charger plugged in).
@@ -16,6 +21,15 @@ log() { echo "[$(date '+%H:%M')] $*" | tee -a "$LOG"; }
 
 git checkout overnight-build 2>/dev/null || git checkout -b overnight-build || exit 1
 
+# Permission rules, passed straight to Claude Code (one rule per line in each file).
+ALLOWED=(); DENIED=()
+while IFS= read -r line; do
+  case "$line" in ''|'#'*) ;; *) ALLOWED+=("$line") ;; esac
+done < overnight-allowed.txt
+while IFS= read -r line; do
+  case "$line" in ''|'#'*) ;; *) DENIED+=("$line") ;; esac
+done < overnight-denied.txt
+
 for PHASE in $(seq $FIRST $LAST); do
   if grep -q "PHASE $PHASE: DONE" PROGRESS.md 2>/dev/null; then
     log "Phase $PHASE already done, skipping."
@@ -23,9 +37,13 @@ for PHASE in $(seq $FIRST $LAST); do
   fi
   for ATTEMPT in 1 2 3 4 5 6; do
     log "Phase $PHASE, attempt $ATTEMPT: starting."
+    # Clear an old INCOMPLETE marker for this phase so a retry is judged on its own result.
+    [ -f PROGRESS.md ] && sed -i '' "/PHASE $PHASE: INCOMPLETE/d" PROGRESS.md
     PROMPT=$(sed "s/{{PHASE}}/$PHASE/g" OVERNIGHT_PROMPT.md)
     claude -p "$PROMPT" \
       --permission-mode acceptEdits \
+      --allowedTools "${ALLOWED[@]}" \
+      --disallowedTools "${DENIED[@]}" \
       --max-turns 250 >> "$LOG" 2>&1
     if grep -q "PHASE $PHASE: DONE" PROGRESS.md 2>/dev/null; then
       log "Phase $PHASE: done."

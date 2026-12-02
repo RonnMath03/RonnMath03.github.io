@@ -1,0 +1,111 @@
+---
+// Full final-year results table (SPEC §7.1). Scrolls horizontally on phones; the first column stays put.
+import { domainCase } from '../../content/site';
+
+const { table } = domainCase;
+const BEST_COL = 4; // PaSST + GRL, the headline method
+---
+
+<p class="table-title" id="results-table-caption">{table.caption}</p>
+<div class="table-wrap wide" tabindex="0" role="region" aria-labelledby="results-table-caption">
+  <table>
+    <caption class="sr-only">{table.caption}</caption>
+    <thead>
+      <tr>{table.columns.map((c, i) => <th scope="col" class:list={{ hl: i - 1 === BEST_COL }}>{c}</th>)}</tr>
+    </thead>
+    <tbody>
+      {
+        table.rows.map((r) => (
+          <tr class:list={{ avg: r.average, src: r.source }}>
+            <th scope="row">{r.eval}</th>
+            {r.values.map((v, i) => (
+              <td class:list={{ hl: i === BEST_COL }}>{r.average && i === BEST_COL ? <strong>{v.toFixed(2)}</strong> : v.toFixed(2)}</td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+<p class="footnote">{table.footnote}</p>
+
+<style>
+  .table-title {
+    margin: var(--space-4) 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .table-wrap {
+    margin-top: var(--space-1);
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--raised);
+  }
+  table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  th,
+  td {
+    padding: 10px var(--space-2);
+    text-align: right;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--line);
+  }
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  th:first-child {
+    position: sticky;
+    left: 0;
+    text-align: left;
+    background: var(--raised);
+    padding-left: var(--space-3);
+  }
+  tbody th {
+    font-weight: 400;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  td {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  td:last-child,
+  th:last-child {
+    padding-right: var(--space-3);
+  }
+  .hl {
+    background: color-mix(in srgb, var(--amber) 7%, transparent);
+  }
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .avg th,
+  .avg td {
+    font-weight: 600;
+    border-top: 1px solid color-mix(in srgb, var(--text) 30%, var(--line));
+  }
+  .avg strong {
+    color: var(--amber);
+    font-weight: 600;
+  }
+  .src th,
+  .src td {
+    color: var(--muted);
+  }
+  .footnote {
+    margin: var(--space-2) 0 0;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+</style>
