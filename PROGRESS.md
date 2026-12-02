@@ -400,3 +400,5 @@ PHASE 1: DONE — all home sections built static and responsive from site.ts (he
 PHASE 2: DONE — hero canvas waveform (idle breathing, pointer/touch swell with spectrogram dots, scroll calm-and-converge, off-screen/hidden-tab pause, DPR ≤ 2, static under reduced motion) + staggered headline entrance; check/build pass, hero tests 23/23, Lighthouse 100s mobile + desktop, home JS 2.1 kB gz
 
 PHASE 4: DONE — three case-study pages (/work/wizex, /work/kids-mart, /work/domain-adaptation): summary cards, scroll-synced two-sides inbox/WhatsApp, animated results chart + table, t-SNE compare slider, count-up results, lazy demo video, phone/browser galleries, build tracker + tape, prev/next, CSS view transitions; check/build pass, case tests 37/37, Lighthouse 100s on all pages (Phase 3 WIP stashed, not done — see PROGRESS)
+
+PHASE 5: DONE — SEO/meta (canonical, OG/Twitter, JSON-LD Person), sitemap + robots, 1200×630 OG image, SVG/PNG/ICO favicons, flat-waveform 404, card focus ring + focus-not-obscured fix, inlined CSS + leaner images; check/build pass, launch tests 103/103, Lighthouse 100s on all pages (404 SEO 63 = intentional noindex) (Phase 3 still in stash)
