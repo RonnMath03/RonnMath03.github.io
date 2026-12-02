@@ -48,134 +48,132 @@ If anything here conflicts with `assets-inbox/resume.pdf`, stop and ask Ron.
 /404
 /resume.pdf              (assets-inbox/resume.pdf, the phone-free web copy)
 ```
-Top nav (minimal, appears after hero on desktop; compact menu on mobile): Work · Experience · About · Contact · theme toggle · Résumé button.
+Top nav (compact menu on phones): Work, Experience, About, Contact. Dark only: no theme toggle. The résumé button lives in the hero.
 Order of selected-work entries on the home page: WizeX → Kids Mart → Domain Adaptation (business first, matching the positioning).
 
-## 4. Visual design (revised 2 Dec 2026: "less AI, more person")
+## 4. Visual design (final, 2 Dec 2026: "sunset over the sea")
 
-Ron's verdict on the first build: it looked AI-generated. Pill boxes, blinking dots, chips, mono labels and gradient accents
-are the giveaways. This section replaces the original design rules. **If anything elsewhere in this spec or in the current
-code contradicts this section, this section wins.**
+Chosen by Ron on a design canvas after several rounds (artboard "G" for the hero, "Signal → Value on the lagoon" for the
+section under it). **This section overrides anything older in this spec or in the current code.** The site is **dark only**:
+no light theme, no theme toggle.
 
-**The brief in one line:** a well-set personal site that reads like a confident CV written by a person: typography and real
-content do the work, the waveform is the one bold visual, and everything else is quiet.
+**The idea:** the hero is a sunset over the sea. The waves are the audio waveform (Ron's research) and also the sea, and as
+you scroll they flow into the Signal → Value process (the business side). Bold in one place, the hero; quiet and well set
+everywhere else. Still no AI-template tells (see the list below).
 
-### What to remove everywhere (the "tells")
-- Pills, chips, badges and tag lozenges of any kind (status pill, metric chips, stack tags, "Pilot" badges). Use plain text.
-- Blinking, pulsing or glowing dots and status lights.
-- Monospace for labels, dates or numbers. Uppercase or letter-spaced labels. Eyebrow labels above headings.
-- Numbered section labels ("01 — About"). Numbering only where the content really is a sequence (Signal → Value steps, the Kids Mart build stages, the two-sides steps).
-- A single accent word in a headline set in italic, another font or a gradient. No gradient text anywhere.
-- Meta strings joined with middle dots ("A · B · C"). Use commas, line breaks or a small definition list.
-- "→" appended to links and buttons.
-- Content chopped into identical bordered cards with hover lift, glow or shadows. Grain overlays. Glassy blurred nav.
-- Count-up numbers, fade-and-rise reveals on every section, magnetic buttons, smooth-scroll hijacking (Lenis).
-- Emoji and decorative icons. Icons only where they're the control itself (theme toggle, menu, video play).
-- **Em dashes (—) in any site copy.** Use a colon, comma, full stop or parentheses instead. En dashes stay only in number and date ranges ("2024–2025"), unspaced.
-- Clichéd copy: "Let's build something that matters", "passionate", "crafting", "seamless", "leverage".
+### Still banned (the "tells")
+- Pills, chips, badges, tag lozenges; blinking or pulsing dots; glows; gradient text; gradient washes used as decoration.
+- Monospace labels, ALL-CAPS or letter-spaced labels, eyebrow labels above headings, numbered section labels ("01 — About").
+  Numbers only where content is a real sequence (the Signal → Value steps, the Kids Mart build stages, the two-sides steps).
+- A single accent word in a headline set in italic, another font or a colour.
+- " · " meta strings and "→" appended to links or buttons.
+- Identical bordered cards with hover lift. Count-up numbers. Fade-and-rise reveals on every section. Magnetic buttons. Smooth-scroll hijacking.
+- Emoji. **Em dashes (—) in any site copy** (use a colon, comma, full stop or parentheses; unspaced en dashes only in ranges).
+- Clichéd copy ("Let's build something that matters", "passionate", "crafting", "seamless", "leverage").
 
-### Colour (keep the forest + teal + sunset idea, but as colour, not tinted black)
-Dark (default):
+### Colour (dark only)
 | token | value | use |
 |---|---|---|
-| `--bg` | `#0E2620` | page background: a deep forest green that clearly reads as green, not near-black |
-| `--raised` | `#143129` | the few raised areas (device frames, table header, tooltip) |
-| `--line` | `#2A4A40` | hairlines, only where they separate entries |
-| `--text` | `#EDE8DC` | body |
-| `--muted` | `#A3B5AC` | dates, secondary text |
-| `--teal` | `#4FB3A9` | links, focus ring |
-| `--amber` | `#F2A65A` | sunset: waveform, key figures in case-study results, construction tape |
-| `--coral` | `#E8805E` | sunset: waveform only |
+| `--sky` | `#0E2620` | hero sky, nav, footer |
+| `--water` | `#0A1D18` | hero sea (night water) |
+| `--water-near` | `#18322B` → `#122822` | the strip of sea at the horizon (vertical blend into `--water`) |
+| `--lagoon` | `#0B2C2C` | page background from Signal → Value down |
+| `--raised` | `#123A38` | the few raised areas (device frames, table header, tooltip) |
+| `--line` | `#24504B` | hairlines between repeated entries |
+| `--text` | `#EDE8DC` | body text (≥ 11.9:1 on every background above) |
+| `--muted` | `#A9B9BE` on lagoon, `#A3B5AC` on sky/water | secondary text (≥ 6.7:1) |
+| `--teal` | `#4FB3A9` | links, focus ring, cool end of the waves |
+| `--teal-band` | `#2F8F86` | horizon glow, upper stop |
+| `--amber` | `#F2A65A` | primary button, key figures, the last Signal → Value step, the feedback curve, construction tape |
+| `--coral` | `#E8805E` | horizon glow, lower stop; warm end of the waves |
+| `--sun` | `#F7C98B` | the sun and its glints |
+| `--sand` / `--foam` | `#E3CFA6` / `#F6EEDF` | the shoreline divider only |
 
-Light: `--bg #F1F4EF` (a pale sage, not cream) · `--raised #E4EBE4` · `--line #C9D5CC` · `--text #13261F` · `--muted #4E6058` ·
-`--teal #17607A` · `--amber #985616` (Ron approved the darker amber) · `--coral #B5492B`.
-
-The sunset gradient (teal → amber → coral) is used **only** by the waveform canvases (hero, 404, OG image). Check AA
-contrast in both themes with `scripts/contrast.mjs` and adjust lightness slightly if needed.
+**Blending:** blends are computed in OKLCH, not sRGB, so they stay clean. The water → lagoon blend at the top of Signal →
+Value uses these stops: `#0A1D18 0%, #0A1F1A 20%, #0B221F 40%, #0B2725 60%, #0B2A2A 80%, #0B2C2C 100%` over ~320px.
+Text contrast is AA or better everywhere. Run `scripts/contrast.mjs` after any change.
 
 ### Type
-- **One family: Literata** (variable, with optical sizes; self-host `@fontsource-variable/literata`, roman and italic). A
-  contemporary book serif: it sets Ron apart from the default sans-serif developer portfolio and suits a consulting reader.
-  Remove Geist, Geist Mono and Instrument Serif.
-- Body 18px / line-height 1.6, measure 60–68 characters. Left-aligned, ragged right. Hanging punctuation where supported.
-- Scale (≈1.25, Elements of Typographic Style): 14 · 16 · 18 · 22 · 28 · 36 · 46 · 60px; fluid with `clamp()` only for the top two.
-- Headings: sentence case, weight 600 at display optical size, normal tracking. The H1 (Ron's name) is the only very large type.
-- Figures: `font-variant-numeric: lining-nums tabular-nums` for dates, tables and results; old-style figures are fine in running text.
-- Italic only for its real jobs: publication titles, the occasional emphasis in a sentence.
-- Small secondary text (dates, tools) is just smaller and `--muted`, in sentence case.
+- **Archivo** (variable, with the width axis): the name, section headings, nav, buttons, Signal → Value step names.
+  The name: weight 800, `font-stretch: 125%`, ~124px desktop (clamp down on phones), line-height 0.92. Headings: 700–800 at 110–120%.
+- **Literata** (keep the static 400, 400 italic and 600 cuts and the ₹ subset already built): body text, the hero lede and paragraph, captions.
+- Self-host both via Fontsource. Preload Archivo 800 (the name) and Literata 400. No other fonts. Remove Geist / Geist Mono / Instrument Serif if any remain.
+- Sentence case everywhere. Lining tabular figures for dates, tables and results.
 
-### Layout
-A CV-like grid: a narrow margin column for dates and places, and one text column. No sticky sidebar.
-```
-desktop ≥ 1024px                                   phone
-┌──────────────────────────────────────────┐       ┌─────────────────────┐
-│ Ronn Mathew Sino            (nav, theme)  │       │ Ronn Mathew Sino  ≡ │
-│                                           │       │                     │
-│ RONN MATHEW SINO  (H1, very large)        │       │ H1                  │
-│ one-sentence positioning                  │       │ positioning         │
-│ short factual paragraph · text links      │       │ paragraph, links    │
-│ ~~~~~~~~ waveform (full bleed) ~~~~~~~~~~ │       │ ~~~ waveform ~~~    │
-│                                           │       │                     │
-│ Signal → Value (full width, sequence)     │       │ vertical sequence   │
-│                                           │       │                     │
-│ 2025–26     │ Experience entry            │       │ Dec 2025 – Sep 2026 │
-│ Kochi       │ role, org, 2–5 bullets      │       │ entry               │
-│             │                             │       │                     │
-│ Selected work: large image, title, one    │       │ image, title, line  │
-│ sentence, one outcome line (no card box)  │       │                     │
-└──────────────────────────────────────────┘       └─────────────────────┘
-```
-- Margin column ~11rem, text column ≤ 40rem, generous vertical space between sections (≈ 6–8rem desktop).
-- Sections are separated by space and a sentence-case heading, not by boxes. A hairline only between repeated entries where it helps.
-- Images and device frames: 6px radius, no shadow (device frames may have a very soft one). Everything else has square corners.
-- Nav: name on the left; Work, Experience, About, Contact, theme toggle on the right; solid `--bg`, no blur. Phones: a menu.
+### Hero (desktop 1440 × 900; full viewport height, min 720px)
+Top to bottom, as on the canvas artboard G:
+1. **Nav** on `--sky`: "Ronn Mathew Sino" (Archivo 700, 115%) on the left; Work, Experience, About, Contact on the right. No theme toggle, no Résumé button in the nav (it's in the hero).
+2. **Name** in Archivo 800, two lines ("Ronn Mathew" / "Sino"), top-left, on the sky.
+3. **Horizon glow**: one smooth vertical blend from `--sky` into `--teal-band`, `--amber` and `--coral`, ending at the horizon (~52% of the height). No hard stripes.
+4. **Sun**: a flat `--sun` disc (~220px) on the right third, half set into the sea.
+5. **Sea edge**: the top of the sea is a long, slow swell (amplitude ~4px, wavelength ~760px), not a straight line and not choppy, with a faint `--sun` line (1.3px, 45% opacity) along it. The sea starts as `--water-near` and blends down into `--water`.
+6. **Waves** (the existing canvas waveform): 4 layered lines across the sea just below the horizon, teal → amber → coral → teal along the width, brightest under the sun; a few sun glints (the old spectrogram dots) under the sun.
+7. **Text on the sea**, on a 12-column grid: the lede (Literata 27px, 4 columns), the paragraph (Literata 15.5px, 5 columns), and a small definition list (3 columns): Based in: Kochi, Kerala / Available: Now / Previously: WizeX (BigBytes LLP), IIT Mandi.
+8. **Actions row** at the bottom: a solid `--amber` button "See selected work" (dark text), an outlined `--text` button "Résumé (PDF)", and on the right three 52px square outlined icon buttons: Email (envelope icon), LinkedIn and GitHub (their **official marks** from the free `simple-icons` package, drawn in `currentColor`, each with an `aria-label`). Square corners on all buttons.
+9. **Shoreline divider** along the very bottom: a gentle sand-coloured wave (~30px) with a foam line. It's the border between the hero and Signal → Value.
 
-### Components
-- **Links:** `--teal`, underlined (1px, offset 0.2em). Hover darkens or thickens the underline. No arrows.
-- **Buttons:** almost none. "Résumé (PDF)", "Email", "LinkedIn", "GitHub" are text links. The email address has a small
-  "Copy" text button beside it that changes to "Copied" (keep the aria-live toast behaviour).
-- **Tools/stack:** a plain muted line, e.g. "Python, PyTorch, FastAPI".
-- **Selected work entries (home):** a large image (full text-column width or wider), the title as a link, one sentence, and
-  one outcome line in plain text, e.g. "₹11.7 lakh ARR and 16 active clients across WizeX". No border, background or hover lift.
-- **Case-study summary:** a small definition list (Role, When, Team, Tools, Outcome) in two columns on desktop, not a card.
-- **Results:** a plain table or a short list with large Literata figures in `--amber`. Static: no count-up.
-- **Chart (domain adaptation):** keep the grouped bars and table, but draw them static (no grow-in).
-- **Construction tape (Kids Mart): keep it.** It is specific and playful, the one deliberate exception, and Ron asked for it.
-  The slow marquee stays (pauses on hover, static under reduced motion).
+**Phones (390px):** name ~56px on two lines; horizon at ~45%; sun smaller and further right; text stacks (lede, paragraph, list); buttons full width stacked, icon buttons in a row of three.
 
-## 5. The two standout moments (and nothing else moves on its own)
+**Hero copy:** lede `I work where technology meets business: tech consulting, data, AI and automation.` Paragraph `I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I'm now building purchasing software for my family's baby and kids store.`
 
-Motion rules: the hero waveform and the Signal → Value sequence are the only motion that happens without the visitor doing
-something. Motion that answers an action is welcome when it shows what changed (theme toggle, menu, copy, compare slider,
-video play, the two-sides steps following scroll). No section reveals, no count-ups, no hover lifts.
+### Signal → Value (the section under the hero)
+- Background: the OKLCH blend from `--water` into `--lagoon` (above), then `--lagoon`.
+- Heading "From signal to value" (Archivo 800, 120%, ~52px) and the line `How I worked at WizeX (BigBytes LLP): from the first conversation with a business owner to a paying customer, and back again.`
+- **The main wave**: one smooth line (5px, teal → amber → coral gradient) with a faint parallel line under it, crossing the full width. **Five steps** sit on its crests and troughs as small cream dots (the last one larger and `--amber`). Labels alternate above and below the line: step number and name in Archivo 700, one line of detail in Literata:
+  1 Talk to owners: About 20 small businesses
+  2 Map the workflow: Enquiries, bookings, follow-ups
+  3 Build the ROI case: Automation at 18% of the cost of a hire, an 82% saving
+  4 Project-manage the build: Architecture to live customers in 4 months
+  5 Live and paying (amber): 16 active clients, ₹11.7 lakh ARR
+- **The feedback curve**: ONE simple curve (a single cubic arc, 3.5px, `--amber`, round caps) from step 5 dipping below the main wave and rising back into step 2, ending in a small open arrowhead. Nothing else on it: no second line, no wiggles. Below its lowest point, one italic sentence in `--sun`-ish amber: `Feedback and new requirements from live clients flowed back into the next round of workflows.`
+- Footnote: `Client and revenue figures are across WizeX: wizechat, wizeflow and salescamp.`
+- **Shoreline at the bottom:** the section ends with the same shoreline divider as the hero (sand wave ~30px with the foam line), as a continuation of it. The shoreline is the transition device between the hero, Signal → Value and the rest of the page.
+- This **replaces** the earlier Signal → Value design (the Signal/Model/Product/Customers/Value nodes). The research story now lives in the hero waves and the domain adaptation case study.
+- Phones: the wave runs vertically (top to bottom) with labels to the right; the feedback curve becomes a curve on the left side going back up from 5 to 2.
 
-### 5.1 Hero: the living waveform (standout 1)
-- Keep the built waveform (layered lines with the sunset gradient, pointer/touch swell with spectrogram dots, calm-and-converge
-  on scroll, off-screen pause, DPR ≤ 2, static under reduced motion). It sits full-bleed under the text.
-- Remove the per-word headline entrance. The text is simply there on first paint.
-- Remove the eyebrow, the status pill and the `scroll` cue.
+### The rest of the page
+- Background `--lagoon` down to the footer. The shoreline divider appears only at the two transitions (hero → Signal → Value, Signal → Value → the rest); don't repeat it between every section. Section headings in Archivo 700/115%, sentence case, ~36px. Body in Literata 18px.
+- Keep the CV-like layout for Experience (dates and place in a narrow margin column, then role, bullets, a muted tools line).
+- Selected work: large image, title link, one sentence, one plain outcome line. No card boxes.
+- Construction tape on Kids Mart stays (amber + `--lagoon` stripes, bold Archivo capitals; it's a sign).
+- Links: `--teal`, underlined 1px, offset 0.2em. Buttons only as in the hero.
+- **Footer as a bookend:** a thin horizon strip (the same glow blend, ~40px tall) with the shoreline line above it, then the footer text on `--sky`.
+- Case-study pages: the same palette; a short header band on `--sky` with the name of the case study in Archivo and a thin horizon glow strip under it; content on `--lagoon`.
 
-**Hero copy**
-- H1: `Ronn Mathew Sino`
-- Lede (one sentence, larger than body): `I work where technology meets business: tech consulting, data, AI and automation.`
-- Paragraph: `I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I'm now building purchasing software for my family's retail store in Kerala. Based in Kochi and available now.`
-- Links (text, one line, comma-free spacing is fine): `Selected work` (→ #work), `Résumé (PDF)`, `Email`, `LinkedIn`, `GitHub`.
+## 5. Motion (suits the sea; only these things move on their own)
 
-### 5.2 Signal → Value (standout 2): the business side
-A scroll sequence that tells Ron's story as a **process flow**, a nod to process mining. Numbered steps are right here because
-it really is a sequence.
-1. The single line from the hero flows in and becomes the first edge of a horizontal flow (desktop, pinned for ~200vh).
-2. Five steps appear one by one as you scroll; each has a sentence-case name, one figure and one short line:
-   - **Signal:** 10 scenes, audio from 6 devices
-   - **Model:** +11.6 points average accuracy on unseen devices (53.9% → 65.5%, PaSST + GRL)
-   - **Product:** architecture to live customers in 4 months (wizechat)
-   - **Customers:** ~20 businesses onboarded, 16 active (across WizeX)
-   - **Value:** ₹11.7 lakh ARR; the ROI pitch: 82% cheaper than hiring
-3. Small dots travel along the edges between steps, like events moving through a process map. Keep them small and slow; no glow. Figures appear with the step (no counting).
-4. Heading: `From signal to value`. Line under it: `I care about the whole path: the model, the product, and the people who pay for it.`
-- **Phones:** no pinning. A vertical flow; the connecting line draws as you scroll.
-- **Reduced motion:** the static diagram, all steps visible.
-- SVG plus a real ordered list for screen readers (already built in Phase 1).
+Principle: everything moves like water: slow, eased, continuous. The hero and Signal → Value are the two orchestrated
+moments; everything else is static unless the visitor acts. Animate only `transform`, `opacity`, `clip-path`,
+SVG `stroke-dashoffset`, and canvas drawing. **`prefers-reduced-motion: reduce` shows every final state with no motion.**
+
+### 5.1 Hero
+- **Arrival (once, ~1.6s, `cubic-bezier(0.22, 1, 0.36, 1)`):** the sun rises ~24px into place while the horizon glow
+  fades up from 60% to 100% opacity; the waves grow from flat to full (the existing waveform intro). The name and text are
+  on screen from the first paint (no word-by-word entrance).
+- **Idle:** the waves keep their slow travel and breathing. The sun glints twinkle gently (opacity only, staggered, 3–5s cycles).
+  The shoreline foam lines (the hero's and the one under Signal → Value) drift sideways very slowly (one full cycle ~20s, a repeated path translated in x), only while on screen.
+- **Pointer / touch:** the existing swell under the pointer stays (the "louder sound" effect); the glints brighten near it.
+- **Scroll (scrubbed, no pin):** as the hero leaves, the sun sinks ~40px and the glow dims ~30% (sunset continuing),
+  the waves calm and converge into one line, which hands off into Signal → Value's main wave.
+- Off-screen or hidden tab: pause everything (already built for the canvas).
+
+### 5.2 Signal → Value (rebuild the Phase 3 sequence in this new form)
+- Desktop: pin for ~150vh. The main wave **draws left to right** with scroll (`stroke-dashoffset`). Each step's dot appears
+  (scale 0.6 → 1, 300ms) and its label fades in as the line reaches it. Figures are final from the start (no counting).
+- After step 5 lands, the **feedback curve draws from 5 back to 2** (~0.8s eased), then its arrowhead appears, then the italic sentence fades in.
+- Afterwards, small `--sun` dots travel slowly along the main wave (one every few seconds), and occasionally one rides the
+  feedback curve back to step 2. Small, slow, no glow.
+- Phones: no pin; the vertical line draws as you scroll; the feedback curve draws once step 5 is on screen.
+- GSAP + ScrollTrigger, loaded only on the home page.
+
+### 5.3 Small responses (UI, 150–250ms, ease-out)
+- Amber button: background lightens slightly on hover, presses down 1px on active. Outline buttons: fill with `--text` and the text turns dark.
+  Icon buttons: same fill swap. Links: underline thickens.
+- Construction tape marquee: slow, pauses on hover.
+- The compare slider, video, two-sides steps and copy-email behaviour stay as built.
+
+### 5.4 Not allowed
+Section fade-ins, count-ups, hover lifts, magnetic buttons, parallax on content, smooth-scroll libraries, cursor followers.
 
 ## 6. Section copy
 
@@ -412,12 +410,15 @@ assets-inbox/
 - Update the GitHub profile README (`RonnMath03/RonnMath03`) only if Ron asks; not part of this repo.
 - ✅ Acceptance: quality bar in CLAUDE.md met.
 
-**Phase 6: Design revision ("less AI, more person")**
-- Apply the revised §4 across every page: Literata only (remove Geist, Geist Mono, Instrument Serif), the new colour tokens, the CV-like margin-column layout (remove the sticky sidebar), plain text instead of every pill, chip, tag and badge, no status dot, no eyebrows, no uppercase labels, no numbered section labels, no gradient text, no "→" on links, no " · " meta strings, no card boxes, hover lifts or count-ups.
-- Rewrite the hero per §5.1 and the contact section per §6.
-- Remove every em dash (—) from `site.ts` and all page copy (use a colon, comma, full stop or parentheses). Keep unspaced en dashes in ranges.
-- Regenerate the OG image and favicons with the new type (`scripts/make-icons.mjs`).
-- Update the tests (`check-*.mjs`) for the new markup. Add a check that the built HTML has no "—", no "→" in link text and no uppercase-transformed labels.
-- Review the screenshots against §4's list of tells, page by page, before finishing. Remove anything that still reads as a template.
-- ✅ Acceptance: all tests pass, Lighthouse still 100 (404 SEO aside), AA contrast in both themes, and none of the §4 tells left.
+**Phase 6: Design revision ("sunset over the sea")**
+- Apply the final §4 and §5 across every page. Dark only: remove the light theme, its tokens, the toggle and its tests.
+- Fonts: Archivo (variable, width axis) + Literata (the static cuts and ₹ subset already built). Preload Archivo 800 and Literata 400.
+- Build the hero exactly as §4 "Hero" describes (sky, name, blended horizon glow, sun, swell edge, waves, text grid, actions row, shoreline divider), reusing the existing waveform canvas.
+- Rebuild Signal → Value per §4 and §5.2 (main wave with five steps, one-curve feedback loop, OKLCH blend from the hero's water).
+- Restyle the rest of the site and the three case studies per §4 "The rest of the page".
+- LinkedIn and GitHub icons from `simple-icons` (official marks), email as an envelope icon.
+- Remove every em dash from `site.ts` and page copy. Regenerate the OG image and favicons in the new look (`scripts/make-icons.mjs`).
+- Update all tests for the new markup; add checks: no "—" in built HTML, no "→" at the end of link text, no uppercase-transformed labels except the construction tape, no light-theme CSS.
+- Work in this order and stop for Ron's OK after step 1: (1) hero + Signal → Value, (2) the rest of the home page, (3) case studies, (4) OG image, favicons, tests and final review.
+- ✅ Acceptance: all tests pass, Lighthouse 100 for performance (mobile), AA contrast everywhere, none of the §4 tells left.
 - (The earlier "Ask me" chips idea is dropped.)

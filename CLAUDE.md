@@ -8,14 +8,15 @@ https://ronnmath03.github.io. Full product spec, all site copy and the build pha
 Impress recruiters and hiring managers for roles at the **intersection of tech and business**:
 tech consulting, data, AI & automation, process mining / process intelligence (e.g. Celonis solution and technology consultant roles).
 Positioning: *"Tech that works for the business."* Business outcomes lead; technical depth backs them up.
-The site must read like a well-set personal site written by a person, not a template: typography and real content do the work, the hero waveform and the Signal → Value sequence are the only bold moments. **SPEC.md §4 (revised 2 Dec) lists the AI-template tells to avoid; it overrides anything older.**
+The look is final (2 Dec): **a sunset over the sea, dark only**. The hero's waves are both the audio waveform and the sea, and they flow into the Signal → Value process. Bold in the hero, quiet and well set everywhere else. **SPEC.md §4 and §5 describe it exactly and override anything older, including the current code.**
 
 ## Stack (do not change without asking)
 - **Astro** (latest stable) with TypeScript, static output only (`output: 'static'`)
 - **Tailwind CSS** (latest, v4 via the Vite plugin) + CSS custom properties for design tokens
-- **GSAP** with ScrollTrigger (free in the public `gsap` package), only for the Signal → Value sequence on the home page
+- **GSAP** with ScrollTrigger (free in the public `gsap` package), only on the home page (hero scroll scrub and Signal → Value)
 - No smooth-scroll library (Lenis removed in Phase 3)
-- One font, self-hosted via **Fontsource**: **Literata** (variable, roman + italic) for everything
+- Two fonts, self-hosted via **Fontsource**: **Archivo** (variable, width axis) for the name, headings, nav and buttons; **Literata** (static 400, 400 italic, 600 + the ₹ subset) for body text
+- `simple-icons` for the official LinkedIn and GitHub marks
 - No React/Vue unless a component genuinely needs it; prefer `.astro` components + small vanilla TS modules
 - No paid services, no server, no database, no API keys. Everything must run on GitHub Pages for free.
 
@@ -66,15 +67,15 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 - First names visible in the provided wizechat assets ("Rimsha" in the campaign video, "Shwetha" in the simulator) are WizeX employees used as test contacts; Ron approved keeping them (2 Dec).
 
 ## Design rules
-- Follow SPEC.md §4 exactly. In short: Literata only; forest-green dark theme and pale-sage light theme; CV-like margin-column layout; plain text instead of pills, chips, tags and badges; no status dots, eyebrows, numbered section labels, gradient text, card boxes, glows or hover lifts.
-- Dark-first, with a light theme toggle. Respect `prefers-color-scheme` on first visit, persist choice in `localStorage` (wrap in try/catch), and set the theme in an inline `<head>` script so there is **no flash**.
-- Palette tokens are in SPEC.md §4. Only use tokens, never raw hex in components. The sunset gradient is for the waveform canvases only.
+- Follow SPEC.md §4 exactly: sky/water/lagoon palette, Archivo + Literata, the sunset hero, the shoreline divider, square-cornered buttons, plain text instead of pills, chips, tags and badges; no status dots, eyebrows, numbered section labels, gradient text, card boxes, glows or hover lifts.
+- **Dark only.** No light theme, no theme toggle, no `prefers-color-scheme` switching. Set `color-scheme: dark`.
+- Palette tokens are in SPEC.md §4. Only use tokens, never raw hex in components. Blends (horizon glow, water → lagoon) are computed in OKLCH with the stops given in §4.
 - Generous whitespace, strong type hierarchy, max text width ~68ch, 8px spacing grid. Square corners except images and device frames (6px).
 - Must look excellent at **390px (phone) and 1440px (desktop)**. Many recruiters open links on phones.
 
 ## Motion rules
-- Only two things move on their own: the hero waveform and the Signal → Value sequence (SPEC.md §5). Everything else is static unless it answers the visitor (toggle, menu, copy, slider, video, the two-sides steps). No section reveals, count-ups, hover lifts or magnetic buttons.
-- Animate only `transform`, `opacity`, `clip-path`, `filter` (sparingly). Never animate layout properties.
+- Motion follows SPEC.md §5 ("moves like water"): the hero (arrival, idle waves and glints, drifting foam, scroll sunset) and the Signal → Value sequence are the only things that move on their own. Everything else is static unless it answers the visitor (menu, buttons, copy, slider, video, the two-sides steps). No section reveals, count-ups, hover lifts or magnetic buttons.
+- Animate only `transform`, `opacity`, `clip-path`, SVG `stroke-dashoffset` and canvas drawing. Never animate layout properties.
 - UI transitions 150–300 ms; reveals 500–900 ms; use custom ease-out curves (e.g. `cubic-bezier(0.22, 1, 0.36, 1)`), never linear for UI.
 - Nothing should block reading.
 - **`prefers-reduced-motion: reduce`** → no pinning, no scrubbed animation; show final states, keep the waveform static.
@@ -85,11 +86,11 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 ## Quality bar (every phase)
 - Lighthouse targets: Performance ≥ 90 (mobile), Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 95.
 - JS shipped on the home page ≤ ~120 KB gzipped. Images as AVIF/WebP via `astro:assets`, with width/height set.
-- Semantic HTML, visible focus states, keyboard-navigable, alt text on every image, colour contrast AA in both themes.
+- Semantic HTML, visible focus states, keyboard-navigable, alt text on every image, colour contrast AA everywhere.
 
 ## Verification (end of every phase, do not skip)
 1. `npm run build` and `npx astro check` pass.
-2. Run `npm run shots`: Playwright screenshots of every page at 390×844 and 1440×900, in dark and light → `.screenshots/phase-N/` (gitignored). Look at them yourself and fix anything broken, overlapping or ugly before committing.
+2. Run `npm run shots`: Playwright screenshots of every page at 390×844 and 1440×900 → `.screenshots/phase-N/` (gitignored). Look at them yourself and fix anything broken, overlapping or ugly before committing.
    Then start `npm run dev` and tell Ron the URL (http://localhost:4321) so he can review in his own browser.
 3. Run Lighthouse if a Chromium is available; record scores in PROGRESS.md.
 4. Update PROGRESS.md: done / next / `TODO(Ron)` items / questions.
