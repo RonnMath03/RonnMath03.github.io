@@ -4,9 +4,62 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
-## Phase 6, step 2b: length and navigation pass (interactive, 2 Dec 2026)
+## Phase 6, step 2c: length pass, round 2 (interactive, 2 Dec 2026)
 
 ### Status: built on `overnight-build`, waiting for Ron's OK before step 3.
+
+### Done (SPEC §4 "Length pass, round 2", exactly)
+- **About:** the new three-paragraph copy ("say why, not what"); the facts row is unchanged. This applies at every size.
+- **Experience:**
+  - WizeX shows two bullets (SPEC's copy). The Apps Script and Gemini line moved into its "More", before the wizeflow and salescamp lines.
+  - KMA moved out of Experience, which now has WizeX, IIT Mandi, TripAmigo and Education.
+- **Leadership:** three one-line entries ("Role, organisation: clause."), dates in mono on the right. On phones the dates sit under the clause. (I tried them inline after the clause; it measured taller, so I reverted it.)
+- **Skills:**
+  - **Below 768px:** Build and Run are two tabs, a squircle segmented control with the active tab filled `--raised` and `--text`.
+    - Real tab semantics: `tablist`, `tab`, `aria-selected`, `aria-controls`, `tabpanel`, `aria-labelledby`.
+    - Roving tabindex; arrow keys, Home and End move and select. Build is selected first.
+    - Switching is instant, with a 150ms opacity fade. Both panels stay in the HTML.
+    - The roles are added by script only while the phone layout applies; without JS, phones show both columns.
+    - The panel's own Build/Run heading stays for screen readers but isn't shown (the tab names it).
+    - Verified: ArrowRight selects and focuses Run, Home goes back to Build, and at 1024px the tablist is hidden with no tab roles.
+  - **Tablet and desktop:** unchanged, two columns, and the Build ↔ Run highlight still works.
+  - "Events & community" is removed from Run on every size.
+  - **Learning:** on phones, two plain lines with no box.
+- The "07 Contact" label stays removed, as Ron confirmed.
+
+### Heights (normal motion, every "More" closed; desktop includes the 120vh pin)
+| Section | 390×844 original | after 2b | after 2c | 360×780 original | after 2b | after 2c | 1440×900 original | after 2b | after 2c |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Page** | 13,071 | 10,878 | 9,675 | 13,685 | 11,287 | 9,925 | 11,819 | 9,587 | 9,150 |
+| hero | 844 | 844 | 844 | 780 | 780 | 780 | 900 | 900 | 900 |
+| signal-to-value | 1,113 | 1,113 | 1,113 | 1,160 | 1,160 | 1,160 | 900 | 900 | 900 |
+| about | 1,068 | 1,068 | 723 | 1,127 | 1,127 | 752 | 560 | 560 | 387 |
+| experience | 2,910 | 1,955 | 1,670 | 3,189 | 2,106 | 1,744 | 1,920 | 1,453 | 1,188 |
+| work | 3,036 | 2,542 | 2,542 | 3,156 | 2,629 | 2,629 | 3,087 | 2,090 | 2,090 |
+| publications | 294 | 294 | 294 | 294 | 294 | 294 | 204 | 204 | 204 |
+| skills | 1,423 | 1,423 | 850 | 1,523 | 1,523 | 898 | 717 | 587 | 587 |
+| contact | 805 | 674 | 674 | 834 | 703 | 703 | 847 | 630 | 630 |
+| footer | 247 | 247 | 247 | 247 | 247 | 247 | 193 | 193 | 193 |
+| hackathons | 516 | gone | gone | 561 | gone | gone | 293 | gone | gone |
+
+### Verification
+- `npx astro check` 0 errors; `npm run build` ✓.
+- Screenshots:
+  - full page: `.screenshots/phase-6/len-2c-{390x844,360x780,1440x900}-full.png` (and `len-2b-*` / `len-before-*` for comparison)
+  - crops: `r2-390-{about,experience,leadership,skills,skills-run}.png`, `r2-1440-{about,experience,leadership,skills}.png`
+
+### Note
+- The phone page is **9,675px at 390×844**, still ~375px over SPEC's ~9,300 target. Measured savings vs SPEC's estimates:
+  - About −345 (estimate −450)
+  - Experience −285 (estimate −450): the WizeX entry still wraps to 407px at 342px wide
+  - Skills −573 (estimate −650): the Build panel is the longer of the two
+- SPEC says "nothing else", so I stopped there. The remaining tall sections on the phone are Work (2,542px) and Signal → Value (1,113px).
+
+---
+
+## Phase 6, step 2b: length and navigation pass (interactive, 2 Dec 2026)
+
+### Status: accepted by Ron (2 Dec); phone length continued in 2c.
 
 ### Done (SPEC §4 "Length and navigation pass", points 1–4)
 - **Nav in page order with the home mark:**

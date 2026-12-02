@@ -153,9 +153,10 @@ export const signalToValue = {
 
 export const about = {
   label: 'About',
+  // Why, not what (SPEC §4 Length pass, round 2): the experience it used to retell follows directly below.
   paragraphs: [
     'I studied Computer Science & Business Systems because I grew up in a business family and kept seeing how much better a business runs when the people building its technology understand the business. That’s the work I want to do.',
-    'At WizeX (BigBytes LLP) I sat with small-business owners, mapped how they handled customers on WhatsApp, built the ROI case we sold on, and project-managed our product from architecture to paying customers in four months. Before that I co-founded TripAmigo, a college-travel company, and did ML research at IIT Mandi and in my final-year project, work that earned a MeitY IndiaAI Fellowship and a first-author IEEE paper. Right now I’m building purchasing software for my family’s two-branch baby and kids store, and learning process mining, because finding where a process leaks time and money is exactly the problem I like.',
+    'Right now I’m building purchasing software for my family’s baby and kids store and learning process mining, because finding where a process leaks time and money is exactly the problem I like.',
     'Off the keyboard: trekking, competitive 10K and trail runs, long cycling rides, and any trip that ends somewhere green.',
   ],
   facts: ['B.Tech CSBS · RSET · 2026', 'CGPA 8.34', 'MeitY IndiaAI Fellow', 'First-author IEEE paper'],
@@ -193,9 +194,8 @@ export const experience = {
       org: 'BigBytes LLP',
       dates: 'Dec 2025 – Sep 2026',
       bullets: [
-        'Ran customer discovery with ~20 small-business owners and built the ROI case we sold on: automation at ~18% of the cost of hiring an extra employee.',
-        'Project-managed **wizechat**, our WhatsApp automation product, from architecture to live customers in 4 months. Across WizeX’s three products (wizechat, wizeflow, salescamp): 16 active clients, ₹11.7 lakh ARR.',
-        'Automated internal expense, accounts and work tracking with Google Apps Script and Gemini.',
+        'Ran customer discovery with ~20 small-business owners, built the ROI case we sold on (automation at ~18% of the cost of a hire) and project-managed **wizechat**, our WhatsApp automation product, from architecture to live customers in 4 months.',
+        'Across WizeX’s three products (wizechat, wizeflow, salescamp): 16 active clients, ₹11.7 lakh ARR.',
       ],
       tags: ['Customer discovery', 'ROI case', 'Project management', 'WhatsApp Business API', 'Google Apps Script'],
       links: [
@@ -204,6 +204,7 @@ export const experience = {
       ],
       more: [
         'Planned milestones, delegated work across the tech team, and managed domains and hosting on DigitalOcean and Cloudflare.',
+        'Automated internal expense, accounts and work tracking with Google Apps Script and Gemini.',
         '**wizeflow**, a customisable clinic workflow-management product: 2 clinic clients.',
         '**salescamp**, a short outbound sales pilot: trained callers with scripts and a progress-tracking web app; ~10 demos and 2–3 paid conversions. It didn’t fully work out: cold outbound was slow to convert.',
       ],
@@ -236,15 +237,6 @@ export const experience = {
       more: ['Designed itineraries, streamlined trip-planning workflows and ran digital marketing.'],
     },
     {
-      role: 'Vice President',
-      org: 'Kerala Management Association, RSET Chapter',
-      dates: 'Sep 2024 – Dec 2025',
-      bullets: [
-        'Led 5+ events bridging engineering and management students, and supported delegate management at the 42nd KMA Annual Management Convention.',
-      ],
-      tags: ['Event planning', 'Coordination'],
-    },
-    {
       role: 'B.Tech, Computer Science & Business Systems',
       org: 'Rajagiri School of Engineering & Technology',
       dates: 'Oct 2022 – May 2026',
@@ -253,16 +245,22 @@ export const experience = {
       tags: [],
     },
   ] as ExperienceItem[],
+  // Three one-line entries (SPEC §4 Length pass, round 2): role and organisation, one short clause, dates in mono.
   leadership: [
+    {
+      role: 'Vice President, Kerala Management Association, RSET Chapter',
+      dates: 'Sep 2024 – Dec 2025',
+      text: '5+ events bridging engineering and management students.',
+    },
     {
       role: 'Chairperson, RSET Astronomy Club',
       dates: 'May 2025 – Apr 2026',
-      text: 'Earlier Operations Co-Lead and Acting Chairperson. Ran live data workshops on the NASA Exoplanet Archive, MAST and Galaxy Zoo.',
+      text: 'live data workshops on the NASA Exoplanet Archive, MAST and Galaxy Zoo.',
     },
     {
       role: 'Organizer, HackQuest’25',
       dates: 'Oct 2025',
-      text: 'Core organizing team for a 24-hour hackathon at RSET.',
+      text: 'a 24-hour hackathon at RSET.',
     },
   ],
 } as const;
@@ -448,7 +446,6 @@ export const skills = {
       { id: 'value', title: 'Value & sales', items: ['ROI cases', 'Sales pitches', 'Client onboarding'], related: ['WhatsApp Business API'] },
       { id: 'delivery', title: 'Delivery', items: ['Project management', 'Milestones', 'Delegation across a tech team'], related: ['Cloudflare', 'DigitalOcean'] },
       { id: 'ops', title: 'Operations', items: ['Procurement & inventory processes', 'Internal process automation'], related: ['SQL (MS SQL Server, MySQL, Oracle, SQLite)', 'Google Apps Script'] },
-      { id: 'community', title: 'Events & community', items: ['KMA chapter events', 'Astronomy Club workshops', 'HackQuest’25'] },
     ] satisfies SkillGroup[],
   },
   learning: [

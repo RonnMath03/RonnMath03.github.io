@@ -77,12 +77,11 @@ import More from './More.astro';
     <ul>
       {
         experience.leadership.map((l) => (
-          <li>
-            <p class="lead-head">
-              <span class="lead-role">{l.role}</span>
-              <span class="label lead-dates">{l.dates}</span>
+          <li class="lead">
+            <p class="lead-line">
+              <span class="lead-role">{l.role}</span>: <span class="lead-text">{l.text}</span>
             </p>
-            <p class="lead-text">{l.text}</p>
+            <span class="label lead-dates">{l.dates}</span>
           </li>
         ))
       }
@@ -192,20 +191,27 @@ import More from './More.astro';
   .leadership p {
     margin: 0;
   }
-  .lead-head {
+  /* One line per role: "Role, organisation: clause." with the dates in mono on the right. */
+  .lead {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px var(--space-2);
+    gap: 2px var(--space-3);
+  }
+  .lead-line {
+    flex: 1 1 32ch;
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
   .lead-role {
     font-weight: 500;
   }
   .lead-text {
-    margin-top: 4px !important;
-    font-size: 0.9375rem;
     color: var(--muted);
+  }
+  .lead-dates {
+    white-space: nowrap;
   }
 
   @media (max-width: 767px) {

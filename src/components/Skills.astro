@@ -1,5 +1,8 @@
 ---
 // Build | Run (+ Learning). Hovering or tapping a Run group that has related Build items softly highlights them.
+// Phones (<768px, SPEC §4 Length pass, round 2): Build and Run become two tabs with real tab semantics. The tab
+// semantics are added by the script below only while the phone layout applies, so tablet and desktop keep the two
+// plain columns (and without JS, phones show both columns).
 import { skills, ui } from '../content/site';
 import SectionHeading from './SectionHeading.astro';
 
@@ -11,10 +14,28 @@ const columns = [
 
 <section id="skills" class="block" aria-labelledby="skills-title">
   <SectionHeading id="skills" index={5} label={skills.label} />
+  <div class="tabs" role="tablist" aria-label={skills.label} data-skill-tabs hidden>
+    {
+      columns.map((col, i) => (
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          id={`skills-tab-${col.key}`}
+          aria-controls={`skills-panel-${col.key}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-skill-tab={col.key}
+        >
+          {col.title}
+        </button>
+      ))
+    }
+  </div>
   <div class="cols" data-skills>
     {
       columns.map((col) => (
-        <div class={`col col-${col.key}`}>
+        <div class={`col col-${col.key}`} id={`skills-panel-${col.key}`} data-skill-panel={col.key}>
           <h3>{col.title}</h3>
           <dl>
             {col.groups.map((g) => (
@@ -74,6 +95,70 @@ const columns = [
       lastPointer = e.pointerType;
       if (active && !active.contains(e.target as Node)) set(null);
     });
+  }
+
+  // Phones: Build / Run tabs (WAI-ARIA tabs pattern, automatic activation, roving tabindex).
+  const tablist = document.querySelector<HTMLElement>('[data-skill-tabs]');
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-skill-tab]')];
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-skill-panel]')];
+  const phone = window.matchMedia('(max-width: 767px)');
+  if (tablist && tabs.length === 2 && panels.length === 2 && cols) {
+    let selected = 0;
+    const select = (i: number, focus = false) => {
+      selected = i;
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(j === i));
+        t.tabIndex = j === i ? 0 : -1;
+      });
+      panels.forEach((p, j) => {
+        p.hidden = j !== i;
+        if (j === i) {
+          p.classList.remove('is-entering');
+          void p.offsetWidth;
+          p.classList.add('is-entering');
+        }
+      });
+      if (focus) tabs[i].focus();
+    };
+    const apply = () => {
+      if (phone.matches) {
+        tablist.hidden = false;
+        cols.classList.add('is-tabbed');
+        panels.forEach((p, j) => {
+          p.setAttribute('role', 'tabpanel');
+          p.setAttribute('aria-labelledby', tabs[j].id);
+          p.tabIndex = 0;
+        });
+        select(selected);
+      } else {
+        tablist.hidden = true;
+        cols.classList.remove('is-tabbed');
+        panels.forEach((p) => {
+          p.removeAttribute('role');
+          p.removeAttribute('aria-labelledby');
+          p.removeAttribute('tabindex');
+          p.hidden = false;
+          p.classList.remove('is-entering');
+        });
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const keys: Record<string, number> = {
+          ArrowRight: (i + 1) % tabs.length,
+          ArrowLeft: (i - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        if (e.key in keys) {
+          e.preventDefault();
+          select(keys[e.key], true);
+        }
+      });
+    });
+    phone.addEventListener('change', apply);
+    apply();
   }
 </script>
 
@@ -181,14 +266,74 @@ const columns = [
     gap: 4px;
     font-size: 0.9375rem;
   }
+  /* Phone tabs: a two-button segmented control; the active tab is filled --raised with --text. */
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    margin-bottom: var(--space-3);
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-squircle);
+    corner-shape: squircle;
+  }
+  .tabs[hidden] {
+    display: none;
+  }
+  .tab {
+    min-width: 96px;
+    height: 40px;
+    padding-inline: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-tag);
+    corner-shape: squircle;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
+  }
+  .tab[aria-selected='true'] {
+    background: var(--raised);
+    color: var(--text);
+  }
+  .col[hidden] {
+    display: none;
+  }
+  .col:global(.is-entering) {
+    animation: panel-in 150ms var(--ease-out);
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .col:focus-visible {
+    outline-offset: 6px;
+  }
   @media (max-width: 767px) {
     .cols {
       grid-template-columns: 1fr;
       gap: var(--space-6);
     }
+    /* The tab names the panel, so its own heading is read but not shown. */
+    .cols:global(.is-tabbed) h3 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    /* Learning: two plain lines, no box. */
     .learning {
       flex-direction: column;
-      padding: var(--space-2);
+      padding: 0;
+      border: 0;
+      background: none;
     }
   }
 </style>
