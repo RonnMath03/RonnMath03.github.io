@@ -4,6 +4,134 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 4 — Case studies (overnight run, 2 Dec 2026)
+
+### Status: done on `overnight-build`. Not merged, not pushed.
+
+### ⚠️ Read first: Phase 3 is not done
+- The Phase 3 session at 02:03 hit the usage limit partway through. All six retries also hit the limit, so `overnight.sh` moved on to Phase 4.
+- Phase 3 left **uncommitted, unverified** work in the tree: GSAP + Lenis in `package.json`, and `signal-to-value.ts`, `reveals.ts`, `smooth-scroll.ts`, `magnetic.ts`, `check-motion.mjs` and `js-size.mjs`, plus edits to about 15 components.
+- I didn't want to ship it half-finished or mix it into Phase 4, so I **stashed it, untracked files included**:
+  `stash@{0}: "phase-3-wip: unfinished Phase 3 …"`. Nothing was deleted.
+- **To finish Phase 3:** `git stash pop` on `overnight-build`, then run Phase 3 again (`./overnight.sh 3 3`).
+  - Expect small merge conflicts in `scripts/shots.mjs`, `src/styles/global.css` (Phase 4 appended at the end) and maybe `CaseStudyCard.astro`.
+  - Phase 4 doesn't depend on any of it.
+
+### Done
+- **`/work/[slug].astro`** builds `/work/wizex`, `/work/kids-mart` and `/work/domain-adaptation` from `caseOrder` in `site.ts`.
+  - Shared parts live in `src/components/case/`:
+    - `CaseHeader`: back link, kicker, title, lede, summary card (Role · Timeline · Team · Stack · Outcome …)
+    - `CaseSection`: the "01 — Problem" headings
+    - `CaseNav`: previous / next case study, wrapping around in home-card order
+  - `caseStudiesPublished = true`, so the home cards ("Read case study →") and the WizeX experience row now link to the pages.
+- **wizex** (`WizexBody`):
+  - Problem and the product's four parts.
+  - **"Two sides of one conversation"** (`TwoSides`):
+    - Inbox (cropped to the conversation, `wizechat-inbox-conversation.png`) plus the WhatsApp view in a phone frame.
+    - Desktop: the pair stays pinned (CSS sticky) while 5 steps scroll past, and the matching bubbles light up in **both** views (amber ring + numbered badge).
+    - Phones: stacked, phone first, every step numbered on both images.
+  - **List-menu gallery**: two tilted phones that overlap, with gentle parallax. The parallax uses CSS scroll-driven animation (no JS), so browsers without support show it static.
+  - **Flow builder**: in a browser frame, with the simulator overlapping it.
+  - **Campaign video** (`DemoVideo`), served as-is from `public/media/`:
+    - `preload="none"` and no `autoplay` attribute; JS plays it only while it's on screen and the tab is visible.
+    - There's always a play/pause button. Under reduced motion you get the poster and a play button.
+  - What I did, then **Results** as big count-up numbers labelled "Across WizeX": 4 months · ~20 · 16 · ₹11.7L · 82%.
+  - **Beyond wizechat**: a wizeflow card (inlined logo with `currentColor` + queue screenshot, names still blurred) and an honest salescamp "Pilot" card with its lesson. Then Internal automation (Apps Script + Gemini) and What I learned.
+  - Header shows the wizechat logo and the WizeX logo on a paper chip.
+  - The page says "project-managed / led / delegated / designed automations" and never "built" for wizechat. There's no wizex.tech link anywhere, and no product link because `productLive = false`.
+- **domain-adaptation** (`DomainBody`):
+  - Problem, What I did, then a big 53.9% → 65.5% counter.
+  - **Grouped bar chart** (`ResultsChart`): PaSST baseline vs best adapted (CST or GRL) for each device.
+    - Bars grow once, 70 ms stagger. Legend above.
+    - Hover/focus tooltip on each device group (keyboard-reachable).
+    - The value labels on the Avg group are hidden on phones, where the space is too tight.
+  - The **full final-year table** follows the chart, then the footnote about setups.
+  - **t-SNE compare slider** (`CompareSlider`) on the light paper frame. It's a native range input, so it works with keyboard and screen readers.
+  - Then the key findings, code/paper links, and a note that the ICTEST paper is a literature review.
+  - No IIT Mandi table and no SVHN → MNIST per-method numbers.
+- **kids-mart**:
+  - The full-width construction tape under the title, the **build-progress tracker** (`BuildTracker`, driven by `kidsMart.stages`), then the building photo as the page hero.
+    - Tracker: PRD ✓ → Stage 1 with a sliding striped bar → Stock counting "next" → Stage 2 "planned", dashed. No dates.
+  - The store (asymmetric gallery: storefront + interior, same grade as the home card), Problem, What I'm doing (3 cards: done / in progress / planned).
+  - **"What success looks like"**, clearly labelled "goals, not results". It switches to a Results section automatically once `kidsMart.results` (still `TODO(Ron)` in `site.ts`) has entries.
+  - The ERP vendor is never named.
+- **Page transitions:** native cross-document View Transitions (`@view-transition { navigation: auto }`).
+  - The old page fades in 180 ms; the new page fades and rises 8 px in 300 ms. The nav keeps its own snapshot.
+  - Turned off under reduced motion. Browsers without support just navigate.
+- **JS:** one small vanilla module per case-study page (`src/scripts/case-study.ts`, about 1.7 kB gzipped, inlined) for counters, chart grow-in, slider, video and two-sides sync.
+  - Everything is progressive: the HTML already holds the final state.
+  - Under reduced motion: no counting, no growing bars, no autoplay, static stripes.
+- **Images:** all go through `astro:assets` (WebP, responsive `widths`, lazy). The poster goes through `getImage`. The video is the provided 0.4 MB MP4, not re-encoded.
+
+### Verification
+- `npx astro check` ✓ (0 errors, 0 warnings, 0 hints) · `npm run build` ✓ (4 pages)
+- `node scripts/check-case.mjs` (new): **37/37 pass**, in real Chrome so H.264 plays. It covers:
+  - home links to all 3 pages; every page returns 200 and has an h1 and prev/next
+  - no visible TODO, no wizex.tech link, no console errors
+  - two-sides: each step lights the right bubble in both views, and the stage stays pinned
+  - counters end exactly on SPEC numbers
+  - video autoplays on screen, pauses off screen, and the button toggles with a correct label
+  - chart arms below the fold, grows, and its tooltip shows the real values on keyboard focus
+  - slider works by keyboard and pointer
+  - reduced motion: static chart, final numbers, no autoplay, static stripes
+  - 390 px: no horizontal overflow, phone shown first
+  - the next link navigates
+- `check-theme.mjs` 14/14 and `check-hero.mjs` 23/23 still pass.
+- Screenshots in `.screenshots/phase-4/` (all 4 pages, 390 and 1440, dark and light) plus interaction shots in `.screenshots/case/`, all reviewed. What I fixed after looking:
+  - bullets missing (Tailwind preflight)
+  - the problem/lesson statements ran too wide (now 38ch)
+  - Geist Mono's full-width period made big numbers read "53 . 9" (they're Geist now)
+  - phone bar chart too crowded (narrower bars, no value labels, the source device labelled "a")
+  - table caption clipped inside the scroller (moved above it)
+  - simulator overlay too big and hanging off the edge
+  - paused play button invisible on the dark video
+  - tooltip wrapping
+  - tape shadow cut off
+  - too much empty scroll in the two-sides steps
+  - `npm run shots` now waits for count-ups to finish before the full-page shot
+- **Animation review** (`review-animations` + `animation-performance` standards). Fixed:
+  - the compare slider wrote a CSS variable on the parent to move its children (a recalc risk); it now writes `clip-path` and `transform` on the two moving parts directly
+  - the back-link arrow's hover nudge wasn't gated to fine pointers
+  - everything else animates only transform/opacity/clip-path with `--ease-out`: UI ≤ 300 ms, reveals 700–800 ms, stagger 70–80 ms
+  - the only `linear` motion is the looping stripes and the scroll-linked parallax, where linear is right
+- **Lighthouse** (preview build), all 100 / 100 / 100 / 100 (Performance · Accessibility · Best Practices · SEO), mobile and desktop:
+  - `/`
+  - `/work/wizex` (after fixing one finding: the inactive two-sides steps were opacity-dimmed below AA; they now recede by colour)
+  - `/work/kids-mart`
+  - `/work/domain-adaptation`
+- **JS gzipped:** home 9.6 kB, each case study 1.7 kB.
+
+### Decisions made overnight
+- **Phase 3 work stashed, not committed.** See above.
+- **No GSAP for Phase 4.** It isn't installed on the committed branch (only in the stash), and nothing here needs pinning or scrubbing. Sticky, IntersectionObserver, CSS transitions and scroll-driven CSS cover everything at about 1.7 kB.
+- **Page transition:** native cross-document View Transitions instead of Astro's `<ClientRouter />`.
+  - ClientRouter turns the site into a client-side router. Every inline script (theme, menu, copy button, hero canvas, and Phase 3's GSAP/Lenis) would then need re-initialising and cleanup on each swap.
+  - The CSS-only version gives the "simple fade" SPEC allows as the fallback, with zero JS and zero risk to GSAP.
+- **"Best adapted" bars** take, per device, whichever of PaSST + CST / PaSST + GRL is higher, as SPEC asks. The tooltip names the method. On the source device the baseline is higher, and the chart shows that honestly.
+- **Chart colours:** baseline in a neutral grey (`--chart-base`: dark `#5f6b65`, light `#9c9f97`) against `--amber`. The dataviz validator passes colour-vision separation and the normal-vision floor in both themes.
+  - The grey intentionally fails the "chroma floor" check: it's meant to read as a neutral reference.
+  - In light mode the grey is 2.5:1 against the card. The legend, tooltip text and full table carry the values, as the validator requires.
+- **Two-sides steps** are copy written from what the screenshots show (hello → welcome → role → answer → #1 goal). No new facts. Bubble positions are hard-coded in `TwoSides.astro` against the two source images; re-measure them if a screenshot changes.
+- **Kids Mart "What success looks like"** restates the problem and stages from SPEC as goals, with no numbers.
+- **Kids Mart building photo** is the page hero. The gallery below uses the other two photos, so no photo appears twice.
+- The new `body { overflow-x: clip }` stops full-bleed bands from causing sideways scroll, and keeps sticky working.
+
+### TODO(Ron)
+- **Restart Phase 3:** `git stash pop`, then `./overnight.sh 3 3` (see the top of this section).
+- **Names visible in provided assets:** please confirm they're OK to publish (or send replacements).
+  - The campaign video shows "Exclusive VIP Offers for **Rimsha**".
+  - The flow simulator screenshot shows "Hello **Shwetha**". It's shown small, but readable when zoomed.
+  - SPEC's screenshot rule says no client names or real customer messages. These look like test data, but I can't tell.
+- **Copy you may want to refine** (SPEC says you might): the salescamp lesson, "What I learned" (wizex), and the two-sides step captions. All are in `site.ts`.
+- `kidsMart.results` in `site.ts` is still `TODO(Ron)`; fill it after go-live. The page switches from goals to results automatically.
+- Flip `wizex.productLive` once chat.bigbytes.org is live.
+- For Phase 5's accessibility pass: Lighthouse flags the nav brand link ("RMS" visible, but its `aria-label` doesn't contain "RMS"). It doesn't affect scores today. I didn't touch it because `Nav.astro` is in the Phase 3 stash.
+
+### Next
+- Finish Phase 3 (from the stash), then Phase 5 (SEO/OG/404/favicon polish).
+
+---
+
 ## Phase 2 — Hero waveform (overnight run, 2 Dec 2026)
 
 ### Status: done on `overnight-build`. Not merged, not pushed.
