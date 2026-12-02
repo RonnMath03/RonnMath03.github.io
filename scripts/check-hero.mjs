@@ -46,7 +46,12 @@ const check = (name, ok, extra = '') => {
 const instrument = () => {
   window.__raf = 0;
   const orig = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (cb) => orig((ts) => (window.__raf++, cb(ts)));
+  // Count only frames requested by the hero's own module. GSAP's ticker and ScrollTrigger (Signal → Value) keep their own,
+  // intentionally always-on rAF loops, which say nothing about whether the waveform pauses.
+  window.requestAnimationFrame = (cb) => {
+    const fromHero = /Hero\.astro|hero-waveform/.test(new Error().stack || '');
+    return orig((ts) => (fromHero && window.__raf++, cb(ts)));
+  };
 };
 
 // Hash of the canvas's pixels in a horizontal band (cheap way to see whether it changed).

@@ -95,6 +95,12 @@ try {
         await page.waitForTimeout(1800);
         const base = `${outDir}/${p.name}-${vp.name}-${theme}`;
         await page.screenshot({ path: `${base}.png` });
+        // Full-page shots use reduced motion: a pinned, scrubbed sequence can't be captured in one tall image, and
+        // the reduced-motion page is the designed final state of every animation (scripts/check-motion.mjs covers
+        // the motion itself and saves mid-sequence shots to .screenshots/motion/).
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto(BASE + p.path, { waitUntil: 'networkidle' });
+        await page.evaluate(() => document.fonts.ready);
         // Scroll through once so lazy images load, then wait for them before the full-page shot.
         await page.evaluate(async () => {
           for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
@@ -126,6 +132,7 @@ try {
           });
         }
         console.log(`saved ${base}.png`);
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
         // Mobile menu, open (once per theme, on the home page).
         if (vp.name === 'mobile' && p.path === '/') {
           await page.click('[data-menu-btn]');
