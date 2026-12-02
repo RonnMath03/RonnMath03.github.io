@@ -44,6 +44,16 @@ Running log for the portfolio build. Newest phase at the top.
 - **Lighthouse:** `/` and `/work/wizex`, 100 · 100 · 100 · 100 on both mobile and desktop.
 - **JS gzipped on home:** 53.5 kB total, of which 44 kB is the lazily imported GSAP + ScrollTrigger chunk (budget about 120 kB). Case-study pages are unchanged.
 
+### Animation review (`/review-animations`, run by Ron)
+- The first verdict was Block, for one bug: clicking a Run group with a mouse turned its own hover highlight off. Fixed: clicks only toggle for touch and pen.
+- Polish applied in the same pass:
+  - when you scroll back past a step, its dot fades out over 150 ms instead of vanishing
+  - markers enter from `scale(0.9)` instead of 0.5
+  - the dots fade out at the end of an edge with an ease-out, not an ease-in
+  - the Skills colour change uses `ease`
+- Two regression tests added: `check-motion` is now **43/43**. The other suites still pass, and Lighthouse on `/` is still 100 across the board.
+- Left for Phase 6: the case-study card's hover lift (§4 bans it). Optional: keyboard access for the Skills highlight.
+
 ### Decisions
 - On phones the steps aren't faded in, so nothing waits to be read; only the line draws (§5.2: "the connecting line draws as you scroll").
 - "53.9% to 65.5%" instead of "53.9% → 65.5%" in the Model line: same fact, plainer.
@@ -52,7 +62,7 @@ Running log for the portfolio build. Newest phase at the top.
 - The construction tape keeps its current mono lettering and shadow. Restyling it to Literata capitals is part of Phase 6's site-wide pass.
 
 ### TODO(Ron)
-- Run `/review-animations` and `/animation-performance` yourself if you want them. They can only be started by the user, so I couldn't run them.
+- Optional: run `/animation-performance`. I can't start it myself.
 - Scroll through Signal → Value on your phone and a real trackpad: is a 200vh pin the right length?
 
 ### Next

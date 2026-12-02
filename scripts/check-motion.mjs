@@ -160,6 +160,19 @@ try {
     const speed = Math.max(...x1.map((x, i) => (x2[i] > x ? (x2[i] - x) / 0.4 : 0)));
     check('desktop: dots move slowly (≤ 100 px/s)', speed > 0 && speed <= 100, `${speed.toFixed(0)} px/s`);
 
+    // Scrub back past step 3: its dot fades out where it is instead of vanishing.
+    const dotOp = () => page.evaluate(() => Number(getComputedStyle(document.querySelectorAll('[data-stv-token]')[2]).opacity));
+    await scrollTo(page, stvTop + pinLen * 0.55);
+    await page.waitForFunction(() => Number(getComputedStyle(document.querySelectorAll('[data-stv-token]')[2]).opacity) > 0.5, null, { timeout: 8000 });
+    await scrollTo(page, stvTop + pinLen * 0.4);
+    const samples = [];
+    for (let k = 0; k < 40; k++) {
+      samples.push(await dotOp());
+      if (samples.at(-1) === 0) break;
+      await wait(page, 16);
+    }
+    check('desktop: scrubbing back fades a dot out (no pop)', samples.some((o) => o > 0 && o < 0.8) && samples.at(-1) === 0, samples.map((o) => o.toFixed(2)).join(','));
+
     // Scrub back up: sequence reverses.
     await scrollTo(page, stvTop + pinLen * 0.1);
     await wait(page, 1500);
@@ -230,6 +243,9 @@ try {
     const related = await page.evaluate(() => [...document.querySelectorAll('li.is-related')].map((l) => l.dataset.skill));
     check('skills: hovering Operations lights SQL + Apps Script', related.length === 2 && related.some((r) => r.startsWith('SQL')) && related.includes('Google Apps Script'), related.join(' | '));
     await page.screenshot({ path: `${outDir}/skills-highlight-dark.png` });
+    await ops.click();
+    await wait(page, 300);
+    check('skills: a mouse click keeps the hover highlight on', (await page.evaluate(() => document.querySelectorAll('li.is-related').length)) === 2);
     await page.mouse.move(5, 5);
     await wait(page, 300);
     check('skills: highlight clears on leave', await page.evaluate(() => !document.querySelector('[data-skills]').classList.contains('is-linking')));

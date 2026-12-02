@@ -60,13 +60,18 @@ const columns = [
       buildItems.forEach((li) => li.classList.toggle('is-related', related.has(li.dataset.skill ?? '')));
     };
 
+    // A mouse is handled by hover alone; a click on top of it must not toggle the highlight back off.
+    let lastPointer = '';
     for (const g of groups) {
       g.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && set(g));
       g.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && set(null));
-      // Touch: tap toggles; tapping anywhere else clears.
-      g.addEventListener('click', () => set(active === g ? null : g));
+      // Touch / pen: tap toggles; tapping anywhere else clears.
+      g.addEventListener('click', () => {
+        if (lastPointer !== 'mouse') set(active === g ? null : g);
+      });
     }
     document.addEventListener('pointerdown', (e) => {
+      lastPointer = e.pointerType;
       if (active && !active.contains(e.target as Node)) set(null);
     });
   }
@@ -136,7 +141,7 @@ const columns = [
   li[data-skill],
   li[data-skill]::before,
   .group dt {
-    transition: color var(--dur-ui) var(--ease-out);
+    transition: color var(--dur-ui) ease;
   }
   .cols:global(.is-linking) .col-build li[data-skill] {
     color: var(--muted);

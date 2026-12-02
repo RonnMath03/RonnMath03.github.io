@@ -63,6 +63,7 @@ export function initSignalToValue(section: HTMLElement) {
     // Dots: edge j runs into step j (edge 0 comes in from the left edge of the viewport).
     let loops: gsap.core.Timeline[] = [];
     let onScreen = false;
+    const fades: (gsap.core.Tween | null)[] = tokens.map(() => null);
     const buildLoops = () => {
       loops.forEach((l) => l.kill());
       loops = tokens.map((tok, j) => {
@@ -73,7 +74,7 @@ export function initSignalToValue(section: HTMLElement) {
         loop
           .fromTo(tok, { x: from, opacity: 0 }, { x: to, duration: dur, ease: 'none' }, 0)
           .to(tok, { opacity: 0.85, duration: 0.3, ease: 'power2.out' }, 0)
-          .to(tok, { opacity: 0, duration: 0.35, ease: 'power2.in' }, dur - 0.35);
+          .to(tok, { opacity: 0, duration: 0.35, ease: 'power2.out' }, dur - 0.35);
         return loop;
       });
       syncLoops();
@@ -82,10 +83,15 @@ export function initSignalToValue(section: HTMLElement) {
       loops.forEach((loop, j) => {
         if (onScreen && shown[j]) {
           // Start from the beginning so a dot departs as its edge completes (rather than popping in mid-edge).
-          if (loop.paused()) loop.restart();
-        } else {
+          if (loop.paused()) {
+            fades[j]?.kill();
+            fades[j] = null;
+            loop.restart();
+          }
+        } else if (!loop.paused()) {
+          // Fade out where it is, then stop (no pop when scrubbing back past a step).
           loop.pause();
-          gsap.set(tokens[j], { opacity: 0 });
+          fades[j] = gsap.to(tokens[j], { opacity: 0, duration: 0.15, ease: 'power2.out' });
         }
       });
     };
@@ -101,7 +107,7 @@ export function initSignalToValue(section: HTMLElement) {
       if (changed) syncLoops();
     };
 
-    gsap.set(markers, { scale: 0.5, opacity: 0 });
+    gsap.set(markers, { scale: 0.9, opacity: 0 });
     gsap.set(bodies, { y: 12, opacity: 0 });
     gsap.set(rail, { clipPath: 'inset(0% 100% 0% 0%)' });
 
@@ -155,6 +161,7 @@ export function initSignalToValue(section: HTMLElement) {
     return () => {
       ScrollTrigger.removeEventListener('refresh', onRefresh);
       loops.forEach((l) => l.kill());
+      fades.forEach((f) => f?.kill());
       visibility.kill();
     };
   }
