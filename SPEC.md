@@ -297,7 +297,7 @@ Summary list (Role, When, Team, Tools, Outcome as a definition list; write the v
 - Custom 404: flat waveform with the line "No signal here." + link home.
 
 ## 9. Assets
-Shipped assets live in `src/assets/` (optimised through `astro:assets`) and `public/` (`resume.pdf`, the campaign video and poster, icons, OG image). The file names in §7 are the original names Ron dropped in; the optimised copies keep them.
+Shipped assets live in `src/assets/` (optimised through `astro:assets`: images and the campaign poster in `work/`, logos in `logos/`, fonts) and `public/` (`resume.pdf`, the campaign video in `media/`, icons, OG image). The file names in §7 are the original names Ron dropped in; the optimised copies keep them.
 - `assets-inbox/` is Ron's **local** drop zone for raw files and is untracked by git (since the 2 Dec cleanup). Optimise from it into `src/assets/` or `public/`; never ship raw files and never import from it. Rules for the raw files still apply: no phone numbers, client names or real customer messages; keep the wizeflow patient names blurred.
 - **Résumé:** to update it, replace `public/resume.pdf` with the new phone-free web copy (rendered from `resume_web.html` in the job-search project).
 - From public repos (clone; don't hotlink): t-SNE & per-class plots (`RonnMath03/UDA-mfdwc-wavelet_features/results/plots/`), Sustania dashboard (`RonnMath03/Sustania/media/Screenshots/`), FoodFit, TripAmigo visuals.
