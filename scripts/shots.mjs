@@ -15,7 +15,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 // Add pages here as they are built.
 const pages = [
   { name: 'home', path: '/' },
-  // { name: '404', path: '/404' },
+  { name: '404', path: '/404' },
   { name: 'wizex', path: '/work/wizex' },
   { name: 'kids-mart', path: '/work/kids-mart' },
   { name: 'domain-adaptation', path: '/work/domain-adaptation' },

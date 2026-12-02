@@ -1,0 +1,165 @@
+---
+// Custom 404 (SPEC §8): a flat waveform, "No signal here." and a way home.
+// GitHub Pages serves dist/404.html for any unknown path.
+import Base from '../layouts/Base.astro';
+import Accent from '../components/Accent.astro';
+import { notFound } from '../content/site';
+
+// A flat line with a faint residual ripple that dies out from left to right: the signal has gone quiet.
+const W = 1200;
+const H = 120;
+const mid = H / 2;
+const ripple = (amp: number, phase: number) => {
+  const pts: string[] = [];
+  for (let x = 0; x <= W; x += 6) {
+    const t = x / W;
+    const decay = Math.exp(-t * 7);
+    const y = mid + amp * decay * Math.sin(t * 46 + phase);
+    pts.push(`${x === 0 ? 'M' : 'L'}${x} ${y.toFixed(2)}`);
+  }
+  return pts.join(' ');
+};
+const layers = [
+  { d: ripple(14, 0), w: 2, o: 1 },
+  { d: ripple(10, 1.1), w: 1.4, o: 0.45 },
+  { d: ripple(7, 2.3), w: 1.1, o: 0.25 },
+];
+---
+
+<Base title={notFound.title} description={notFound.description} noindex>
+  <section class="nf" aria-labelledby="nf-title">
+    <div class="copy">
+      <p class="label">{notFound.label}</p>
+      <h1 id="nf-title" class="title"><Accent text={notFound.heading} /></h1>
+      <p class="body">{notFound.body}</p>
+      <div class="ctas">
+        <a href="/" class="btn btn-primary">{notFound.home}</a>
+        <a href="/#work" class="btn btn-ghost">{notFound.work}</a>
+      </div>
+    </div>
+
+    <div class="wave" aria-hidden="true">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="nf-sunset" x1="0" x2="1">
+            <stop offset="0" stop-color="var(--teal)" />
+            <stop offset="0.65" stop-color="var(--amber)" />
+            <stop offset="1" stop-color="var(--coral)" />
+          </linearGradient>
+        </defs>
+        {
+          layers.map((l) => (
+            <path
+              d={l.d}
+              fill="none"
+              stroke="url(#nf-sunset)"
+              stroke-width={l.w}
+              opacity={l.o}
+              vector-effect="non-scaling-stroke"
+              stroke-linecap="round"
+            />
+          ))
+        }
+      </svg>
+      <!-- A faint scan dot that sweeps the flat line, looking for a signal. -->
+      <span class="scan"></span>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: calc(100svh - 64px);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: var(--space-12) var(--space-3) var(--space-8);
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+  .copy {
+    align-self: center;
+    max-width: var(--measure);
+  }
+  .label {
+    color: var(--muted);
+  }
+  .title {
+    margin-top: var(--space-2);
+    font-size: var(--text-h1);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: var(--tracking-display);
+  }
+  .body {
+    margin-top: var(--space-3);
+    color: var(--muted);
+    max-width: 40ch;
+  }
+  .ctas {
+    margin-top: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .wave {
+    position: relative;
+    margin-top: var(--space-8);
+    /* Full-bleed: break out of the 1200px column (body has overflow-x: clip). */
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    height: 120px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  }
+  .wave svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .scan {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 120px;
+    height: 2px;
+    margin-top: -1px;
+    background: linear-gradient(90deg, transparent, var(--text));
+    border-radius: 2px;
+    opacity: 0;
+    animation: scan 5.5s cubic-bezier(0.45, 0, 0.55, 1) 1.2s infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes scan {
+    0% {
+      transform: translateX(-120px);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.55;
+    }
+    70% {
+      opacity: 0.55;
+    }
+    85%,
+    100% {
+      transform: translateX(100vw);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .nf {
+      padding: var(--space-8) var(--space-2) var(--space-6);
+    }
+    .wave {
+      height: 96px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scan {
+      display: none;
+    }
+  }
+</style>
