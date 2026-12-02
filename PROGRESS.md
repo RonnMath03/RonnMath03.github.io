@@ -317,3 +317,5 @@ PHASE 0: DONE — Astro 7 + Tailwind 4 skeleton, tokens, fonts, no-flash theme t
 PHASE 1: DONE — all home sections built static and responsive from site.ts (hero links, Signal → Value flow, sticky sidebar, about, experience, case-study + project cards, hackathons, publications, skills, contact with copy-to-clipboard); check/build pass, smoke tests 14/14, Lighthouse 100s mobile + desktop
 
 PHASE 2: DONE — hero canvas waveform (idle breathing, pointer/touch swell with spectrogram dots, scroll calm-and-converge, off-screen/hidden-tab pause, DPR ≤ 2, static under reduced motion) + staggered headline entrance; check/build pass, hero tests 23/23, Lighthouse 100s mobile + desktop, home JS 2.1 kB gz
+
+PHASE 4: DONE — three case-study pages (/work/wizex, /work/kids-mart, /work/domain-adaptation): summary cards, scroll-synced two-sides inbox/WhatsApp, animated results chart + table, t-SNE compare slider, count-up results, lazy demo video, phone/browser galleries, build tracker + tape, prev/next, CSS view transitions; check/build pass, case tests 37/37, Lighthouse 100s on all pages (Phase 3 WIP stashed, not done — see PROGRESS)
