@@ -1,0 +1,94 @@
+---
+// Campaign demo video in a phone frame (SPEC §7.2). The file is already processed — served as-is from /public/media.
+// preload="none" and no autoplay attribute: case-study.ts plays it only while it's on screen (and never under
+// reduced motion, where the poster + play button show instead). The button always lets you pause or play.
+import { getImage } from 'astro:assets';
+import { ui } from '../../content/site';
+import Icon from '../Icon.astro';
+import PhoneFrame from './PhoneFrame.astro';
+import posterSrc from '../../assets/work/wizechat-campaign-demo-poster.jpg';
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+const poster = await getImage({ src: posterSrc, width: 630, format: 'webp', quality: 78 });
+---
+
+<div class="demo" data-video>
+  <PhoneFrame>
+    <video
+      src="/media/wizechat-campaign-demo.mp4"
+      poster={poster.src}
+      width="630"
+      height="1108"
+      muted
+      loop
+      playsinline
+      preload="none"
+      aria-label={label}
+      disablepictureinpicture
+    ></video>
+    <button type="button" class="toggle" data-video-toggle aria-label={ui.playVideo} data-label-play={ui.playVideo} data-label-pause={ui.pauseVideo}>
+      <span class="i-play"><Icon name="play" size={18} /></span>
+      <span class="i-pause"><Icon name="pause" size={18} /></span>
+    </button>
+  </PhoneFrame>
+</div>
+
+<style>
+  .demo {
+    width: min(300px, 78vw);
+  }
+  video {
+    aspect-ratio: 630 / 1108;
+    background: var(--screen-bg);
+  }
+  .toggle {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid color-mix(in srgb, var(--fixed-parchment) 20%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--fixed-ink) 72%, transparent);
+    backdrop-filter: blur(8px);
+    color: var(--fixed-parchment);
+    cursor: pointer;
+    transition: transform var(--dur-ui-fast) var(--ease-out);
+  }
+  .toggle:active {
+    transform: scale(0.94);
+  }
+  .toggle > span {
+    display: grid;
+    place-items: center;
+  }
+  .i-pause {
+    display: none !important;
+  }
+  .demo:global(.playing) .i-pause {
+    display: grid !important;
+  }
+  .demo:global(.playing) .i-play {
+    display: none;
+  }
+  /* Paused (incl. reduced motion): a bigger, centred play button over the poster. */
+  .demo:not(:global(.playing)) .toggle {
+    right: 50%;
+    bottom: 50%;
+    width: 64px;
+    height: 64px;
+    border-color: transparent;
+    background: var(--fixed-parchment);
+    color: var(--fixed-ink);
+    box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
+    transform: translate(50%, 50%);
+  }
+  .demo:not(:global(.playing)) .toggle:active {
+    transform: translate(50%, 50%) scale(0.94);
+  }
+</style>

@@ -1,0 +1,161 @@
+---
+// /work/domain-adaptation (SPEC §7.1). Only the final-year table is shown; IIT Mandi numbers appear only as the
+// two headline gains already on the résumé. The ICTEST paper is labelled a literature review.
+import { caseSections as S, domainCase as c, ui } from '../../content/site';
+import Accent from '../Accent.astro';
+import Icon from '../Icon.astro';
+import CaseSection from './CaseSection.astro';
+import ResultsChart from './ResultsChart.astro';
+import ResultsTable from './ResultsTable.astro';
+import CompareSlider from './CompareSlider.astro';
+
+const h = c.headline;
+---
+
+<CaseSection id="problem" index={1} title={S.problem}>
+  <p class="big-text">{c.problem}</p>
+</CaseSection>
+
+<CaseSection id="what-i-did" index={2} title={S.did}>
+  <ul class="points">
+    {c.did.map((p) => <li>{p}</li>)}
+  </ul>
+</CaseSection>
+
+<CaseSection id="results" index={3} title={S.results}>
+  <div class="headline" data-counters>
+    <p class="hn" aria-hidden="true">
+      <span data-count={h.from} data-decimals="1">{h.from.toFixed(1)}</span>%<span class="arrow">→</span><span class="to"><span data-count={h.to} data-decimals="1" data-from={h.from}>{h.to.toFixed(1)}</span>%</span>
+    </p>
+    <p class="sr-only">{`${h.from}% → ${h.to}%`}</p>
+    <p class="hl">{h.label}</p>
+  </div>
+
+  <ResultsChart />
+  <ResultsTable />
+
+  <div class="compare-intro">
+    <h3 class="h3"><Accent text={c.compare.title} /></h3>
+    <p>{c.compare.text}</p>
+  </div>
+  <CompareSlider />
+</CaseSection>
+
+<CaseSection id="findings" index={4} title={S.findings}>
+  <ol class="findings wide">
+    {
+      c.findings.map((f, i) => (
+        <li class="card">
+          <span class="fn label">{String(i + 1).padStart(2, '0')}</span>
+          <p>{f}</p>
+        </li>
+      ))
+    }
+  </ol>
+</CaseSection>
+
+<CaseSection id="links" index={5} title={S.links}>
+  <ul class="link-list">
+    {
+      c.links.map((l) => (
+        <li>
+          <a href={l.href} class="pill-link" target="_blank" rel="noopener">
+            {l.label}
+            <Icon name="arrow-up-right" size={12} />
+            <span class="sr-only">{ui.newTab}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="paper-note">{c.paperNote}</p>
+</CaseSection>
+
+<style>
+  .big-text {
+    font-size: clamp(1.25rem, 1.6vw + 0.8rem, 1.75rem);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    margin: 0;
+    max-width: 38ch;
+  }
+  .points {
+    list-style: disc;
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  .points li::marker {
+    color: var(--amber);
+  }
+  .headline {
+    margin-bottom: var(--space-2);
+  }
+  .hn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin: 0;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .arrow {
+    margin-inline: 0.2em;
+    font-size: 0.6em;
+    color: var(--muted);
+  }
+  .to {
+    color: var(--amber);
+  }
+  .hl {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+  }
+  .compare-intro {
+    margin-top: var(--space-12);
+    max-width: var(--measure);
+  }
+  .compare-intro p {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+  }
+  .h3 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+  }
+  .findings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .findings li {
+    padding: var(--space-3);
+  }
+  .fn {
+    color: var(--amber);
+  }
+  .findings p {
+    margin: var(--space-1) 0 0;
+  }
+  .paper-note {
+    margin: var(--space-3) 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  @media (max-width: 639px) {
+    .findings {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .compare-intro {
+      margin-top: var(--space-8);
+    }
+  }
+</style>

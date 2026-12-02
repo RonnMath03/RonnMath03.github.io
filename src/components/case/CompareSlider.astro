@@ -1,0 +1,171 @@
+---
+// Before/after t-SNE drag slider. A native <input type="range"> drives it (keyboard + screen readers for free);
+// the "after" plot is revealed with clip-path, the handle moves with transform (case-study.ts writes both
+// directly on input). Without JS it rests at 50% via --pos.
+// Plots have white backgrounds, so they sit on the light "paper" in both themes (SPEC §7.1).
+import { Image } from 'astro:assets';
+import { domainCase, ui } from '../../content/site';
+import Icon from '../Icon.astro';
+import before from '../../assets/work/tsne-passt-baseline.png';
+import after from '../../assets/work/tsne-passt-grl.png';
+
+const c = domainCase.compare;
+const sizes = '(min-width: 1120px) 760px, 92vw';
+---
+
+<figure class="compare wide" data-compare style="--pos: 50%">
+  <div class="paper">
+    <div class="stage">
+      <Image src={before} alt={c.beforeAlt} widths={[480, 760, 1192]} sizes={sizes} class="img" loading="lazy" />
+      <div class="after">
+        <Image src={after} alt={c.afterAlt} widths={[480, 760, 1192]} sizes={sizes} class="img" loading="lazy" />
+      </div>
+      <span class="tag tag-before label" aria-hidden="true">{c.beforeShort}</span>
+      <span class="tag tag-after label" aria-hidden="true">{c.afterShort}</span>
+      <div class="handle-track" aria-hidden="true">
+        <span class="handle">
+          <span class="knob"><Icon name="drag" size={16} /></span>
+        </span>
+      </div>
+      <input type="range" min="0" max="100" value="50" step="1" aria-label={ui.compareLabel} class="range" />
+    </div>
+  </div>
+  <figcaption>
+    <span><b class="k-before">←</b> {c.before}</span>
+    <span><b class="k-after">→</b> {c.after}</span>
+    <span class="hint label">{ui.compareHint}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .compare {
+    margin: var(--space-4) auto 0;
+    max-width: 680px;
+  }
+  .paper {
+    padding: var(--space-2);
+    border-radius: var(--radius-card);
+    background: var(--paper);
+    border: 1px solid var(--paper-line);
+  }
+  .stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    aspect-ratio: 1192 / 985;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stage :global(.img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .after {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--pos));
+    background: var(--paper);
+  }
+  .tag {
+    position: absolute;
+    top: 10px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--fixed-ink);
+    color: var(--fixed-parchment);
+    font-size: 0.6875rem;
+    pointer-events: none;
+  }
+  .tag-before {
+    left: 10px;
+  }
+  .tag-after {
+    right: 10px;
+    background: var(--amber);
+    color: var(--fixed-ink);
+  }
+  .handle-track {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translateX(var(--pos));
+  }
+  .handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    width: 2px;
+    background: var(--fixed-ink);
+  }
+  .knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--fixed-ink);
+    color: var(--fixed-parchment);
+    box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.5);
+    transform: translate(-50%, -50%);
+    transition: transform var(--dur-ui-fast) var(--ease-out);
+  }
+  .range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 44px;
+    height: 100vh;
+  }
+  .range::-moz-range-thumb {
+    width: 44px;
+    height: 100vh;
+    border: 0;
+  }
+  .stage:has(.range:focus-visible) .knob {
+    outline: 2px solid var(--teal);
+    outline-offset: 3px;
+  }
+  .stage:has(.range:active) .knob {
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px var(--space-3);
+    margin-top: var(--space-2);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  figcaption b {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .hint {
+    margin-left: auto;
+  }
+  @media (max-width: 639px) {
+    .paper {
+      padding: var(--space-1);
+    }
+    .hint {
+      margin-left: 0;
+    }
+  }
+</style>

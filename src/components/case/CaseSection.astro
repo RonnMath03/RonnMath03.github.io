@@ -1,0 +1,55 @@
+---
+// One case-study section: mono "01 — Problem" heading, then content. Prose is capped at the reading measure;
+// children with .wide break out to the full page width.
+interface Props {
+  id: string;
+  index: number;
+  title: string;
+}
+const { id, index, title } = Astro.props;
+---
+
+<section class="case-section" id={id} aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`} class="case-h2">
+    <span class="num" aria-hidden="true">{String(index).padStart(2, '0')}</span>
+    <span>{title}</span>
+  </h2>
+  <slot />
+</section>
+
+<style>
+  .case-section {
+    margin-top: var(--space-12);
+  }
+  .case-h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+  .num {
+    color: var(--amber);
+  }
+  .case-h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .case-section > :global(p:not(.big-text)),
+  .case-section > :global(ul:not(.wide)),
+  .case-section > :global(ol:not(.wide)) {
+    max-width: var(--measure);
+  }
+  @media (max-width: 767px) {
+    .case-section {
+      margin-top: var(--space-8);
+    }
+  }
+</style>

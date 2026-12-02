@@ -1,0 +1,82 @@
+---
+// Previous / next case-study links (wraps around), in the home-page card order.
+import { caseOrder, caseStudies, ui, type CaseSlug } from '../../content/site';
+import Icon from '../Icon.astro';
+
+interface Props {
+  current: CaseSlug;
+}
+const { current } = Astro.props;
+const i = caseOrder.indexOf(current);
+const prev = caseStudies[caseOrder[(i - 1 + caseOrder.length) % caseOrder.length]];
+const next = caseStudies[caseOrder[(i + 1) % caseOrder.length]];
+---
+
+<nav class="case-nav" aria-label="Case studies">
+  <a href={`/work/${prev.slug}`} class="card link prev" rel="prev">
+    <span class="label dir"><Icon name="arrow-left" size={14} /> {ui.previousCase}</span>
+    <span class="name">{prev.title}</span>
+  </a>
+  <a href={`/work/${next.slug}`} class="card link next" rel="next">
+    <span class="label dir">{ui.nextCase} <Icon name="arrow-right" size={14} /></span>
+    <span class="name">{next.title}</span>
+  </a>
+</nav>
+
+<style>
+  .case-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin-top: var(--space-16);
+  }
+  .link {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    transition:
+      transform var(--dur-ui) var(--ease-out),
+      border-color var(--dur-ui) var(--ease-out);
+  }
+  .next {
+    text-align: right;
+  }
+  .next .dir {
+    justify-content: flex-end;
+  }
+  .dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dir :global(svg) {
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+  .name {
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.25;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--teal) 45%, var(--line));
+    }
+    .prev:hover .dir :global(svg) {
+      transform: translateX(-3px);
+    }
+    .next:hover .dir :global(svg) {
+      transform: translateX(3px);
+    }
+  }
+  .link:active {
+    transform: scale(0.99);
+  }
+  @media (max-width: 639px) {
+    .case-nav {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--space-12);
+    }
+  }
+</style>

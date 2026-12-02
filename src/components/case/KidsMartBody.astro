@@ -1,0 +1,163 @@
+---
+// /work/kids-mart (SPEC §7.3) — under construction. Never names the ERP vendor; Stage 2 is always "planned".
+// Results stay hidden until kidsMart.results is filled (TODO(Ron) in site.ts); until then: goals, labelled as goals.
+import { Image } from 'astro:assets';
+import { caseSections as S, kidsMart, kidsMartCase as c } from '../../content/site';
+import CaseSection from './CaseSection.astro';
+import storefront from '../../assets/work/kids-mart-storefront-rideons.webp';
+import interior from '../../assets/work/kids-mart-interior.webp';
+
+const hasResults = kidsMart.results.length > 0;
+---
+
+<CaseSection id="store" index={1} title={S.store}>
+  <p>{c.store}</p>
+  <div class="gallery wide">
+    <Image src={storefront} alt={c.gallery.storefront} widths={[380, 765]} sizes="(min-width: 1120px) 440px, 92vw" class="g g2" loading="lazy" />
+    <Image src={interior} alt={c.gallery.interior} widths={[520, 900, 1360]} sizes="(min-width: 1120px) 640px, 92vw" class="g g3" loading="lazy" />
+  </div>
+</CaseSection>
+
+<CaseSection id="problem" index={2} title={S.problem}>
+  <p class="big-text">{c.problem}</p>
+</CaseSection>
+
+<CaseSection id="what-im-doing" index={3} title={S.doing}>
+  <ol class="doing wide">
+    {
+      c.doing.map((d) => (
+        <li class={`card ${d.status}`}>
+          <p class="label st">{d.title}</p>
+          <p>{d.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</CaseSection>
+
+{
+  hasResults ? (
+    <CaseSection id="results" index={4} title={S.results}>
+      <ul class="goals">
+        {kidsMart.results.map((r) => (
+          <li>{r}</li>
+        ))}
+      </ul>
+    </CaseSection>
+  ) : (
+    <CaseSection id="success" index={4} title={S.success}>
+      <p class="goal-intro label">{c.successIntro}</p>
+      <ul class="goals">
+        {c.success.map((g) => (
+          <li>{g}</li>
+        ))}
+      </ul>
+    </CaseSection>
+  )
+}
+
+<style>
+  .big-text {
+    font-size: clamp(1.25rem, 1.6vw + 0.8rem, 1.75rem);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    margin: 0;
+    max-width: 38ch;
+  }
+
+  /* Asymmetric gallery with one consistent subtle grade (the building photo is the page hero). */
+  .gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    align-items: stretch;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+  .gallery :global(.g) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    filter: saturate(0.85) contrast(1.02);
+  }
+  .gallery :global(.g2) {
+    aspect-ratio: 765 / 1020;
+  }
+  .gallery :global(.g3) {
+    align-self: end;
+    height: 78%;
+  }
+
+  .doing {
+    display: grid;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .doing li {
+    padding: var(--space-3);
+  }
+  .doing p {
+    margin: 0;
+    max-width: var(--measure);
+  }
+  .doing .st {
+    margin-bottom: var(--space-1);
+  }
+  .done .st {
+    color: var(--teal);
+  }
+  .active {
+    border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+  }
+  .active .st {
+    color: var(--amber);
+  }
+  .planned {
+    border-style: dashed;
+    background: transparent;
+  }
+
+  .goal-intro {
+    margin: 0 0 var(--space-2);
+    color: var(--amber);
+  }
+  .goals {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .goals li {
+    position: relative;
+    padding-left: 28px;
+  }
+  .goals li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 14px;
+    height: 14px;
+    border: 1.5px dashed var(--muted);
+    border-radius: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .gallery {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .gallery :global(.g2) {
+      aspect-ratio: 4 / 3;
+      object-position: center 65%;
+    }
+    .gallery :global(.g3) {
+      height: auto;
+      aspect-ratio: 1360 / 714;
+    }
+  }
+</style>

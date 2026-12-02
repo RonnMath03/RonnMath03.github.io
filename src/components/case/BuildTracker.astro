@@ -1,0 +1,168 @@
+---
+// Kids Mart build-progress tracker, like a construction schedule (SPEC §7.3). Stages + status come from
+// kidsMart.stages in site.ts. Status "done" gets a tick; the first unfinished stage gets the striped
+// "building" bar; later ones read as next / planned. No dates on purpose.
+import { kidsMart } from '../../content/site';
+
+const firstOpen = kidsMart.stages.findIndex((s) => s.status !== 'done');
+const stages = kidsMart.stages.map((s, i) => ({
+  ...s,
+  state: s.status === 'done' ? 'done' : i === firstOpen ? 'active' : s.status === 'planned' ? 'planned' : 'next',
+}));
+---
+
+<ol class="tracker" aria-label="Build progress">
+  {
+    stages.map((s, i) => (
+      <li class={`stage ${s.state}`} style={`--i: ${i}`}>
+        <span class="marker" aria-hidden="true">
+          {s.state === 'done' ? (
+            <svg viewBox="0 0 16 16" width="14" height="14">
+              <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          ) : (
+            <span class="dot" />
+          )}
+        </span>
+        <span class="bar" aria-hidden="true">
+          <span class="fill" />
+        </span>
+        <span class="name">{s.label}</span>
+        <span class="status label">{s.status === 'done' ? '✓ done' : s.status}</span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .tracker {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'marker bar'
+      'name name'
+      'status status';
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 6px;
+  }
+  .marker {
+    grid-area: marker;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .bar {
+    grid-area: bar;
+    position: relative;
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+  }
+  .fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .name {
+    grid-area: name;
+    margin-top: 6px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .status {
+    grid-area: status;
+  }
+
+  .done .marker {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg);
+  }
+  .done .fill {
+    background: var(--teal);
+  }
+  .done .status {
+    color: var(--teal);
+  }
+
+  .active .marker {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .active .status {
+    color: var(--amber);
+  }
+  /* Striped "under construction" fill: the stripes slide (transform only) inside a half-full bar. */
+  .active .fill {
+    right: 45%;
+    overflow: hidden;
+  }
+  .active .fill::before {
+    content: '';
+    position: absolute;
+    inset: 0 -24px 0 -24px;
+    background: repeating-linear-gradient(-45deg, var(--amber) 0 6px, color-mix(in srgb, var(--amber) 45%, var(--surface-2)) 6px 12px);
+    animation: stripes 1.2s linear infinite;
+  }
+  @keyframes stripes {
+    to {
+      transform: translateX(16.97px); /* one stripe period along x for 12px at 45° */
+    }
+  }
+
+  .planned .marker {
+    border-style: dashed;
+  }
+  .planned .bar {
+    background: repeating-linear-gradient(90deg, var(--surface-2) 0 6px, transparent 6px 10px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .active .fill::before {
+      animation: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .tracker {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--space-2);
+      gap: var(--space-2);
+    }
+    .stage {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'marker name status'
+        'marker bar bar';
+    }
+    .name {
+      margin-top: 0;
+    }
+    .status {
+      text-align: right;
+    }
+  }
+</style>

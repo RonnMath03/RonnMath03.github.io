@@ -1,0 +1,154 @@
+---
+// Case-study pages: /work/wizex, /work/kids-mart, /work/domain-adaptation (SPEC §7).
+// Template: summary card → Problem → What I did → Results → What I learned / next, then previous / next links.
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import CaseHeader from '../../components/case/CaseHeader.astro';
+import CaseNav from '../../components/case/CaseNav.astro';
+import WizexBody from '../../components/case/WizexBody.astro';
+import DomainBody from '../../components/case/DomainBody.astro';
+import KidsMartBody from '../../components/case/KidsMartBody.astro';
+import BuildTracker from '../../components/case/BuildTracker.astro';
+import ConstructionTape from '../../components/ConstructionTape.astro';
+import { caseOrder, caseStudies, kidsMart, kidsMartCase, wizexCase, type CaseSlug } from '../../content/site';
+import wizechatLogo from '../../assets/logos/wizechat-logo.svg?raw';
+import wizexLogo from '../../assets/work/wizex-logo-on-white.png';
+import building from '../../assets/work/kids-mart-building.webp';
+
+export function getStaticPaths() {
+  return caseOrder.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as CaseSlug;
+const meta = caseStudies[slug];
+---
+
+<Base title={meta.seoTitle} description={meta.description}>
+  <article class="case" data-case={slug}>
+    <CaseHeader meta={meta}>
+      {
+        slug === 'wizex' && (
+          <div slot="brand" class="brands">
+            <span class="wc-logo" set:html={wizechatLogo} aria-hidden="true" />
+            <span class="wx-chip">
+              <Image src={wizexLogo} alt={wizexCase.wizexLogoAlt} widths={[120, 240]} sizes="120px" loading="eager" />
+            </span>
+          </div>
+        )
+      }
+      {
+        slug === 'kids-mart' && kidsMart.underConstruction && (
+          <div slot="after-lede" class="tape-band">
+            <ConstructionTape text={kidsMart.tape} variant="full" />
+          </div>
+        )
+      }
+    </CaseHeader>
+
+    {
+      slug === 'kids-mart' && (
+        <>
+          <div class="km-tracker">
+            <BuildTracker />
+          </div>
+          <Image
+            src={building}
+            alt={kidsMartCase.gallery.building}
+            widths={[600, 1040]}
+            sizes="(min-width: 1120px) 1040px, 92vw"
+            class="km-hero"
+            loading="lazy"
+          />
+        </>
+      )
+    }
+
+    {slug === 'wizex' && <WizexBody />}
+    {slug === 'domain-adaptation' && <DomainBody />}
+    {slug === 'kids-mart' && <KidsMartBody />}
+
+    <CaseNav current={slug} />
+  </article>
+</Base>
+
+<script>
+  import { initCaseStudy } from '../../scripts/case-study';
+  initCaseStudy();
+</script>
+
+<style>
+  .case {
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 0 var(--space-3) var(--space-12);
+  }
+
+  .brands {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .wc-logo {
+    display: inline-flex;
+    color: var(--text);
+  }
+  .wc-logo :global(svg) {
+    width: auto;
+    height: 30px;
+  }
+  /* WizeX logo is dark-on-white: it sits on a light "paper" chip in both themes. */
+  .wx-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--paper);
+    border: 1px solid var(--paper-line);
+  }
+  .wx-chip :global(img) {
+    width: auto;
+    height: 20px;
+  }
+
+  .tape-band {
+    position: relative;
+    height: clamp(104px, 11vw, 160px);
+    margin: var(--space-4) calc(50% - 50vw) 0;
+    overflow: hidden;
+  }
+  .tape-band :global(.tape) {
+    top: calc(50% - 17px);
+  }
+
+  .km-tracker {
+    margin-top: var(--space-4);
+  }
+  .case :global(.km-hero) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 8;
+    object-fit: cover;
+    object-position: center 30%;
+    margin-top: var(--space-4);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--line);
+    filter: saturate(0.85) contrast(1.02);
+  }
+
+  @media (max-width: 639px) {
+    .case {
+      padding-inline: var(--space-2);
+    }
+    .wc-logo :global(svg) {
+      height: 24px;
+    }
+    .wx-chip {
+      height: 30px;
+    }
+    .wx-chip :global(img) {
+      height: 16px;
+    }
+  }
+</style>
