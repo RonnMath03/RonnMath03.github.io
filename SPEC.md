@@ -125,7 +125,8 @@ Top to bottom, as on the canvas artboard G:
 - One shared right edge: the definition list and the icon buttons.
 - The paragraph starts on a grid line (column 6) and the definition list on column 10; the sun's centre sits on the column 10/11 line.
 - Vertical spacing on the 8px scale: name → horizon, horizon → text block, text block → actions row, actions row → nav are deliberate and even (no stray gaps; the empty band under the actions row in the first build is too large).
-- Check at 1440, 1280, 1190 and 390 wide. The name scales with the viewport (`clamp()`), so it never runs into the right margin.
+- **The name fills the content width** (Ron, 2 Dec: with only the left edge aligned it still read as shifted right, because "Ronn Mathew" stopped ~80px short of the right edge). Size it so the ink of "Ronn Mathew" runs exactly from the shared left edge to the shared right edge (the right edge of the facts list and icon buttons), with optical corrections on both sides. Use a container query unit on the hero grid (`container-type: inline-size`, `font-size: calc(100cqi * k)`, with `k` measured from Archivo 800 at 125% width) so it holds at every desktop width; cap it so the name still sits on the dark sky on short screens. Phones keep the three-line name.
+- Check at 1440, 1280, 1190 and 390 wide.
 
 **Phones (390px):** name ~56px on two lines; horizon at ~45%; sun smaller and further right; text stacks (lede, paragraph, list); buttons full width stacked, icon buttons in a row of three.
 
@@ -164,7 +165,8 @@ Top to bottom, as on the canvas artboard G:
   - Every pill shape (tags, link buttons such as "GRL code", chips, small badges) becomes a **squircle**: `border-radius: 12px` plus `corner-shape: squircle` where supported (progressive enhancement; browsers without it show the rounded rectangle). Small tags: 10px. Nothing in these sections stays fully round-ended.
   - Recolour to the final palette: background `--lagoon`, tag fill `--raised`, tag text `--teal`, borders `--line`. Body text stays Literata; the mono face stays for dates and tags.
   - Copy rules still apply: no em dashes in copy.
-- Background `--lagoon` down to the footer. The shoreline divider appears only at the two transitions (hero → Signal → Value, Signal → Value → the rest); don't repeat it between every section.
+- Background `--lagoon` down to the footer.
+- **Shoreline as the section breaker** (Ron, 2 Dec): use the shoreline divider between the major groups of the page wherever it works, not only under the hero and Signal → Value. Suggested breaks: after Experience, after the work group (Selected work, Other projects, Hackathons), and before Contact. Not between small sub-sections inside a group, and not twice in a row on screen. Vary the wave's phase a little each time so the breaks don't look stamped. Foam drifts only while on screen. On case-study pages use it once or twice at natural breaks (for example before Results).
 - Construction tape on Kids Mart stays.
 - **Footer as a bookend:** a thin horizon strip (the same glow blend, ~40px tall) with the shoreline line above it, then the footer text on `--sky`.
 - **Scrollbar** (fix from the review; it looked odd next to Signal → Value): the page must scroll on the document itself, never on an inner wrapper (check that `html`/`body` aren't creating a second scroll container, e.g. through `overflow` on a layout wrapper, and that ScrollTrigger uses the window as its scroller). Style the native scrollbar to blend: `scrollbar-width: thin; scrollbar-color: rgb(169 185 190 / .45) transparent;` on `html`. No custom scrollbar widgets.
@@ -181,7 +183,7 @@ SVG `stroke-dashoffset`, and canvas drawing. **`prefers-reduced-motion: reduce` 
   fades up from 60% to 100% opacity; the waves grow from flat to full (the existing waveform intro). The name and text are
   on screen from the first paint (no word-by-word entrance).
 - **Idle:** the waves keep their slow travel and breathing. The sun glints twinkle gently (opacity only, staggered, 3–5s cycles).
-  The shoreline foam lines (the hero's and the one under Signal → Value) drift sideways very slowly (one full cycle ~20s, a repeated path translated in x), only while on screen.
+  The shoreline foam lines drift sideways very slowly (one full cycle ~20s, a repeated path translated in x), only while on screen.
 - **Pointer / touch:** the existing swell under the pointer stays (the "louder sound" effect); the glints brighten near it.
 - **Scroll (scrubbed, no pin):** as the hero leaves, the sun sinks ~40px and the glow dims ~30% (sunset continuing),
   the waves calm and converge into one line, which hands off into Signal → Value's main wave.
