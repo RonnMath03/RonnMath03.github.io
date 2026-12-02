@@ -28,10 +28,10 @@ export const nav = [
 ] as const;
 
 /**
- * Case-study pages (/work/*) are built in Phase 4. Until then, cards show `ui.caseStudySoon`
- * instead of a link, so nothing on the home page points at a 404. Phase 4 flips this to true.
+ * Case-study pages (/work/*) exist since Phase 4. false hides every link to them again
+ * (cards show `ui.caseStudySoon` instead), e.g. if a page needs to come down.
  */
-export const caseStudiesPublished = false;
+export const caseStudiesPublished = true;
 
 export const ui = {
   skipLink: 'Skip to content',
@@ -59,6 +59,17 @@ export const ui = {
   skillsUsed: 'Skills used',
   stack: 'Stack',
   links: 'Links',
+  backToWork: 'All work',
+  caseStudy: 'Case study',
+  previousCase: 'Previous case study',
+  nextCase: 'Next case study',
+  summary: 'Summary',
+  playVideo: 'Play video',
+  pauseVideo: 'Pause video',
+  compareHint: 'Drag to compare',
+  compareLabel: 'Compare t-SNE plots: move left to see more of the adapted model',
+  showTable: 'Full results table',
+  chartLegendTitle: 'Legend',
 } as const;
 
 export const socials = [
@@ -429,6 +440,304 @@ export const contact = {
     { label: 'Résumé PDF', href: links.resume, icon: 'file' },
   ],
 } as const;
+
+/* ------------------------------------------------------------------ Case studies (§7) */
+
+export type CaseSlug = CaseStudyCard['slug'];
+
+export interface SummaryItem {
+  label: string;
+  /** Plain text or **bold** markup. */
+  value: string;
+  links?: { label: string; href: string }[];
+}
+
+export interface CaseMeta {
+  slug: CaseSlug;
+  title: string;
+  /** Page <title> and meta description. */
+  seoTitle: string;
+  description: string;
+  kicker: string;
+  lede: string;
+  summary: SummaryItem[];
+}
+
+/** Order of the case-study pages for previous/next links: same as the home cards (business first). */
+export const caseOrder: CaseSlug[] = ['wizex', 'kids-mart', 'domain-adaptation'];
+
+export const caseSections = {
+  problem: 'Problem',
+  product: 'The product',
+  did: 'What I did',
+  doing: 'What I’m doing',
+  results: 'Results',
+  beyond: 'Beyond wizechat',
+  internal: 'Internal automation',
+  learned: 'What I learned',
+  findings: 'Key findings',
+  store: 'The store',
+  progress: 'Build progress',
+  success: 'What success looks like',
+  links: 'Code & paper',
+} as const;
+
+export const wizexCase = {
+  meta: {
+    slug: 'wizex',
+    title: 'wizechat at WizeX',
+    seoTitle: 'wizechat at WizeX — case study · Ronn Mathew Sino',
+    description:
+      'How I took wizechat, a WhatsApp automation platform for small businesses, from customer discovery to paying customers in 4 months as Operations Head of WizeX (BigBytes LLP).',
+    kicker: 'Case study · WizeX · BigBytes LLP',
+    lede: 'WhatsApp automation for small businesses: from customer discovery to paying customers in 4 months.',
+    summary: [
+      { label: 'Role', value: 'Operations Head, WizeX · BigBytes LLP' },
+      { label: 'Timeline', value: 'Dec 2025 – Sep 2026' },
+      { label: 'Products', value: 'wizechat (main), wizeflow, salescamp' },
+      { label: 'What I owned', value: 'Customer discovery, the ROI case, project management, hosting & domains, client onboarding' },
+      {
+        label: 'Outcome (across WizeX)',
+        value: 'Live customers in 4 months · ~20 clients onboarded · 16 active · ₹11.7 lakh ARR',
+      },
+      { label: 'Links', value: '', links: [{ label: 'BigBytes', href: wizex.companyUrl }] },
+    ],
+  } satisfies CaseMeta,
+  problem:
+    'Small businesses — coaching institutes chasing admissions, clinics taking bookings — get most of their enquiries on WhatsApp but can’t afford someone to answer them 24/7.',
+  productIntro: 'wizechat is a multi-tenant WhatsApp automation platform:',
+  productPoints: [
+    'A **shared team inbox** where a bot handles the conversation and a person can Take Over or Resolve at any point, with contact details, tags and the active bot alongside.',
+    'A **visual no-code flow builder** (messages, buttons, list menus, ask for text / phone / email, conditions, delays, templates) with a simulator and publish/pause.',
+    'Native WhatsApp **list menus and buttons** for things like booking an appointment, choosing a service or editing a booking.',
+    'Campaigns, contacts and per-company admin; light and dark themes.',
+  ],
+  twoSides: {
+    title: 'Two sides of one *conversation*',
+    intro: 'The same bot flow, seen by the team in the wizechat inbox and by the customer in WhatsApp.',
+    inboxLabel: 'wizechat inbox · team view',
+    phoneLabel: 'WhatsApp · customer view',
+    inboxAlt:
+      'The wizechat team inbox showing a bot conversation: a welcome message, a question about the customer’s role, the answer Owner/Director, and a question about their #1 goal, with Resolve and Take Over buttons at the top.',
+    phoneAlt:
+      'The same conversation in WhatsApp on a phone: the welcome message, the role question with three reply buttons, the customer choosing Owner/Director, and the #1 goal question with three reply buttons.',
+    steps: [
+      { title: 'Hello', text: 'A customer messages the business on WhatsApp.' },
+      { title: 'Welcome', text: 'The bot answers straight away with a welcome message — no one has to be online.' },
+      { title: 'Role', text: 'It asks for the customer’s role, with buttons to tap instead of typing.' },
+      { title: 'Answer', text: 'The customer taps Owner/Director. The team sees the answer arrive in the shared inbox.' },
+      { title: '#1 goal', text: 'The bot asks for their #1 goal. A person can Take Over or Resolve at any point.' },
+    ],
+  },
+  listMenus: {
+    caption: 'Booking flows built from native WhatsApp list menus and buttons.',
+    servicesAlt: 'A WhatsApp list menu titled Our Services, open at Hair, listing hair treatments to choose from.',
+    bookingAlt: 'A WhatsApp booking confirmation with buttons to confirm or edit the booking.',
+  },
+  campaign: {
+    title: 'Campaigns that *convert*',
+    text: 'Campaigns send personalised offers to a business’s contacts. Replies land in the same automated flows, so an offer can turn straight into a booking.',
+    caption: 'A campaign that turns into a booking in three taps.',
+    videoLabel:
+      'Screen recording: a personalised car-wash offer arrives on WhatsApp; the customer taps Premium + Vacuum, then Today, and gets a Confirmed message.',
+  },
+  flowBuilder: {
+    caption: 'Flows are built visually and tested in a simulator before they go live.',
+    builderAlt: 'The wizechat no-code flow builder: a message node, an ask node, a condition, buttons and a notify step joined on a canvas.',
+    simulatorAlt: 'The same flow being tested in wizechat’s built-in WhatsApp simulator.',
+    builderLabel: 'Flow builder',
+    simulatorLabel: 'Simulator',
+  },
+  did: [
+    'Ran discovery with ~20 non-technical owners, mapped their customer workflows and designed automations to fit.',
+    'Built the ROI case at the core of the sales pitch: automation cost ~18% of hiring an extra employee, an 82% saving.',
+    'Project-managed the build from architecture to live customers in 4 months: planned milestones, delegated work across the tech team, and managed domains and hosting on DigitalOcean and Cloudflare.',
+    'Onboarded clients.',
+  ],
+  resultsNote: 'Across WizeX',
+  results: [
+    { value: 4, prefix: '', suffix: ' months', label: 'Architecture → live customers' },
+    { value: 20, prefix: '~', suffix: '', label: 'Clients onboarded' },
+    { value: 16, prefix: '', suffix: '', label: 'Active clients' },
+    { value: 11.7, prefix: '₹', suffix: 'L', decimals: 1, label: 'ARR' },
+    { value: 82, prefix: '', suffix: '%', label: 'Cheaper than hiring an extra employee (the ROI case)' },
+  ],
+  beyond: {
+    wizeflow: {
+      name: 'wizeflow',
+      text: 'A customisable clinic workflow-management product: patient queue and tokens, calendar, patient records, doctors and services.',
+      stat: { value: '2', label: 'clinic clients' },
+      alt: 'wizeflow’s Today screen: a patient queue with token numbers and Complete / No show buttons. Patient names are blurred.',
+    },
+    salescamp: {
+      name: 'salescamp',
+      tag: 'Pilot',
+      text: 'A short outbound sales pilot: I trained callers with scripts and a web app to track their progress.',
+      stats: [
+        { value: '~10', label: 'demos' },
+        { value: '2–3', label: 'paid conversions' },
+      ],
+      note: 'Those clients are part of the ~20 above.',
+      lesson:
+        'It didn’t fully work out. Cold outbound was slow to convert for our customers; most demos stopped at the demo or the trial.',
+    },
+  },
+  internal:
+    'I automated the company’s own expense, accounts and work tracking in Google Sheets with Apps Script and Gemini.',
+  learned: 'Shipping fast depends on clear milestones, ownership and talking to customers every week.',
+  wizexLogoAlt: 'WizeX',
+} as const;
+
+export interface ResultRow {
+  eval: string;
+  /** Short device label for the chart axis. */
+  short: string;
+  values: [number, number, number, number, number];
+  source?: boolean;
+  average?: boolean;
+}
+
+export const domainCase = {
+  meta: {
+    slug: 'domain-adaptation',
+    title: 'Domain Adaptation for Acoustic Scene Classification',
+    seoTitle: 'Domain adaptation for acoustic scene classification — case study · Ronn Mathew Sino',
+    description:
+      'Keeping sound-recognition models accurate when the recording device changes: PaSST + GRL raised average accuracy on unseen devices from 53.9% to 65.5%. IIT Mandi internship and final-year project, MeitY IndiaAI Fellowship.',
+    kicker: 'Case study · IIT Mandi & final-year project',
+    lede: 'Keeping sound-recognition models accurate when the recording device changes.',
+    summary: [
+      { label: 'Role', value: 'Team lead (IIT Mandi internship and final-year project)' },
+      { label: 'Timeline', value: 'Feb 2025 – Mar 2026' },
+      {
+        label: 'Team',
+        value:
+          'Ronn Mathew Sino (lead), Amisha Angel Pius, Ashwin Rao K, Merin Antony · Guide Dr. Divya James (RSET) · Mentor Abhishek Dileep (IIT Mandi)',
+      },
+      { label: 'Stack', value: 'PyTorch, PaSST, MFDWC, GRL (DANN), Cycle Self-Training' },
+      { label: 'Funding', value: 'MeitY IndiaAI Fellowship (₹1,00,000)' },
+      { label: 'Outcome', value: 'PaSST + GRL raised average accuracy on unseen devices from **53.9% to 65.5%**.' },
+    ],
+  } satisfies CaseMeta,
+  problem:
+    'A model trained on audio from one device loses accuracy when the same scenes are recorded on a different phone or recorder. Labelling new data for every device doesn’t scale.',
+  did: [
+    'At IIT Mandi we first validated GRL and CST on the SVHN → MNIST digit benchmark, then paired PaSST with GRL and CST on DCASE TAU Urban Acoustic Scenes 2020 Mobile (+12.2% with GRL, +5.6% with CST on unseen devices).',
+    'Phase 3 (final-year project) added MFDWC, a lightweight wavelet-based feature extractor, and built a modular framework where the feature extractor and adaptation method are swappable, evaluated device-to-device (a → b, c, s1, s2, s3).',
+  ],
+  headline: { from: 53.9, to: 65.5, label: 'Average accuracy on unseen devices, PaSST baseline → PaSST + GRL' },
+  chart: {
+    title: 'Accuracy by device: PaSST baseline vs best adapted model',
+    caption:
+      'Trained on device a (the source), tested on every device. “Best adapted” is the stronger of PaSST + CST and PaSST + GRL for that device; hover or focus a bar for details.',
+    seriesBaseline: 'PaSST baseline',
+    seriesAdapted: 'Best adapted (PaSST + CST or GRL)',
+    axis: 'Accuracy (%)',
+  },
+  table: {
+    caption: 'Final-year results: accuracy (%) when training on device a.',
+    columns: ['Evaluation', 'MFDWC baseline', 'MFDWC + GRL', 'PaSST baseline', 'PaSST + CST', 'PaSST + GRL'],
+    rows: [
+      { eval: 'a → a (source)', short: 'a', values: [56.97, 58.79, 81.21, 78.48, 76.67], source: true },
+      { eval: 'a → b', short: 'b', values: [42.25, 48.63, 62.92, 63.83, 68.69] },
+      { eval: 'a → c', short: 'c', values: [50.15, 55.62, 71.73, 74.77, 74.16] },
+      { eval: 'a → s1', short: 's1', values: [30.3, 34.85, 48.18, 47.58, 63.64] },
+      { eval: 'a → s2', short: 's2', values: [33.94, 33.03, 39.39, 50.91, 59.09] },
+      { eval: 'a → s3', short: 's3', values: [31.82, 32.76, 47.27, 57.58, 61.82] },
+      { eval: 'Avg, target devices', short: 'Avg', values: [37.69, 40.98, 53.9, 58.93, 65.48], average: true },
+    ] as ResultRow[],
+    footnote:
+      'IIT Mandi and final-year experiments use different setups, so their baselines aren’t directly comparable.',
+  },
+  compare: {
+    title: 'Devices stop forming their own *clusters*',
+    text: 'Each dot is one audio clip, placed by t-SNE from the model’s features and coloured by recording device.',
+    before: 'No adaptation — devices form separate clusters',
+    after: 'PaSST + GRL — device clusters merge',
+    beforeShort: 'No adaptation',
+    afterShort: 'PaSST + GRL',
+    beforeAlt: 't-SNE plot of PaSST baseline features coloured by device: each device forms its own separate cluster.',
+    afterAlt: 't-SNE plot of PaSST + GRL features coloured by device: clips from different devices are mixed together.',
+  },
+  findings: [
+    'Every adapted model beats its baseline on average.',
+    'GRL aligns devices better than CST.',
+    'Accuracy–efficiency trade-off: PaSST is far more accurate; MFDWC is much lighter and still gains ~3.3 pts from GRL.',
+    'Adaptation costs a few points on the source device.',
+  ],
+  links: [
+    { label: 'Final-year code', href: 'https://github.com/RonnMath03/UDA-mfdwc-wavelet_features' },
+    { label: 'GRL code (IIT Mandi)', href: 'https://github.com/UDA-IIT-Mandi/UDA-Gradient-Reversal-Layer' },
+    { label: 'CST code (IIT Mandi)', href: 'https://github.com/UDA-IIT-Mandi/UDA-Cycle-Self-Training' },
+    { label: 'Paper · ICTEST 2026 (literature review)', href: 'https://ieeexplore.ieee.org/abstract/document/11722993' },
+  ],
+  paperNote:
+    'The ICTEST 2026 paper is a literature review of domain adaptation for acoustic scene classification; the results above come from our own experiments.',
+} as const;
+
+export const kidsMartCase = {
+  meta: {
+    slug: 'kids-mart',
+    title: 'Kids Mart Purchase & Reorder App',
+    seoTitle: 'Kids Mart purchase & reorder app — case study · Ronn Mathew Sino',
+    description:
+      'Purchasing software for my family’s two-branch baby and kids store, built on top of its existing SQL Server ERP. Stage 1 in progress; a RAG reorder assistant is planned.',
+    kicker: 'Case study · In progress',
+    lede: 'Purchasing software for my family’s two-branch baby and kids store, built on top of its existing ERP.',
+    summary: [
+      { label: 'Role', value: 'Product owner — requirements, data design, building it' },
+      { label: 'Timeline', value: 'Oct 2026 – present' },
+      {
+        label: 'Client',
+        value: 'Kids Mart — “The One Stop Shop for Babies & Kids” — my family’s two-branch store in Changanacherry, Kottayam',
+      },
+      { label: 'Stakeholders', value: 'The owner (my father, non-technical) and each branch’s purchase manager' },
+      { label: 'Stack', value: 'Microsoft SQL Server (the store’s ERP, via a read-only login), SQL' },
+      { label: 'Status', value: 'Stage 1 in progress (purchasing not live yet); Stage 2 planned' },
+      { label: 'Link', value: '', links: [{ label: 'Kids Mart on Google Maps', href: 'https://share.google/Rjz4qHbKBIGM5mDwl' }] },
+    ],
+  } satisfies CaseMeta,
+  store:
+    'Clothes, toys, accessories, cradles, ride-ons and more for babies and children up to about 8 — thousands of items across many brands, sizes and suppliers. Sales are seasonal: Onam is by far the biggest peak, with Christmas and school opening behind it.',
+  problem:
+    'The branches track purchases, shelf checks and supplier orders on paper and WhatsApp. The ERP gives the same item a new product code every time it’s re-purchased, so an item’s history is scattered and it’s hard to know what to reorder, and when.',
+  doing: [
+    {
+      title: 'Requirements',
+      status: 'done',
+      text: 'Gathered requirements from the non-technical owner and wrote them up as a PRD for the purchase-to-shelf process: supplier orders, stock counts, WhatsApp purchase lists and delivery tracking.',
+    },
+    {
+      title: 'Stage 1 · in progress',
+      status: 'active',
+      text: 'Integrating with the store’s SQL Server ERP through a read-only SQL login, using SQL to link item records whose codes change on every repurchase, so reorders are tracked by brand, category and size. Purchasing first, then stock counting.',
+    },
+    {
+      title: 'Stage 2 · planned',
+      status: 'planned',
+      text: 'A RAG assistant for the purchase managers that retrieves sales history, supplier catalogues and past orders to answer stock questions and draft reorder suggestions that account for seasonal peaks such as Onam.',
+    },
+  ],
+  successIntro: 'These are goals, not results — results go here after go-live.',
+  success: [
+    'One history per item, even when the ERP gives it a new code on every repurchase.',
+    'Reorders tracked by brand, category and size instead of on paper.',
+    'Supplier orders, WhatsApp purchase lists and deliveries tracked in one place, from purchase to shelf.',
+    'Stock counts recorded in the system, after purchasing.',
+    'Reorder suggestions that plan for Onam and the other seasonal peaks (Stage 2, planned).',
+  ],
+  gallery: {
+    building: 'The Kids Mart store building, with its “One Stop Shop for Babies & Kids” sign.',
+    storefront: 'The Kids Mart storefront with children’s ride-on cars lined up outside.',
+    interior: 'Inside Kids Mart: shelves of products and the counter.',
+  },
+} as const;
+
+export const caseStudies = {
+  wizex: wizexCase.meta,
+  'kids-mart': kidsMartCase.meta,
+  'domain-adaptation': domainCase.meta,
+} satisfies Record<CaseSlug, CaseMeta>;
 
 /* ------------------------------------------------------------------ Helpers */
 

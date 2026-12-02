@@ -13,6 +13,7 @@
   --teal-deep: #17607a;
   --amber: #f2a65a;
   --coral: #e4734f;
+  --chart-base: #5f6b65; /* neutral "baseline" bars; validated against --amber (dataviz validator, PROGRESS.md) */
 }
 
 :root[data-theme='light'] {
@@ -27,6 +28,7 @@
   --teal-deep: #0f4a5e;
   --amber: #985616; /* SPEC #B8691F darkened for AA text contrast (PROGRESS.md) */
   --coral: #b5492b;
+  --chart-base: #9c9f97;
 }
 
 :root {
