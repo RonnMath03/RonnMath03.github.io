@@ -1,49 +1,63 @@
 ---
-// Signal → Value (SPEC §5.2). Phase 1: static process-flow diagram (also the reduced-motion end state).
-// Phase 3 adds the pinned scroll sequence, travelling tokens and count-ups on top of this markup.
+// Signal → Value (SPEC §5.2), standout moment 2. The markup is the static diagram, which is also the reduced-motion
+// and no-JS end state. src/scripts/signal-to-value.ts adds the motion on top:
+//   desktop: pinned, scrubbed sequence (the hero's line flows in from the left, steps appear one by one,
+//            small dots travel slowly along the finished edges)
+//   phones:  no pinning; the connecting line draws down as you scroll
+// Styled per the revised SPEC §4: Literata only, sentence case, no mono, no gradient, no glow, no counting.
+import '@fontsource-variable/literata/opsz.css';
 import { signalToValue as s, ui } from '../content/site';
-import Accent from './Accent.astro';
 ---
 
-<section id="signal-to-value" class="stv" aria-labelledby="stv-title">
+<section id="signal-to-value" class="stv" aria-labelledby="stv-title" data-stv>
   <div class="inner">
-    <header class="head">
-      <p class="label">{s.label}</p>
-      <h2 id="stv-title"><Accent text={s.caption} /></h2>
+    <header class="head" data-stv-head>
+      <h2 id="stv-title">{s.heading}</h2>
       <p class="line">{s.line}</p>
     </header>
 
     <p id="stv-intro" class="sr-only">{ui.srFlowIntro}</p>
-    <ol class="flow" aria-labelledby="stv-intro">
-      {
-        s.nodes.map((n, i) => (
-          <li class="node">
-            <span class="edge" aria-hidden="true" />
-            <span class="marker" aria-hidden="true">
-              <span class="marker-dot" />
-            </span>
-            <div class="node-body">
-              <p class="step label">
-                <span class="step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span> {n.step}
-              </p>
-              <p class="value">{n.value}</p>
-              <p class="metric">{n.metric}</p>
-              <p class="detail">{n.detail}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="flow-wrap">
+      <!-- Desktop rail: one line from the viewport's left edge (where the hero's line leaves off) to the last step. -->
+      <span class="rail" aria-hidden="true" data-stv-rail></span>
+      {s.nodes.map(() => <span class="token" aria-hidden="true" data-stv-token />)}
+
+      <ol class="flow" aria-labelledby="stv-intro">
+        {
+          s.nodes.map((n, i) => (
+            <li class="node" data-stv-node>
+              <span class="edge" aria-hidden="true" data-stv-edge />
+              <span class="marker" aria-hidden="true" data-stv-marker />
+              <div class="node-body" data-stv-body>
+                <h3 class="step">
+                  <span class="step-num" aria-hidden="true">{i + 1}</span>
+                  {n.step}
+                </h3>
+                <p class="value">{n.value}</p>
+                <p class="note">{n.line}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </div>
 </section>
 
+<script>
+  // With reduced motion the static diagram is the final state, so GSAP isn't even downloaded.
+  const section = document.querySelector<HTMLElement>('[data-stv]');
+  if (section && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    import('../scripts/signal-to-value').then((m) => m.initSignalToValue(section));
+  }
+</script>
+
 <style>
   .stv {
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    background:
-      radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--teal) 7%, transparent), transparent 60%),
-      radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--amber) 6%, transparent), transparent 60%);
+    /* The rail runs to the viewport edge; clip it (and the travelling dots) to the section. */
+    overflow: clip;
+    font-family: var(--font-text);
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .inner {
     max-width: 1200px;
@@ -53,142 +67,172 @@ import Accent from './Accent.astro';
   .head {
     max-width: 40rem;
   }
-  .head .label {
-    margin: 0 0 var(--space-2);
-  }
   h2 {
     margin: 0;
-    font-size: var(--text-h2);
+    font-family: var(--font-text);
+    font-size: clamp(2.25rem, 1.6vw + 1.75rem, 2.875rem); /* 36 → 46px */
+    font-weight: 600;
+    font-optical-sizing: auto;
+    letter-spacing: normal;
+    line-height: 1.15;
   }
   .line {
     margin: var(--space-2) 0 0;
+    font-size: 1.125rem;
+    line-height: 1.6;
     color: var(--muted);
-    max-width: 52ch;
+    max-width: 60ch;
   }
 
+  .flow-wrap {
+    position: relative;
+    margin-top: var(--space-12);
+  }
   .flow {
+    position: relative;
     list-style: none;
-    margin: var(--space-12) 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-4);
   }
   .node {
     position: relative;
   }
-  /* Edge: the line from the previous node (first node: the line coming in from the hero). */
-  .edge {
+
+  /* Rail: from the viewport's left edge to the centre of the last marker. Grid columns are equal, so the last
+     marker's centre sits one column width (minus half a marker) in from the right. */
+  .rail {
     position: absolute;
-    top: 11px;
-    left: calc(-1 * var(--space-3));
-    right: 0;
+    top: 5px;
+    left: calc((100% - 100vw) / 2);
+    right: calc((100% - 4 * var(--space-4)) / 5 - 6px);
     height: 1px;
-    background: var(--sunset);
-    opacity: 0.55;
-  }
-  .node:first-child .edge {
-    left: calc(-1 * var(--space-6));
-    background: linear-gradient(90deg, transparent, var(--teal));
-  }
-  .marker {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--teal) 60%, var(--line));
-    background: var(--bg);
-  }
-  .marker-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
     background: var(--teal);
   }
-  .node:last-child .marker {
-    border-color: color-mix(in srgb, var(--amber) 70%, var(--line));
+  .token {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: var(--amber);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
   }
-  .node:last-child .marker-dot {
+  .edge {
+    display: none;
+  }
+
+  .marker {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid var(--teal);
+    background: var(--bg);
+  }
+  .node:last-child .marker {
+    border-color: var(--amber);
     background: var(--amber);
   }
   .node-body {
     margin-top: var(--space-3);
   }
-  .node-body p {
+  .node-body > * {
     margin: 0;
   }
   .step {
-    color: var(--text);
+    font-family: var(--font-text);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    line-height: 1.4;
+    color: var(--muted);
   }
   .step-num {
-    color: var(--muted);
-    margin-right: 4px;
+    margin-right: 0.4em;
   }
   .value {
-    margin-top: var(--space-2) !important;
-    font-family: var(--font-mono);
-    font-size: clamp(1.5rem, 2.2vw, 2rem);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    color: var(--amber);
-    white-space: nowrap;
-  }
-  .metric {
-    margin-top: var(--space-1) !important;
-    font-size: 0.9375rem;
-    line-height: 1.45;
+    margin-top: var(--space-1);
+    font-size: clamp(1.5rem, 1vw + 1.1rem, 1.75rem); /* 24 → 28px */
+    font-weight: 600;
+    line-height: 1.2;
     color: var(--text);
   }
-  .detail {
-    margin-top: 4px !important;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+  .note {
+    margin-top: var(--space-1);
+    font-size: 1rem;
     line-height: 1.5;
-    color: var(--muted);
+    color: var(--text);
+    max-width: 24ch;
   }
 
-  /* Mobile / tablet: vertical flow with the line running down the left. */
+  /* Desktop with motion: the section fills the viewport while it is pinned (same query as the script). */
+  @media (min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+    .stv {
+      min-height: 100svh;
+      display: grid;
+      align-content: center;
+    }
+    .inner {
+      width: 100%;
+      padding-block: var(--space-8);
+    }
+  }
+
+  /* Phones and tablets: a vertical flow with the line running down the left. */
   @media (max-width: 899px) {
     .inner {
       padding: var(--space-12) var(--space-2);
     }
+    .flow-wrap {
+      margin-top: var(--space-6);
+    }
+    .rail,
+    .token {
+      display: none;
+    }
     .flow {
       grid-template-columns: 1fr;
       gap: 0;
-      margin-top: var(--space-8);
     }
     .node {
       display: grid;
-      grid-template-columns: 24px 1fr;
+      grid-template-columns: 11px 1fr;
       column-gap: var(--space-3);
       padding-bottom: var(--space-4);
     }
     .node:last-child {
       padding-bottom: 0;
     }
-    .edge,
-    .node:first-child .edge {
-      top: 24px;
-      bottom: 0;
-      left: 11.5px;
-      right: auto;
+    .marker {
+      margin-top: 7px;
+    }
+    .edge {
+      display: block;
+      position: absolute;
+      top: 22px;
+      bottom: 4px;
+      left: 5px;
       width: 1px;
-      height: auto;
-      background: linear-gradient(180deg, var(--teal), color-mix(in srgb, var(--amber) 70%, var(--teal)));
+      background: var(--teal);
+      transform-origin: top center;
     }
     .node:last-child .edge {
       display: none;
     }
     .node-body {
       margin-top: 0;
-      padding-top: 2px;
     }
-    .value {
-      margin-top: var(--space-1) !important;
-      font-size: 1.75rem;
+    .note {
+      max-width: 40ch;
     }
   }
 </style>

@@ -129,15 +129,15 @@ export const sidebar = {
 /* ------------------------------------------------------------------ Signal → Value (§5.2) */
 
 export const signalToValue = {
-  label: 'Signal → Value',
-  caption: 'From signal to *value*.',
-  line: 'I care about the whole path — the model, the product, and the people who pay for it.',
+  heading: 'From signal to value',
+  line: 'I care about the whole path: the model, the product, and the people who pay for it.',
+  // SPEC §5.2: each step has a name, one figure and one short line.
   nodes: [
-    { step: 'Signal', value: '10 scenes', metric: 'Audio from 6 devices', detail: 'DCASE TAU 2020' },
-    { step: 'Model', value: '+11.6 pts', metric: 'Avg accuracy on unseen devices', detail: '53.9% → 65.5%, PaSST + GRL' },
-    { step: 'Product', value: '4 months', metric: 'Architecture → live customers', detail: 'wizechat' },
-    { step: 'Customers', value: '~20', metric: 'Businesses onboarded · 16 active', detail: 'Across WizeX' },
-    { step: 'Value', value: '₹11.7L', metric: 'ARR across WizeX', detail: 'ROI pitch: 82% cheaper than a hire' },
+    { step: 'Signal', value: '10 scenes', line: 'Audio from 6 devices.' },
+    { step: 'Model', value: '+11.6 points', line: 'Average accuracy on unseen devices (53.9% to 65.5%, PaSST + GRL).' },
+    { step: 'Product', value: '4 months', line: 'From architecture to live customers (wizechat).' },
+    { step: 'Customers', value: '~20', line: 'Businesses onboarded, 16 active (across WizeX).' },
+    { step: 'Value', value: '₹11.7 lakh', line: 'ARR across WizeX. The ROI pitch: 82% cheaper than hiring.' },
   ],
 } as const;
 
