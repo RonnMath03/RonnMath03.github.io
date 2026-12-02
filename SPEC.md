@@ -129,7 +129,15 @@ Top to bottom, as on the canvas artboard G:
 - **Name size as in the mockup:** about 124px at 1440 (scale with the viewport, roughly `8.6vw`, capped for short screens), left-aligned on the shared left edge with the optical pull already measured (−0.07em). It does not need to fill the full width; the sun owns the right side.
 - Check at 1440, 1280, 1190 and 390 wide.
 
-**Phones (390px):** name ~56px on two lines; horizon at ~45%; sun smaller and further right; text stacks (lede, paragraph, list); buttons full width stacked, icon buttons in a row of three.
+**The hero fits the first screen, on every device (Ron's review, 2 Dec).** Measured in the browser at 390×844: the hero is 1144px tall, so the buttons and icons sit ~300px below the fold and the floating nav covers the facts list. Rule: the whole hero (name, scene, lede, buttons, icon row and the shoreline) is visible without scrolling, with its last element at least 24px above the floating nav. Keep `min-height: 100svh` and make the hero exactly the screen height (`height: 100svh`, min 600px), never taller.
+
+**Phones (under 768px wide):**
+- Name ~52–56px on three lines (Ronn / Mathew / Sino), as now; less top padding (~32px plus the safe area).
+- Shorter scene: horizon at ~32–34% of the screen height; sun ~120px, further right.
+- Under the horizon, in this order: the lede (Literata ~20px, 3 lines), then the two buttons side by side in one row ("See selected work" and "Résumé (PDF)", each half width, 48px tall; shorten the first to "Selected work" only on phones if it doesn't fit at 360), then the three icon buttons in one row (44px).
+- **Move the paragraph and the quick-facts list out of the hero on phones.** They go directly below the hero shoreline, as a short intro block at the top of the Signal → Value section (same copy, same order), so they are the first thing read after one scroll. On tablet and desktop they stay in the hero as now. Use one copy of the markup and move it with CSS/grid where possible; if two copies are needed, hide one with `display: none` (not `visibility`) so screen readers hear it once.
+- Short phones (height under 700px, e.g. 375×667): shrink the name to ~46px and the scene further; if it still doesn't fit, the icon row may drop below the fold, nothing else.
+- Check at 390×844, 375×667, 412×915 and 360×780, plus 768×1024, 1280×720 and 1440×900, with screenshots. In each one the nav must not cover any hero text.
 
 **Hero copy:** lede `I work where technology meets business: tech consulting, data, AI and automation.` Paragraph `I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I'm now building purchasing software for my family's baby and kids store.`
 
@@ -138,6 +146,7 @@ Top to bottom, as on the canvas artboard G:
 - Items: Work, Experience, About, Contact (Archivo 600, 15px), and a small "Résumé" item at the end. On case-study pages the first item is "Home".
 - **Glass material:** fill `rgb(14 38 32 / 0.55)`; `backdrop-filter: blur(18px) saturate(160%)` (with the `-webkit-` prefix); a 1px inner border `rgb(255 255 255 / 0.14)`; a thin specular highlight along the top inner edge (a 1px inset light line, 0.25 opacity); a soft shadow `0 8px 32px rgb(0 0 0 / 0.35)`. Height ~56px, horizontal padding 8px, items 44px tall.
 - **Active section:** a smaller glass "lens" pill (`rgb(237 232 220 / 0.12)` with its own 1px highlight) sits behind the current section's item and glides to the next item as you scroll (transform only, ~320ms, `cubic-bezier(0.22, 1, 0.36, 1)`). `aria-current="location"` on the active link.
+  - **Bug to fix (measured 2 Dec at 390px):** the lens sits ~8px to the left of the active item (for "Contact" it covers 260–336 while the link is 269–346), so the text looks pushed against its right edge. Cause: `clipFor()` in `Nav.astro` uses `a.offsetLeft`, which is measured from the `<ul>` (its offset parent), not from the bar, so it misses the bar's 8px side padding. Fix: measure from the bar, e.g. `const b = bar.getBoundingClientRect(), r = a.getBoundingClientRect(); left = r.left - b.left - bar.clientLeft; right = b.right - r.right - bar.clientLeft;`, and recompute on resize and after fonts load (`document.fonts.ready`). Check that the lens is centred on each of the four items, with equal space left and right of the text, at 360, 390 and 1440 wide.
 - Text inside stays readable over every background (hero sky, sun, sea, lagoon): check AA with the blur on; increase the fill opacity if any spot fails.
 - Fallbacks: no `backdrop-filter` support, or `prefers-reduced-transparency: reduce` → solid `--sky` fill. Reduced motion → the lens jumps without gliding.
 - Phones: the same bottom pill (thumb-friendly). If the items don't fit at 360px, drop "Résumé" from the bar (it's in the hero) before shrinking text below 14px.
