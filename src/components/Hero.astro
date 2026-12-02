@@ -13,16 +13,14 @@ import Shoreline from './Shoreline.astro';
 ---
 
 <section id="hero" class="hero" aria-labelledby="hero-title" data-hero>
-  <div class="scene" aria-hidden="true">
-    <div class="sky"></div>
-    <div class="glow-wrap" data-hero-glow><div class="glow"></div></div>
-    <div class="page sun-frame"><div class="sun-cols"><div class="sun-wrap" data-hero-sun><div class="sun"></div></div></div></div>
-    <div class="sea"></div>
-    <canvas class="waves" data-hero-wave></canvas>
-  </div>
-
   <div class="page inner">
+    <!-- The scene lives in the two areas it belongs to: the sky, glow and sun in the sky area (the sun on its bottom
+         edge), the sea and waves in the sea area. The horizon is wherever the sea area starts: a computed height on
+         tablet and desktop, the height left over above the bottom-anchored text on phones. -->
     <div class="sky-area">
+      <div class="sky" aria-hidden="true"></div>
+      <div class="glow-wrap" aria-hidden="true" data-hero-glow><div class="glow"></div></div>
+      <div class="sun-wrap" aria-hidden="true" data-hero-sun><div class="sun"></div></div>
       <h1 id="hero-title" class="name">
         <span class="line"><span>{hero.nameWords[0]}</span> <span>{hero.nameWords[1]}</span></span>
         <span class="line">{hero.nameWords[2]}</span>
@@ -30,8 +28,11 @@ import Shoreline from './Shoreline.astro';
     </div>
 
     <div class="sea-area">
+      <div class="sea" aria-hidden="true"></div>
+      <canvas class="waves" aria-hidden="true" data-hero-wave></canvas>
       <div class="text-grid">
         <p class="lede">{hero.lede}</p>
+        <p class="facts-line">{hero.factsLine}</p>
         <p class="para">{hero.paragraph}</p>
         <dl class="facts" aria-label={hero.factsLabel}>
           {
@@ -113,43 +114,43 @@ import Shoreline from './Shoreline.astro';
   }
 
   /* ---------------------------------------------------------------- the scene */
-  .scene {
+  /* Scene layers sit behind the text (z-index -1 inside the hero's isolated stacking context) and bleed to the
+     viewport edges from inside the centred .page box. */
+  .sky,
+  .glow-wrap,
+  .sun-wrap,
+  .sea,
+  .waves {
     position: absolute;
-    inset: 0;
     z-index: -1;
     pointer-events: none;
   }
   .sky,
   .glow-wrap,
-  .glow {
-    position: absolute;
-    left: 0;
-    right: 0;
+  .sea,
+  .waves {
+    left: calc(50% - 50vw);
+    width: 100vw;
+  }
+  .sky,
+  .glow-wrap {
     top: 0;
-    /* A few px past the horizon: the swell dips below it. */
-    height: calc(var(--horizon) + 6px);
+    bottom: -6px; /* a few px past the horizon: the swell dips below it */
   }
   .sky {
     background: var(--sky);
   }
   .glow {
+    position: absolute;
+    inset: 0;
     background: var(--horizon-glow);
     animation: glow-up 1.6s var(--ease-out) both;
   }
-  /* The sun is placed on the page grid: the same .page box as the text, so its centre can sit on a column line. */
-  .sun-frame {
-    position: absolute;
-    inset: 0;
-  }
-  .sun-cols {
-    position: relative;
-    height: 100%;
-  }
+  /* The sun is placed on the page grid (the sky area is the .page content box), centred on the column 10/11 line:
+     ten columns and nine and a half gutters in. Half set into the sea: its centre is on the sky area's bottom edge. */
   .sun-wrap {
-    position: absolute;
-    /* Centre on the column 10/11 line: ten columns and nine and a half gutters in. */
     left: calc((100% - 11 * var(--gap)) / 12 * 10 + var(--gap) * 9.5 - var(--sun-size) / 2);
-    top: calc(var(--horizon) - var(--sun-size) / 2);
+    top: calc(100% - var(--sun-size) / 2);
     width: var(--sun-size);
     height: var(--sun-size);
   }
@@ -161,18 +162,12 @@ import Shoreline from './Shoreline.astro';
     animation: sun-rise 1.6s var(--ease-out) both;
   }
   .sea {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(var(--horizon) + 4px);
+    top: 4px;
     bottom: 0;
     background: var(--sea);
   }
   .waves {
-    position: absolute;
-    left: 0;
-    top: calc(var(--horizon) - var(--edge-top));
-    width: 100%;
+    top: calc(-1 * var(--edge-top));
     height: calc(var(--wave-room) + var(--edge-top) + 24px);
   }
 
@@ -196,6 +191,7 @@ import Shoreline from './Shoreline.astro';
     container-type: inline-size;
   }
   .sky-area {
+    position: relative;
     height: var(--horizon);
     padding-top: var(--name-top);
   }
@@ -219,6 +215,7 @@ import Shoreline from './Shoreline.astro';
   }
 
   .sea-area {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -260,6 +257,10 @@ import Shoreline from './Shoreline.astro';
   }
   .facts dt {
     color: var(--muted-sky);
+  }
+  /* Phones only: one short line instead of the paragraph and the facts list. */
+  .facts-line {
+    display: none;
   }
   .facts dd {
     margin: 0;
@@ -312,16 +313,27 @@ import Shoreline from './Shoreline.astro';
     }
   }
 
-  /* ---------------------------------------------------------------- phones (SPEC §4 "The hero fits the first screen") */
+  /* ---------------------------------------------------------------- phones (SPEC §4 "Phones")
+     Laid out from the bottom: the text block sits 24px above the nav, the waves directly above it, the horizon
+     directly above the waves; the sky takes whatever height is left under the name. No fixed horizon. */
   @media (max-width: 767px) {
     .hero {
-      --horizon: calc(var(--hero-h) * 0.33);
       --sun-size: 120px;
-      --wave-room: 56px;
+      /* Horizon → lede: the waves' lowest line sits ~52px below the horizon, then a 36px gap to the lede. */
+      --wave-room: 88px;
       --rhythm: var(--space-3);
       --name-top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
     }
-    /* A shorter sky: the glow starts lower, so the three-line name stays on the dark part. */
+    .sky-area {
+      height: auto;
+      flex: 1;
+    }
+    .sea-area {
+      flex: none;
+      gap: var(--space-3);
+      padding-bottom: calc(var(--nav-bottom) + var(--nav-h) + var(--rhythm));
+    }
+    /* The sky is shorter on phones: the glow starts lower, so the three-line name stays on the dark part. */
     .glow {
       background: var(--horizon-glow-compact);
     }
@@ -335,20 +347,23 @@ import Shoreline from './Shoreline.astro';
     .name .line > span {
       display: block;
     }
-    .sea-area {
-      gap: var(--space-3);
-      padding-bottom: calc(var(--nav-bottom) + var(--nav-h) + var(--rhythm));
-    }
     .text-grid {
       grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-1);
     }
     .lede {
       grid-column: 1 / -1;
       font-size: 1.25rem; /* 20px */
       line-height: 1.35;
     }
-    /* On phones the paragraph and the facts open Signal → Value instead (one screen for the hero).
-       display: none, so screen readers hear the other copy only. */
+    .facts-line {
+      display: block;
+      margin: 0;
+      font-size: 0.9375rem; /* 15px */
+      line-height: 1.5;
+      color: var(--muted-sky);
+    }
+    /* No paragraph and no facts list on phones (SPEC §4): About says the same, the facts line covers the rest. */
     .para,
     .facts {
       display: none;
@@ -376,11 +391,11 @@ import Shoreline from './Shoreline.astro';
       height: 44px;
     }
   }
-  /* "See selected work" doesn't fit half a 360px row: phones say "Selected work". */
+  /* "See selected work" doesn't fit half a row below 380px: those phones say "Selected work". */
   .label-short {
     display: none;
   }
-  @media (max-width: 479px) {
+  @media (max-width: 379px) {
     .label-long {
       display: none;
     }
@@ -388,12 +403,9 @@ import Shoreline from './Shoreline.astro';
       display: inline;
     }
   }
-  /* Short phones (e.g. 375×667): a smaller name and scene. */
+  /* Short phones (e.g. 375×667): a smaller name; the bottom-anchored layout shortens the sky by itself. */
   @media (max-width: 767px) and (max-height: 699px) {
     .hero {
-      --horizon: calc(var(--hero-h) * 0.32);
-      --sun-size: 96px;
-      --wave-room: 44px;
       --name-top: calc(var(--space-3) + env(safe-area-inset-top, 0px));
     }
     .name {

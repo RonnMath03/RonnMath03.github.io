@@ -113,6 +113,8 @@ export const hero = {
     { term: 'Previously', value: 'WizeX (BigBytes LLP), IIT Mandi' },
   ],
   factsLabel: 'Quick facts',
+  /** Phones only, under the lede (SPEC §4 Phones): replaces the paragraph and the facts list there. */
+  factsLine: 'Based in Kochi, Kerala. Available now.',
   primary: { label: 'See selected work', shortLabel: 'Selected work', href: '/#work' },
   resume: { label: 'Résumé (PDF)', href: links.resume },
   /** Square icon buttons (SPEC §4 hero, item 8): label is the accessible name. */

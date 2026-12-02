@@ -51,11 +51,13 @@ function parts(svg: SVGSVGElement): Parts {
 
 /** The feedback curve draws, then its arrowhead, then the sentence. Played forward and back by the caller. */
 function feedbackTimeline(p: Parts, sentence: HTMLElement | null) {
-  gsap.set(p.fb, { strokeDasharray: 1, strokeDashoffset: 1 });
+  // Hidden until it starts drawing: a zero-length dash with round caps still paints a dot at the curve's end.
+  gsap.set(p.fb, { strokeDasharray: 1, strokeDashoffset: 1, opacity: 0 });
   gsap.set(p.arrow, { opacity: 0 });
   if (sentence) gsap.set(sentence, { opacity: 0 });
   const tl = gsap.timeline({ paused: true });
-  tl.to(p.fb, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' })
+  tl.set(p.fb, { opacity: 1 })
+    .to(p.fb, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' })
     .to(p.arrow, { opacity: 1, duration: 0.2, ease: 'power2.out' })
     .to(sentence ?? {}, { opacity: 1, duration: 0.5, ease: 'power2.out' }, '+=0.05');
   return tl;

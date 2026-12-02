@@ -3,7 +3,7 @@
 // one amber feedback curve runs from step 5 back into step 2. The markup is the finished diagram, which is also the
 // reduced-motion and no-JS state; src/scripts/signal-to-value.ts adds the motion on top.
 // Desktop draws a horizontal wave (viewBox 1200 × 540); phones draw a vertical one in a lane left of the steps.
-import { hero, signalToValue as s } from '../content/site';
+import { signalToValue as s } from '../content/site';
 import Shoreline from './Shoreline.astro';
 
 /* ------------------------------------------------ desktop geometry (viewBox units) */
@@ -54,22 +54,6 @@ const arrowM = 'M 11.5 152 L 19.6 145.6 L 20.7 155.8'; // along the last tangent
 
 <section id="signal-to-value" class="stv" aria-labelledby="stv-title" data-stv>
   <div class="page inner">
-    <!-- Phones only: the hero's paragraph and facts move here so the hero fits one screen (SPEC §4). The hero's copy
-         is display: none on phones and this one is display: none above, so each is read once. -->
-    <div class="phone-intro">
-      <p class="intro-para">{hero.paragraph}</p>
-      <dl class="intro-facts" aria-label={hero.factsLabel}>
-        {
-          hero.facts.map((f) => (
-            <div>
-              <dt>{f.term}</dt>
-              <dd>{f.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-
     <header class="head">
       <h2 id="stv-title">{s.heading}</h2>
       <p class="line">{s.line}</p>
@@ -157,38 +141,6 @@ const arrowM = 'M 11.5 152 L 19.6 145.6 L 20.7 155.8'; // along the last tangent
   }
   .head {
     max-width: 44rem;
-  }
-  .phone-intro {
-    display: none;
-  }
-  @media (max-width: 767px) {
-    .phone-intro {
-      display: block;
-      margin-bottom: var(--space-12);
-    }
-    .intro-para {
-      margin: 0;
-      font-size: 1.0625rem;
-      line-height: 1.6;
-    }
-    .intro-facts {
-      display: grid;
-      gap: var(--space-1);
-      margin: var(--space-3) 0 0;
-      font-size: 1rem;
-      line-height: 1.45;
-    }
-    .intro-facts > div {
-      display: grid;
-      grid-template-columns: 7rem minmax(0, 1fr);
-      column-gap: var(--space-2);
-    }
-    .intro-facts dt {
-      color: var(--muted-sky);
-    }
-    .intro-facts dd {
-      margin: 0;
-    }
   }
   h2 {
     margin: 0;

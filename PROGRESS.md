@@ -4,9 +4,38 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
-## Phase 6, review fixes round 3: phone hero fits one screen, nav lens centred (interactive, 2 Dec 2026)
+## Phase 6, review fixes round 4: phone hero laid out from the bottom (interactive, 2 Dec 2026)
 
 ### Status: built on `overnight-build`, waiting for Ron's OK before step 2.
+
+### Done (Ron's decision, SPEC §4 "Phones")
+- **Restructure:** the scene layers moved into the areas they belong to. The sky, glow and sun are inside the sky area (the sun centred on its bottom edge); the sea and the wave canvas are inside the sea area. The horizon is simply where the sea area starts:
+  - **Tablet / desktop:** the sky area keeps its computed height (`--horizon`), so the layout is unchanged (horizon 508 / 292 / 468px at 768×1024 / 1280×720 / 1440×900, as before).
+  - **Phones:** the sea area takes its natural height from the bottom up and the sky takes what's left (`flex: 1`). Horizon: 49% at 390×844, 53% at 412×915, 45% at 360×780, 36% at 375×667. No fixed percentage.
+- **Phone text block:** lede (20px), the new muted line "Based in Kochi, Kerala. Available now." (15px, `hero.factsLine` in `site.ts`), the two buttons in one row, and the icon row, 24px above the nav.
+  - Measured from the canvas pixels over 3 s of wave motion, the lowest wave sits **36–38px** above the lede at all four phone sizes (SPEC: 32–40).
+- **Removed** the phone-only paragraph/facts block from Signal → Value (markup and CSS). On phones the paragraph and facts list aren't shown anywhere; Signal → Value starts with its heading. Tablet and desktop keep them in the hero.
+- **"Selected work"** short label only below 380px (390 shows "See selected work").
+- **Bug fixed:** before the feedback curve drew, its zero-length dash still painted a round-cap dot at step 2 (desktop and phone). The curve is now hidden until it starts drawing (verified at 390 and 1440).
+
+### Verification
+- `.overnight/s4.mjs` at 390×844, 375×667, 412×915, 360×780, 768×1024, 1280×720, 1440×900: **all pass**. It checks:
+  - hero = viewport height
+  - last element ≥ 24px above the nav
+  - no hero text under the nav
+  - no sideways overflow
+  - no intro block
+  - paragraph only on tablet / desktop, facts line only on phones
+  - sun centred on the horizon (±2px)
+  - correct button label per width
+- Screenshots: `.screenshots/phase-6/s4-hero-*.png`, `s4-after-hero-*.png`.
+- `npx astro check` 0 errors; `npm run build` ✓.
+
+---
+
+## Phase 6, review fixes round 3: phone hero fits one screen, nav lens centred (interactive, 2 Dec 2026)
+
+### Status: superseded by round 4 (Ron chose the bottom-anchored layout, not options a/b/c).
 
 ### Done
 - **The hero fits the first screen** (SPEC §4):
