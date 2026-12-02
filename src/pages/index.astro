@@ -2,11 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import SignalToValue from '../components/SignalToValue.astro';
-import Sidebar from '../components/Sidebar.astro';
 import About from '../components/About.astro';
 import Experience from '../components/Experience.astro';
 import Work from '../components/Work.astro';
-import Hackathons from '../components/Hackathons.astro';
 import Publications from '../components/Publications.astro';
 import Skills from '../components/Skills.astro';
 import Contact from '../components/Contact.astro';
@@ -17,8 +15,9 @@ import Shoreline from '../components/Shoreline.astro';
   <Hero />
   <SignalToValue />
 
+  <!-- One column in the shared page container. The sticky sidebar is gone (SPEC §4 Length pass): the bottom nav does
+       its job, and the content gets the full width. -->
   <div class="columns">
-    <Sidebar />
     <div class="content">
       <About />
       <Experience />
@@ -26,7 +25,6 @@ import Shoreline from '../components/Shoreline.astro';
            Each one's wave is shifted so they don't look stamped. -->
       <Shoreline class="section-break" shift={-170} />
       <Work />
-      <Hackathons />
       <Shoreline class="section-break" shift={-310} />
       <Publications />
       <Skills />
@@ -39,48 +37,25 @@ import Shoreline from '../components/Shoreline.astro';
 
 <style>
   .columns {
-    /* The shared page container (SPEC §4 Alignment); the two-column layout inside is unchanged. */
-    max-width: var(--page-width);
+    max-width: var(--page-width); /* the shared page container (SPEC §4 Alignment) */
     margin-inline: auto;
-    padding: var(--space-12) var(--gutter) var(--space-8);
+    padding: var(--space-16) var(--gutter) var(--space-8);
   }
   .content {
     min-width: 0;
     display: grid;
     gap: var(--space-16);
   }
-  /* Section breaks inside the content column sit in the middle of the gap between groups, so they add only their own
-     height. On desktop they span the content column (a full-width line would run under the sticky sidebar) and fade
-     out at both ends; below 1024px there's no sidebar, so they run edge to edge. */
+  /* Section breaks run edge to edge and sit in the middle of the gap between groups, so they add only their own
+     height. */
   .content > :global(.section-break) {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
     margin-block: calc(var(--space-16) / -2);
-    -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
-    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
-  }
-  @media (max-width: 1023px) {
-    .content > :global(.section-break) {
-      width: 100vw;
-      margin-inline: calc(50% - 50vw);
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-  }
-  @media (max-width: 767px) {
-    .content > :global(.section-break) {
-      margin-block: calc(var(--space-12) / -2);
-    }
   }
   .content > :global(.block) {
     /* + html scroll-padding-top (24px): sections land 48px below the top of the viewport. */
     scroll-margin-top: var(--space-3);
-  }
-  @media (min-width: 1024px) {
-    .columns {
-      display: grid;
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      gap: var(--space-8);
-      padding-top: var(--space-16);
-    }
   }
   @media (max-width: 767px) {
     .columns {
@@ -88,6 +63,9 @@ import Shoreline from '../components/Shoreline.astro';
     }
     .content {
       gap: var(--space-12);
+    }
+    .content > :global(.section-break) {
+      margin-block: calc(var(--space-12) / -2);
     }
   }
 </style>

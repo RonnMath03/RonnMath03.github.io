@@ -1,0 +1,143 @@
+---
+// "More" toggle at the end of an entry (SPEC §4 "Length and navigation pass", point 4): native <details>/<summary>, so
+// it needs no JS, works with the keyboard and screen readers, and the text stays in the HTML for search.
+// Closed by default. The summary is a small squircle link button reading "More", then "Less" when open. Opening is
+// instant; the revealed content fades in (opacity, 200ms). No height animation.
+// On phones the entry's tag row lives in here (it's hidden outside); on desktop the tags stay visible outside and
+// "More" holds only the extra text. An entry whose "More" would hold only tags shows it on phones only.
+import { ui } from '../content/site';
+import Rich from './Rich.astro';
+
+interface Props {
+  /** What the toggle is about, for screen readers ("More about Voice Scam Shield"). */
+  context: string;
+  /** Extra detail; several items render as the entry's dash bullets, one as a paragraph. */
+  text?: readonly string[];
+  /** The entry's tags, shown in here on phones only. */
+  tags?: readonly string[];
+  /** 'bullets' matches Experience entries, 'para' matches Other projects. */
+  variant?: 'bullets' | 'para';
+}
+const { context, text = [], tags = [], variant = 'para' } = Astro.props;
+const phoneOnly = text.length === 0;
+---
+
+{
+  (text.length > 0 || tags.length > 0) && (
+    <details class:list={['more', { 'phone-only': phoneOnly }]}>
+      <summary class="pill-link toggle">
+        <span class="when-closed">{ui.more}</span>
+        <span class="when-open">{ui.less}</span>
+        <span class="sr-only"> about {context}</span>
+      </summary>
+      <div class="body">
+        {text.length > 0 &&
+          (variant === 'bullets' ? (
+            <ul class="points">
+              {text.map((t) => (
+                <li>
+                  <Rich text={t} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            text.map((t) => (
+              <p class="para">
+                <Rich text={t} />
+              </p>
+            ))
+          ))}
+        {tags.length > 0 && (
+          <ul class="tag-list tags" aria-label={ui.skillsUsed}>
+            {tags.map((t) => (
+              <li class="tag">{t}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </details>
+  )
+}
+
+<style>
+  /* The toggle sits in its entry's row of link buttons; open, it takes a full row so its text reads below. */
+  .more[open] {
+    flex-basis: 100%;
+  }
+  .toggle {
+    list-style: none;
+    cursor: pointer;
+    width: max-content;
+    user-select: none;
+  }
+  .toggle::-webkit-details-marker {
+    display: none;
+  }
+  .when-open {
+    display: none;
+  }
+  .more[open] .when-open {
+    display: inline;
+  }
+  .more[open] .when-closed {
+    display: none;
+  }
+  .body {
+    margin-top: var(--space-2);
+    max-width: var(--measure);
+  }
+  .more[open] .body {
+    animation: more-in 200ms var(--ease-out);
+  }
+  @keyframes more-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-1);
+  }
+  .points li,
+  .para {
+    position: relative;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .points li {
+    padding-left: 18px;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.78em;
+    width: 8px;
+    height: 1px;
+    background: var(--teal);
+  }
+  .points :global(strong),
+  .para :global(strong) {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .para {
+    margin: 0;
+  }
+  .tags {
+    margin-top: var(--space-2);
+  }
+  /* Desktop: the tags are visible outside, so they're not repeated in here, and a tags-only "More" disappears. */
+  @media (min-width: 768px) {
+    .tags {
+      display: none;
+    }
+    .phone-only {
+      display: none;
+    }
+  }
+</style>

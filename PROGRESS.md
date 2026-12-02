@@ -4,9 +4,72 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 6, step 2b: length and navigation pass (interactive, 2 Dec 2026)
+
+### Status: built on `overnight-build`, waiting for Ron's OK before step 3.
+
+### Done (SPEC §4 "Length and navigation pass", points 1–4)
+- **Nav in page order with the home mark:**
+  - Items: R, About, Experience, Work, Contact (+ Résumé on desktop).
+  - The "R" (Archivo 800, 125%, 44px square, `aria-label="Back to top"`) links to `#hero`. The lens sits on it over the hero and Signal → Value.
+  - On other pages it links to `/` (label "Home") and replaces the old "Home" text item.
+  - Verified at 390, 360 and 1440: the lens is on the R at the top and in Signal → Value, then About, Experience, Work, Work (Publications), Work (Skills), Contact.
+- **Experience:**
+  - SPEC's short copy, in SPEC's order (WizeX, IIT Mandi, TripAmigo, KMA, Education).
+  - No "Products:" line, no tools line, no TripAmigo note.
+  - Tags trimmed to one row on desktop (WizeX and IIT to 5) and hidden on phones.
+  - Leadership unchanged.
+- **"More" toggles** (`More.astro`):
+  - Native `<details>`/`<summary>`, closed by default. The summary is a squircle link button, "More" / "Less", with screen-reader context ("More about Voice Scam Shield").
+  - It sits in the same row as the entry's link buttons; open, it takes a full row below. The content fades in (opacity, 200ms); no height animation.
+  - Contents exactly as SPEC lists: WizeX (3 items), IIT Mandi, TripAmigo, Voice Scam Shield (+ tags), FoodFit (SDG 12 line + tags), TripAmigo website and Sustania (tags only, so on phones only). KMA and Education have none.
+  - On phones each entry's tags move inside its "More"; on desktop they stay outside.
+- **Other projects:**
+  - Title and context on one line (mono label inline), SPEC's one sentence, links.
+  - Hackathons folded in, ending with "Also took part in AI Builders Lab Bootcamp, Reply Code Challenge, GenCyS CTF, Hacktivate and HacKernel 2.0."
+  - `Hackathons.astro` and the `hackathons` data are removed. The section labels are renumbered: About 01, Experience 02, Selected work 03, Publications 04, Skills 05.
+- **Sidebar removed** (`Sidebar.astro` and the `sidebar` data deleted; one revert brings it back). The content is one column in the 1280px page container, and the shoreline breaks now run full width everywhere.
+- **Selected-work cards:**
+  - **Desktop:** image left at 55%, text right; Kids Mart flips, so they alternate. Each card is about one image tall (~396px).
+  - **Phones:** a 16:9 image capped at 210px. The chip row is one line (chips that don't fit are left out; two lines allowed below 380px). Tighter card padding.
+  - The t-SNE card now uses the same 16:9 frame (plots fitted by height).
+- **Contact:** heading "Contact" with the §6 line. The gradient accent word and the background washes are gone. The small "07 Contact" label above it is also removed, because it would repeat the heading.
+- **No em dashes:** every em dash in `site.ts` copy is replaced (SPEC wording where it gives one). A scan of the built HTML (text and attributes, all pages) finds none.
+
+### Heights (normal motion, every "More" closed; desktop includes the 120vh Signal → Value pin)
+| Section | 390×844 before | after | 360×780 before | after | 1440×900 before | after |
+|---|---:|---:|---:|---:|---:|---:|
+| **Page** | 13,071 | 10,878 | 13,685 | 11,287 | 11,819 | 9,587 |
+| hero | 844 | 844 | 780 | 780 | 900 | 900 |
+| signal-to-value | 1,113 | 1,113 | 1,160 | 1,160 | 900 | 900 |
+| about | 1,068 | 1,068 | 1,127 | 1,127 | 560 | 560 |
+| experience | 2,910 | 1,955 | 3,189 | 2,106 | 1,920 | 1,453 |
+| work | 3,036 | 2,542 | 3,156 | 2,629 | 3,087 | 2,090 |
+| hackathons | 516 | gone | 561 | gone | 293 | gone |
+| publications | 294 | 294 | 294 | 294 | 204 | 204 |
+| skills | 1,423 | 1,423 | 1,523 | 1,523 | 717 | 587 |
+| contact | 805 | 674 | 834 | 703 | 847 | 630 |
+| footer | 247 | 247 | 247 | 247 | 193 | 193 |
+
+### Verification
+- `npx astro check` 0 errors; `npm run build` ✓; `scripts/contrast.mjs` 43/43; Lighthouse `/` 100 · 100 · 100 · 100 on mobile and desktop.
+- Full-page screenshots: `.screenshots/phase-6/len-before-*-full.png` and `len-after-*-full.png` (390×844, 360×780, 1440×900; reduced motion so Signal → Value shows finished). Section crops: `len-crop-*.png`. An open "More": `len-more-open-*.png`.
+
+### Targets not reached on phones (Ron to decide)
+- At 390×844 the page went from 13,071 to 10,878px (−17%), Experience from 2,910 to 1,955 (target ~1,600) and Work from 3,036 to 2,542 (target ~2,000).
+- The SPEC copy itself is the floor at the current type size: WizeX's three bullets alone are ~350px on a phone, and Leadership is 344px.
+- The ~9,500px page target also assumed savings outside Experience and Work: even at exactly 1,600 / 2,000, the phone page would be ~9,980px. Skills (1,423px), About (1,068px) and Signal → Value (1,113px) are untouched.
+- Options:
+  - (a) Skills on phones: show each group's first line and put the rest in "More" (~−600px)
+  - (b) on phones, drop the selected-work outcome sentence (the title, chips and "Read case study" stay; ~−230px)
+  - (c) Leadership behind a "More" on phones (~−250px)
+  - (d) 15px body text in these sections on phones (~−7%)
+
+---
+
 ## Phase 6, step 2: lower sections (interactive, 2 Dec 2026)
 
-### Status: built on `overnight-build`, waiting for Ron's OK before step 3 (footer bookend and case-study pages).
+### Status: accepted by Ron (2 Dec).
 
 ### Done
 - **WizeX experience entry reverted:**

@@ -16,6 +16,8 @@ import ProjectCard from './ProjectCard.astro';
   <div class="projects">
     {work.projects.map((p) => <ProjectCard project={p} />)}
   </div>
+  <!-- Hackathons is folded in here (SPEC §4 Length pass): the two builds name their hackathon above. -->
+  <p class="also">{work.also}</p>
 </section>
 
 <style>
@@ -31,5 +33,11 @@ import ProjectCard from './ProjectCard.astro';
   }
   .projects {
     border-bottom: 1px solid var(--line);
+  }
+  .also {
+    margin: var(--space-3) 0 0;
+    max-width: var(--measure);
+    font-size: 0.9375rem;
+    color: var(--muted);
   }
 </style>

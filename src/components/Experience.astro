@@ -3,6 +3,7 @@ import { experience, caseStudiesPublished, ui } from '../content/site';
 import SectionHeading from './SectionHeading.astro';
 import Rich from './Rich.astro';
 import Icon from './Icon.astro';
+import More from './More.astro';
 ---
 
 <section id="experience" class="block" aria-labelledby="experience-title">
@@ -32,7 +33,9 @@ import Icon from './Icon.astro';
                   </li>
                 ))}
               </ul>
-              {itemLinks.length > 0 && (
+              {(itemLinks.length > 0 || item.more) && (
+                <div class="actions">
+                {itemLinks.length > 0 && (
                 <ul class="link-list links">
                   {itemLinks.map((l) => {
                     const external = l.href.startsWith('http');
@@ -51,6 +54,9 @@ import Icon from './Icon.astro';
                     );
                   })}
                 </ul>
+                )}
+                {item.more && <More context={`${item.role}, ${item.org}`} text={item.more} tags={item.tags} variant="bullets" />}
+                </div>
               )}
               {item.tags.length > 0 && (
                 <ul class="tag-list tags" aria-label={ui.skillsUsed}>
@@ -146,11 +152,22 @@ import Icon from './Icon.astro';
     font-weight: 500;
     color: var(--text);
   }
-  .links {
+  /* Link buttons and the "More" toggle share one row. */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-1);
     margin-top: var(--space-2);
   }
   .tags {
     margin-top: var(--space-2);
+  }
+  /* Phones: the tag row moves inside "More" (SPEC §4 Length pass). */
+  @media (max-width: 767px) {
+    .tags {
+      display: none;
+    }
   }
 
   .leadership {
@@ -191,6 +208,11 @@ import Icon from './Icon.astro';
     color: var(--muted);
   }
 
+  @media (max-width: 767px) {
+    .timeline {
+      gap: var(--space-4);
+    }
+  }
   @media (max-width: 639px) {
     .row {
       grid-template-columns: 1fr;

@@ -1,13 +1,11 @@
 ---
 import { contact, links, ui } from '../content/site';
-import Accent from './Accent.astro';
 import Icon from './Icon.astro';
 ---
 
 <section id="contact" class="contact" aria-labelledby="contact-title">
   <div class="inner">
-    <p class="label eyebrow"><span class="num">07</span> {contact.label}</p>
-    <h2 id="contact-title"><Accent text={contact.heading} /></h2>
+    <h2 id="contact-title">{contact.heading}</h2>
     <p class="line">{contact.line}</p>
 
     <div class="actions">
@@ -44,22 +42,14 @@ import Icon from './Icon.astro';
 </section>
 
 <style>
+  /* No top hairline (the shoreline break above is the divider) and no gradient washes (SPEC §4 Length pass). */
   .contact {
-    /* No top hairline: the shoreline section break above Contact is the divider now (SPEC §4). */
-    background: radial-gradient(80% 90% at 100% 100%, color-mix(in srgb, var(--amber) 7%, transparent), transparent 60%),
-      radial-gradient(70% 80% at 0% 0%, color-mix(in srgb, var(--teal) 7%, transparent), transparent 60%);
+    background: var(--lagoon);
   }
   .inner {
     max-width: var(--page-width); /* the shared page container (SPEC §4 Alignment) */
     margin-inline: auto;
     padding: var(--space-16) var(--gutter);
-  }
-  .eyebrow {
-    margin: 0 0 var(--space-3);
-  }
-  .num {
-    color: var(--amber);
-    margin-right: 6px;
   }
   h2 {
     margin: 0;
