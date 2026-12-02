@@ -4,6 +4,87 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 5 — Polish & launch (overnight run, 2 Dec 2026)
+
+### Status: done on `overnight-build`. Not merged, not pushed.
+
+### ⚠️ Still true: Phase 3 is not done
+- Phase 3's unfinished work is still in `stash@{0}`. Nothing in Phase 5 needed it, so I left it alone.
+- Signal → Value is still the static version, with no scroll reveals, Lenis or magnetic buttons yet. The site is complete and launchable without them, but SPEC's second standout moment isn't there yet.
+- When you `git stash pop`, expect small conflicts in these files. Phase 5 touched them too:
+  - `src/layouts/Base.astro`: head meta
+  - `src/styles/global.css`: scroll-padding replaced `section[id] { scroll-margin-top }`
+  - `src/components/Nav.astro`: one aria-label
+  - `scripts/shots.mjs`: the 404 page was added
+  - maybe `CaseStudyCard.astro`
+  - Keep both sides of each conflict.
+
+### Done
+- **SEO and meta (SPEC §8)**, all in `Base.astro`, with values from `site.ts`:
+  - title and description, canonical, `og:*` (type, site_name, locale, title, description, url, image + size + alt) and `twitter:*` (large image)
+  - `author`, icons, manifest and a sitemap link
+  - New `Base` props: `ogType` (case studies are `article`), `noindex` (404 only; it also drops the canonical) and `person`.
+  - **JSON-LD `Person`** on the home page only: name, url, jobTitle (the positioning line), image, `sameAs` LinkedIn + GitHub, `alumniOf` RSET. Only facts from SPEC.
+  - **Sitemap:** `@astrojs/sitemap` lists the 4 real pages and filters out the 404. `public/robots.txt` points at it.
+- **OG image:** `public/og.png`, 1200×630, 149 kB. It has the dark forest background, the eyebrow, "Tech that *works* for the business." in Geist with Instrument Serif and the sunset gradient, "Tech consulting · Data · AI & automation", a four-layer sunset waveform, and the site URL.
+  - It's rendered by `node scripts/make-icons.mjs` (Playwright + the self-hosted Fontsource files), so it uses the real fonts. Re-run the script if the hero line changes.
+- **Favicon:** the SVG "R" is now drawn as strokes instead of `<text>`, so it no longer depends on whichever monospace font the visitor has installed. It's parchment on `--bg` with a teal → amber → coral border.
+  - The same script makes the PNG/ICO fallbacks: `favicon.ico` (a 32 px PNG wrapped in an ICO), `favicon-32.png`, `apple-touch-icon.png` (180, full-bleed) and `icon-192/512.png` (for `site.webmanifest`).
+- **404 (`src/pages/404.astro` → `dist/404.html`, which GitHub Pages serves for unknown paths):**
+  - "Error 404" label, "No *signal* here." and one line of copy, then "Back to the home page" and "See my work".
+  - Underneath is a full-bleed flat waveform: a faint ripple that dies out into a flat sunset line. A soft scan dot sweeps along it every 5.5 s (transform/opacity only, ease-in-out). It's hidden under reduced motion.
+  - All copy is in `site.ts` (`notFound`).
+- **URL format:** `build.format: 'file'` (`/work/wizex.html` instead of `/work/wizex/index.html`).
+  - GitHub Pages serves both at `/work/wizex`, but the directory form 301-redirects to a trailing slash.
+  - Now every internal link, canonical, `og:url` and sitemap entry is the same redirect-free URL.
+- **Accessibility pass:**
+  - **Case-study card focus:** the stretched card links only showed a 1 px border tint when focused. Now the whole card gets the site's 2 px teal ring.
+  - **Focus hidden under the sticky nav (WCAG 2.4.11):** with Shift+Tab, focus could land behind the sticky header (case cards, results-chart groups). Fixed with `html { scroll-padding-top: 72px }`, which also covers anchor links. Section anchors land in the same place as before.
+  - **Nav brand label:** the aria-label now starts with its visible text ("RMS, Ronn Mathew Sino — home"), which fixes the label-in-name issue from the Phase 4 notes.
+- **Performance pass:**
+  - **CSS inlined** (`inlineStylesheets: 'always'`, about 6 kB gzipped per page). That was the only render-blocking request, worth an estimated 260–280 ms on mobile.
+  - **Images:** case-study images got intermediate responsive widths, and the Kids Mart photos are now quality 68–70. Lighthouse's estimated image waste fell from 139–143 KiB to under 50 KiB on the worst page. The photos still look crisp in the screenshots.
+- **`scripts/check-launch.mjs`** (new), a launch smoke test run on all 5 pages:
+  - Head: title and description, `lang`, one h1, OG/Twitter tags, canonical = `og:url` = sitemap entry, JSON-LD on home only, noindex on 404.
+  - Files: icons, manifest, robots, sitemap, `og.png` size, `resume.pdf` and `.nojekyll` are all served.
+  - Links: every internal link and in-page anchor resolves.
+  - Content: every `<img>` has alt, width and height. No visible TODO, no phone number, no wizex.tech link, no console errors.
+  - **Keyboard:** every tab stop shows a visible focus ring, in both themes. A Shift+Tab pass, using real hit-testing, checks that the header never covers focus. I checked that this test fails when the scroll-padding fix is removed.
+  - At 390 px the 404 page has no overflow, and under reduced motion the scan dot is hidden.
+
+### Verification
+- `npx astro check` ✓ (0 errors, 0 warnings, 0 hints) · `npm run build` ✓ (5 pages + sitemap)
+- `check-launch.mjs` **103/103** · `check-case.mjs` 37/37 · `check-hero.mjs` 23/23 · `check-theme.mjs` 14/14
+- Screenshots in `.screenshots/phase-5/` (all 5 pages, 390 and 1440, dark and light) plus `focus-card.png`. I reviewed them all.
+  - The 404 waveform was boxed inside the 1200 px column on desktop. It's full-bleed now.
+  - The first OG waveform was too flat to read at thumbnail size, so I raised its amplitude.
+  - No regressions on the other pages.
+- **Lighthouse** (preview build), Performance · Accessibility · Best Practices · SEO, same on mobile and desktop:
+  - `/`: 100 · 100 · 100 · 100
+  - `/work/wizex`: 100 · 100 · 100 · 100
+  - `/work/kids-mart`: 100 · 100 · 100 · 100
+  - `/work/domain-adaptation`: 100 · 100 · 100 · 100
+  - `/404`: 100 · 100 · 100 · **63**. The 63 is only the "page is blocked from indexing" audit, from the intentional `noindex`. That's the correct behaviour for a 404.
+- **JS gzipped:** home 9.3 kB, case study 1.6 kB, 404 0.7 kB (the theme toggle). The budget is about 120 kB.
+
+### Decisions made overnight
+- **`build.format: 'file'`** to avoid trailing-slash redirects on GitHub Pages (see above). Astro's preview server and every test handle it.
+- **Static OG image** rather than generating one at build time. It needs no extra build dependency (satori/sharp pipeline), and the script that made it is committed and re-runnable.
+- **One site-wide OG image.** Case studies have their own titles and descriptions but share the image. Per-page images could come later.
+- **`favicon.ico`** is a single 32 px PNG wrapped in an ICO header. Every browser that still requests `/favicon.ico` accepts it.
+- **JSON-LD `jobTitle`** uses the positioning line ("Tech consulting, data, AI & automation"), not a job title Ron doesn't hold. There's no `email` in the JSON-LD; contact stays on the page.
+- **Did not touch** the GitHub profile README (SPEC: only if Ron asks).
+
+### TODO(Ron)
+- **Restart Phase 3:** `git stash pop`, then `./overnight.sh 3 3`. See the conflict notes above.
+- After the first deploy, paste the URL into LinkedIn's Post Inspector to check the OG preview card. Optionally, submit `https://ronnmath03.github.io/sitemap-index.xml` in Google Search Console.
+- Everything open from earlier phases still applies: push the `old-site-2024` tag, merge, the light-amber approval, and the names in the provided wizechat assets.
+
+### Next
+- Phase 3 (from the stash). Phase 6 is optional; ask first.
+
+---
+
 ## Phase 4 — Case studies (overnight run, 2 Dec 2026)
 
 ### Status: done on `overnight-build`. Not merged, not pushed.
