@@ -23,10 +23,10 @@ const ratio = (a, b) => {
 
 // [foreground, background, minimum] — 4.5 for body text, 3 for large text / UI.
 const pairs = [
-  ['text', 'bg', 4.5], ['text', 'surface', 4.5], ['text', 'surface-2', 4.5],
-  ['muted', 'bg', 4.5], ['muted', 'surface', 4.5], ['muted', 'surface-2', 4.5],
-  ['teal', 'bg', 4.5], ['teal', 'surface', 4.5],
-  ['amber', 'bg', 4.5], ['amber', 'surface', 4.5], ['amber', 'surface-2', 4.5],
+  ['text', 'bg', 4.5], ['text', 'raised', 4.5],
+  ['muted', 'bg', 4.5], ['muted', 'raised', 4.5],
+  ['teal', 'bg', 4.5], ['teal', 'raised', 4.5],
+  ['amber', 'bg', 4.5], ['amber', 'raised', 4.5],
   ['coral', 'bg', 3], ['bg', 'teal', 4.5], ['line', 'bg', 1],
 ];
 let fail = 0;

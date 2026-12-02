@@ -5,7 +5,6 @@
 //            small dots travel slowly along the finished edges)
 //   phones:  no pinning; the connecting line draws down as you scroll
 // Styled per the revised SPEC §4: Literata only, sentence case, no mono, no gradient, no glow, no counting.
-import '@fontsource-variable/literata/opsz.css';
 import { signalToValue as s, ui } from '../content/site';
 ---
 
@@ -60,9 +59,9 @@ import { signalToValue as s, ui } from '../content/site';
     font-variant-numeric: lining-nums tabular-nums;
   }
   .inner {
-    max-width: 1200px;
+    max-width: var(--page-max);
     margin-inline: auto;
-    padding: var(--space-16) var(--space-3);
+    padding: var(--space-16) var(--gutter);
   }
   .head {
     max-width: 40rem;
@@ -190,7 +189,7 @@ import { signalToValue as s, ui } from '../content/site';
   /* Phones and tablets: a vertical flow with the line running down the left. */
   @media (max-width: 899px) {
     .inner {
-      padding: var(--space-12) var(--space-2);
+      padding: var(--space-12) var(--gutter);
     }
     .flow-wrap {
       margin-top: var(--space-6);

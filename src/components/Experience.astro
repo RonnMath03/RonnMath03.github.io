@@ -1,16 +1,51 @@
 ---
 import { experience, caseStudiesPublished, ui } from '../content/site';
-import SectionHeading from './SectionHeading.astro';
 import Rich from './Rich.astro';
 import Icon from './Icon.astro';
+
+// Phase 6 review step: the first entry (WizeX) uses the revised §4 design; the rest keep the old markup until Ron
+// approves the new entry, then they all move to it.
+const [first, ...rest] = experience.items;
+const firstLinks = (first.links ?? []).filter((l) => !('caseStudy' in l && l.caseStudy) || caseStudiesPublished);
 ---
 
-<section id="experience" class="block" aria-labelledby="experience-title">
-  <SectionHeading id="experience" index={2} label={experience.label} />
+<section id="experience" class="page block" aria-labelledby="experience-title">
+  <h2 id="experience-title" class="section-title">{experience.label}</h2>
 
   <ol class="timeline">
+    <li class="entry cv-row">
+      <p class="when">{first.dates}</p>
+      <div class="what">
+        <h3 class="role">{first.role}</h3>
+        <p class="org">{first.org}</p>
+        {first.note && <p class="products">{first.note}</p>}
+        <ul class="points">
+          {first.bullets.map((b) => (
+            <li>
+              <Rich text={b} />
+            </li>
+          ))}
+        </ul>
+        {'tools' in first && <p class="tools">{first.tools}</p>}
+        {firstLinks.length > 0 && (
+          <ul class="entry-links">
+            {firstLinks.map((l) => {
+              const external = l.href.startsWith('http');
+              return (
+                <li>
+                  <a href={l.href} class="link" {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+                    {l.label}
+                    {external && <span class="sr-only"> {ui.newTab}</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </li>
     {
-      experience.items.map((item) => {
+      rest.map((item) => {
         const itemLinks = (item.links ?? []).filter((l) => !l.caseStudy || caseStudiesPublished);
         return (
           <li class="row">
@@ -85,6 +120,78 @@ import Icon from './Icon.astro';
 </section>
 
 <style>
+  .block {
+    padding-block: var(--space-16);
+  }
+  .section-title {
+    margin: 0 0 var(--space-8);
+    font-size: var(--text-3xl);
+  }
+
+  /* Revised entry (SPEC §4): dates in the margin column, then role, org, 2–5 bullets, a muted tools line and
+     plain text links. No tags, no pills, no " · ". */
+  .entry {
+    align-items: first baseline;
+  }
+  .when {
+    margin: 0;
+    font-size: var(--text-base);
+    color: var(--muted);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .role {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.3;
+  }
+  .org {
+    margin: 2px 0 0;
+  }
+  .products {
+    margin: var(--space-1) 0 0;
+    color: var(--muted);
+  }
+  .points {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.1em;
+    list-style: disc outside;
+    display: grid;
+    gap: var(--space-1);
+  }
+  .points li {
+    padding-left: 0.25em;
+  }
+  .points li::marker {
+    color: var(--muted);
+  }
+  .points :global(strong) {
+    font-weight: 600;
+  }
+  .tools {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-base);
+    color: var(--muted);
+  }
+  .entry-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (max-width: 767px) {
+    .block {
+      padding-block: var(--space-12);
+    }
+    .section-title {
+      margin-bottom: var(--space-6);
+    }
+    .when {
+      margin-bottom: var(--space-1);
+    }
+  }
+
   .timeline {
     list-style: none;
     margin: 0;

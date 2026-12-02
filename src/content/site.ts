@@ -100,15 +100,18 @@ export const socials = [
 /* ------------------------------------------------------------------ Hero (§5.1) */
 
 export const hero = {
-  eyebrow: 'Ronn Mathew Sino · Kochi, India',
-  headline: 'Tech that *works* for the business.',
-  headlineAlternatives: [
-    'Where technology meets *business*.',
-    'I turn business problems into *working* systems.',
+  name: 'Ronn Mathew Sino',
+  lede: 'I work where technology meets business: tech consulting, data, AI and automation.',
+  paragraph:
+    'I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I’m now building purchasing software for my family’s retail store in Kerala. Based in Kochi and available now.',
+  /** One line of text links (SPEC §5.1). `external` opens in a new tab. */
+  links: [
+    { label: 'Selected work', href: '/#work' },
+    { label: 'Résumé (PDF)', href: links.resume, external: true },
+    { label: 'Email', href: `mailto:${links.email}` },
+    { label: 'LinkedIn', href: links.linkedin, external: true },
+    { label: 'GitHub', href: links.github, external: true },
   ],
-  sub: "Tech consulting, data, AI & automation. I took a WhatsApp automation SaaS from architecture to paying customers in four months, did ML research at IIT Mandi, and I’m now building purchasing software for my family’s retail store.",
-  status: 'Open to tech consulting, data & AI roles · available now',
-  ctaPrimary: { label: 'See my work', href: '/#work' },
 } as const;
 
 /* ------------------------------------------------------------------ Sticky sidebar (§2) */
@@ -179,7 +182,9 @@ export const experience = {
       role: 'Operations Head, WizeX',
       org: 'BigBytes LLP',
       dates: 'Dec 2025 – Sep 2026',
-      note: 'wizechat (main product), wizeflow, salescamp',
+      note: 'Products: wizechat (main), wizeflow, salescamp.',
+      /** Plain muted tools line (SPEC §4). Phase 6 replaces `tags` with this on every entry. */
+      tools: 'WhatsApp Business API, DigitalOcean, Cloudflare, Google Apps Script, Gemini',
       bullets: [
         '**wizechat** (WhatsApp automation for small businesses): ran discovery with ~20 non-technical owners, mapped their customer workflows and designed automations to fit. Across WizeX: 16 active clients, ₹11.7 lakh ARR.',
         'Built the ROI case at the core of the sales pitch: automation cost ~18% of hiring an extra employee, an 82% saving.',

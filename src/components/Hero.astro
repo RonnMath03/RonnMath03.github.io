@@ -1,79 +1,32 @@
 ---
-// Hero (SPEC §5.1): living waveform canvas + word-by-word headline entrance.
-// The headline is split into words here, at build time, and the entrance is a CSS animation, so the text is in
-// the HTML from the first paint (no JS needed to show it, no re-layout when a script splits it).
-import { hero, links, socials, splitAccent, ui } from '../content/site';
-import Icon from './Icon.astro';
-
-// "Tech that *works* for the business." → [{ word, accent }], spaces handled in the markup.
-const words = splitAccent(hero.headline).flatMap((part) =>
-  part.text
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => ({ word, accent: part.accent })),
-);
+// Hero (SPEC §5.1, revised §4): the name, one lede sentence, a short factual paragraph and one line of text links,
+// over the living waveform. The text is simply there on first paint: no entrance, no eyebrow, no status pill.
+import { hero, ui } from '../content/site';
 ---
 
 <section id="hero" class="hero" aria-labelledby="hero-title" data-hero>
   <canvas class="wave" aria-hidden="true" data-hero-wave></canvas>
-  <div class="inner">
-    <p class="label eyebrow enter" style="--d: 0ms">{hero.eyebrow}</p>
-    <h1 id="hero-title">
+  <div class="page inner">
+    <h1 id="hero-title">{hero.name}</h1>
+    <p class="lede">{hero.lede}</p>
+    <p class="para">{hero.paragraph}</p>
+    <ul class="hero-links">
       {
-        words.map((w, i) => (
-          <>
-            {i > 0 && ' '}
-            <span class:list={['w', { accent: w.accent }]} style={`--d: ${80 + i * 40}ms`}>
-              {w.word}
-            </span>
-          </>
+        hero.links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="link"
+              {...('external' in l && l.external ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              {l.label}
+              {'external' in l && l.external && <span class="sr-only"> {ui.newTab}</span>}
+            </a>
+          </li>
         ))
       }
-    </h1>
-    <p class="sub enter" style={`--d: ${120 + words.length * 40}ms`}>{hero.sub}</p>
-    <p class="status label enter" style={`--d: ${180 + words.length * 40}ms`}>
-      <span class="dot" aria-hidden="true"></span>
-      <span class="status-text">
-        {
-          hero.status.split(' · ').map((part, i) => (
-            <>
-              {i > 0 && <span class="status-sep" aria-hidden="true"> · </span>}
-              <span class="status-part">{part}</span>
-            </>
-          ))
-        }
-      </span>
-    </p>
-    <div class="ctas enter" style={`--d: ${240 + words.length * 40}ms`}>
-      <a href={hero.ctaPrimary.href} class="btn btn-primary">
-        {hero.ctaPrimary.label}
-        <Icon name="arrow-right" size={16} />
-      </a>
-      <a href={links.resume} class="btn btn-ghost" target="_blank" rel="noopener">
-        {ui.resumeButton}<span class="sr-only"> {ui.newTab}</span>
-      </a>
-      <ul class="socials" aria-label={ui.elsewhere}>
-        {
-          socials.map((s) => (
-            <li>
-              <a
-                href={s.href}
-                class="icon-link"
-                aria-label={s.label}
-                {...(s.icon !== 'mail' ? { target: '_blank', rel: 'noopener' } : {})}
-              >
-                <Icon name={s.icon} size={18} />
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+    </ul>
   </div>
-  <a href="#signal-to-value" class="scroll-cue label" aria-hidden="true" tabindex="-1">
-    <span>{ui.scrollCue}</span>
-    <span class="cue-line"></span>
-  </a>
 </section>
 
 <script>
@@ -87,11 +40,11 @@ const words = splitAccent(hero.headline).flatMap((part) =>
 <style>
   .hero {
     /* Height of the band the waveform lives in, at the bottom of the hero. */
-    --wave-h: clamp(220px, 40svh, 420px);
+    --wave-h: clamp(220px, 38svh, 400px);
     position: relative;
     min-height: calc(100svh - 64px);
     display: grid;
-    align-items: center;
+    align-content: start;
     overflow: hidden;
   }
   .wave {
@@ -102,7 +55,7 @@ const words = splitAccent(hero.headline).flatMap((part) =>
     width: 100%;
     height: var(--wave-h);
     pointer-events: none;
-    /* Fade the top so swells rising behind the copy stay quiet. */
+    /* Fade the top so swells rising towards the links stay quiet. */
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 48%);
     mask-image: linear-gradient(to bottom, transparent 0%, black 48%);
     opacity: 0;
@@ -111,198 +64,53 @@ const words = splitAccent(hero.headline).flatMap((part) =>
   .wave:global(.is-ready) {
     opacity: 1;
   }
-  .inner {
-    position: relative;
-    z-index: 1;
-    max-width: 1200px;
-    width: 100%;
-    margin-inline: auto;
-    padding: var(--space-8) var(--space-3) calc(var(--wave-h) * 0.55);
-  }
-
-  /* Entrance: words rise + fade (40 ms stagger), then the rest of the copy follows. Plays once, on load. */
-  .w {
-    display: inline-block;
-    animation: word-in 800ms var(--ease-out) var(--d) both;
-  }
-  .enter {
-    animation: copy-in 700ms var(--ease-out) var(--d) both;
-  }
-  @keyframes word-in {
-    from {
-      opacity: 0;
-      transform: translateY(0.45em);
-    }
-  }
-  @keyframes copy-in {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .w,
-    .enter {
-      animation: none;
-    }
     .wave {
       transition: none;
     }
   }
-  .eyebrow {
-    margin: 0 0 var(--space-3);
-  }
-  h1 {
-    margin: 0;
-    max-width: 14ch;
-    font-size: var(--text-h1);
-  }
-  .sub {
-    margin: var(--space-4) 0 0;
-    max-width: 60ch;
-    color: var(--muted);
-  }
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    margin: var(--space-4) 0 0;
-    padding: 6px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
-    text-transform: none;
-    letter-spacing: 0.02em;
-    color: var(--text);
-  }
-  .status-part {
-    white-space: nowrap;
-  }
-  .dot {
+  .inner {
     position: relative;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--teal);
-    flex: none;
-  }
-  .dot::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--teal);
-    animation: pulse 2.4s var(--ease-out) infinite;
-  }
-  @keyframes pulse {
-    from {
-      transform: scale(1);
-      opacity: 0.6;
-    }
-    to {
-      transform: scale(2.6);
-      opacity: 0;
-    }
-  }
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-4);
-  }
-  .socials {
-    display: flex;
-    gap: 4px;
-    list-style: none;
-    margin: 0 0 0 var(--space-1);
-    padding: 0;
-  }
-  .icon-link {
-    display: inline-grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-pill);
-    color: var(--muted);
-    transition:
-      color var(--dur-ui) var(--ease-out),
-      background-color var(--dur-ui) var(--ease-out);
-  }
-  .icon-link:hover {
-    color: var(--text);
-    background: var(--surface-2);
+    z-index: 1;
+    width: 100%;
+    padding-top: clamp(var(--space-8), 14svh, var(--space-16));
+    padding-bottom: calc(var(--wave-h) * 0.6);
   }
 
-  .scroll-cue {
-    position: absolute;
-    left: 50%;
-    bottom: var(--space-3);
-    transform: translateX(-50%);
-    display: grid;
-    justify-items: center;
-    gap: var(--space-1);
-    font-size: 0.6875rem;
+  h1 {
+    margin: 0;
+    font-size: var(--text-h1);
+    line-height: 1.05;
   }
-  .cue-line {
-    position: relative;
-    width: 1px;
-    height: 40px;
-    background: var(--line);
-    overflow: hidden;
+  .lede {
+    margin: var(--space-3) 0 0;
+    max-width: var(--text-col);
+    font-size: var(--text-xl);
+    line-height: 1.3;
   }
-  .cue-line::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--teal);
-    transform: translateY(-100%);
-    animation: cue 2.2s var(--ease-in-out) infinite;
+  .para {
+    margin: var(--space-3) 0 0;
+    max-width: var(--text-col);
   }
-  @keyframes cue {
-    0% {
-      transform: translateY(-100%);
-    }
-    60%,
-    100% {
-      transform: translateY(100%);
-    }
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
   }
 
   @media (max-width: 767px) {
     .hero {
-      --wave-h: clamp(180px, 30svh, 260px);
+      --wave-h: clamp(170px, 28svh, 240px);
     }
     .inner {
-      padding: var(--space-6) var(--space-2) calc(var(--wave-h) * 0.5);
+      padding-top: var(--space-6);
+      padding-bottom: calc(var(--wave-h) * 0.55);
     }
-    .socials {
-      margin-left: 0;
-      width: 100%;
-    }
-    /* Too long for one line at 390px: stack the two parts inside a softer card-shaped pill. */
-    .status {
-      align-items: flex-start;
-      border-radius: var(--radius-card);
-      padding: 10px 16px;
-    }
-    .dot {
-      margin-top: 0.45em;
-    }
-    .status-text {
-      display: grid;
-      gap: 2px;
-    }
-    .status-sep {
-      display: none;
-    }
-    .status-part ~ .status-part {
-      color: var(--muted);
-    }
-  }
-  /* Phones: the waveform already says "there's more below", and the cue would sit on top of it. */
-  @media (max-width: 767px), (max-height: 700px) {
-    .scroll-cue {
-      display: none;
+    .lede {
+      font-size: var(--text-lg);
     }
   }
 </style>

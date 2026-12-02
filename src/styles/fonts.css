@@ -1,0 +1,85 @@
+/* Literata, self-hosted (SPEC §4). Files and the reasoning live in scripts/make-fonts.py:
+   static 400, 400 italic and 600 latin cuts (63 kB) beat the variable files (106 kB wght, 223 kB opsz),
+   and ₹ comes from a one-glyph subset (~0.6 kB) instead of Fontsource's 18 kB latin-ext file.
+
+   The two roman files are preloaded in Base.astro. They use font-display: optional, so a preloaded font that
+   arrives in time (Chrome waits up to ~100 ms for it) is used from the first paint and never swaps in later;
+   on a connection too slow for that, the page keeps the metric-matched Georgia fallback below for that view
+   (the font is cached for the next one). Italic and ₹ are small, below the fold, and swap. */
+
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+  src: url('../assets/fonts/literata-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-weight: 600;
+  font-display: optional;
+  src: url('../assets/fonts/literata-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/literata-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/literata-rupee-400-normal.woff2') format('woff2');
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/literata-rupee-600-normal.woff2') format('woff2');
+  unicode-range: U+20B9;
+}
+
+/* Georgia, scaled to Literata's widths and line metrics (printed by scripts/make-fonts.py), so text
+   set in the fallback takes the same space. */
+@font-face {
+  font-family: 'Literata Fallback';
+  font-style: normal;
+  font-weight: 400;
+  src: local('Georgia');
+  size-adjust: 108.5%;
+  ascent-override: 108.48%;
+  descent-override: 28.39%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Literata Fallback';
+  font-style: normal;
+  font-weight: 600;
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  size-adjust: 96.71%;
+  ascent-override: 121.7%;
+  descent-override: 31.85%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Literata Fallback';
+  font-style: italic;
+  font-weight: 400;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 108.5%;
+  ascent-override: 108.48%;
+  descent-override: 28.39%;
+  line-gap-override: 0%;
+}

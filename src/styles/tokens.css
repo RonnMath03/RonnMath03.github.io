@@ -3,39 +3,42 @@
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0b1210;
-  --surface: #121c19;
-  --surface-2: #1a2622;
-  --line: #24332e;
-  --text: #ece6d8;
-  --muted: #9aa69f;
-  --teal: #2f9c95;
-  --teal-deep: #17607a;
+  --bg: #0e2620; /* deep forest green: reads as green, not near-black */
+  --raised: #143129; /* the few raised areas: device frames, table header, tooltip */
+  --line: #2a4a40;
+  --text: #ede8dc;
+  --muted: #a3b5ac;
+  --teal: #4fb3a9;
   --amber: #f2a65a;
-  --coral: #e4734f;
+  --coral: #e8805e;
+  /* Phase 6 transition aliases: older components still read these. Removed once every section is revised. */
+  --surface: var(--raised);
+  --surface-2: var(--raised);
+  --teal-deep: #17607a;
   --chart-base: #5f6b65; /* neutral "baseline" bars; validated against --amber (dataviz validator, PROGRESS.md) */
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f5f0e6;
-  --surface: #fbf8f2;
-  --surface-2: #ede6d8;
-  --line: #ddd4c3;
-  --text: #14201c;
-  --muted: #5b6660;
+  --bg: #f1f4ef; /* pale sage, not cream */
+  --raised: #e4ebe4;
+  --line: #c9d5cc;
+  --text: #13261f;
+  --muted: #4e6058;
   --teal: #17607a;
-  --teal-deep: #0f4a5e;
-  --amber: #985616; /* SPEC #B8691F darkened for AA text contrast (PROGRESS.md) */
+  --amber: #985616; /* SPEC: darker amber, approved by Ron */
   --coral: #b5492b;
+  --surface: var(--raised);
+  --surface-2: var(--raised);
+  --teal-deep: #0f4a5e;
   --chart-base: #9c9f97;
 }
 
 :root {
   /* Theme-invariant surfaces: things that look the same in both themes
      (dark product screenshots, white-background research plots, device frames). */
-  --fixed-ink: #0b1210; /* = dark --bg */
-  --fixed-parchment: #ece6d8; /* = dark --text */
+  --fixed-ink: #0e2620; /* = dark --bg */
+  --fixed-parchment: #ede8dc; /* = dark --text */
   --screen-bg: #0e1512; /* backdrop behind dark app screenshots */
   --device: #050807; /* phone bezel */
   --paper: #fbf8f2; /* = light --surface; frame for white plots */
@@ -44,21 +47,35 @@
 
   --sunset: linear-gradient(90deg, var(--teal) 0%, var(--amber) 65%, var(--coral) 100%);
 
-  /* Type */
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Type (SPEC §4): Literata only. --font-mono and --font-serif remain only until the remaining sections are revised. */
+  --font-text: 'Literata', 'Literata Fallback', Georgia, serif;
+  --font-sans: var(--font-text);
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
-  /* Literata (SPEC §4 revision). Used by Signal → Value now; Phase 6 moves the whole site onto it. */
-  --font-text: 'Literata Variable', ui-serif, Georgia, serif;
 
-  --text-body: clamp(1.0625rem, 0.4vw + 0.98rem, 1.125rem); /* 17 → 18px */
+  /* Scale ≈1.25: 14 · 16 · 18 · 22 · 28 · 36 · 46 · 60. Only the top two are fluid. */
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-body: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.2vw, 2.875rem);
+  --text-h1: clamp(2.75rem, 1.9rem + 3.4vw, 3.75rem);
   --text-label: 0.75rem;
-  --text-h1: clamp(2.6rem, 7vw, 6rem);
   --text-h2: clamp(2rem, 4vw, 3.25rem);
   --leading-body: 1.6;
   --tracking-display: -0.02em;
   --tracking-label: 0.08em;
   --measure: 68ch;
+
+  /* CV grid (SPEC §4 layout): a margin column for dates and places, then one text column. */
+  --margin-col: 11rem;
+  --text-col: 40rem;
+  --col-gap: 3rem;
+  --page-max: 72rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --radius-media: 6px;
 
   /* Spacing — 8px grid */
   --space-1: 0.5rem;
