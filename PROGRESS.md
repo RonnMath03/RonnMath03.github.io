@@ -4,6 +4,62 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 3 — Signal → Value and the remaining motion (rescoped, interactive session, 2 Dec 2026)
+
+### Status: done and committed on `overnight-build`. Not merged, not pushed. Waiting for Ron’s OK.
+
+### Stash
+- `git stash pop` applied cleanly. Git auto-merged every file the Phase 4/5 notes warned about (`Base.astro`, `global.css`, `Nav.astro`, `shots.mjs`, `CaseStudyCard.astro`). No conflict markers.
+- I read each merge by hand: both sides were intact. The stash is gone from `git stash list`.
+
+### Kept and finished (SPEC §5.2, §10 Phase 3)
+- **Signal → Value**, restyled per the revised §4 so Phase 6 doesn't have to redo it:
+  - Set in Literata, which is self-hosted as `@fontsource-variable/literata` (opsz axis) and imported only by this component, so only the home page loads it. New token: `--font-text`.
+  - Heading `From signal to value` and the §5.2 line. Each step has a sentence-case name with its number (it's a real sequence), one figure and one short line, all from §5.2.
+  - Removed the "Signal → Value" eyebrow, the Accent/gradient word, mono figures, the caps labels, the radial background glows, the token glow and the sunset-gradient rail. The rail is now a 1px `--teal` line, and only the last marker (Value) is amber.
+  - **Desktop:** pinned for 200vh and scrubbed:
+    - The heading settles into place, and the rail draws in from the viewport's left edge (continuing the hero's line) step by step.
+    - Each step appears as the rail reaches it, with its figure already final (no counting).
+    - Small amber dots (5px, no shadow, about 80 px/s) travel only along finished edges, and pause off-screen.
+  - **Phones:** no pinning. The steps are there immediately; only the connecting line draws down as you scroll (scrubbed).
+  - **Reduced motion:** the static diagram, and GSAP isn't even downloaded.
+  - **Bug fixed:** the stashed version stopped its dots halfway through the pin (its visibility trigger watched the section, whose "bottom top" ignores pin spacing). It now watches the pin spacer.
+- **Construction-tape marquee:** 38 s linear loop, pauses on hover, static under reduced motion.
+  - **Bug fixed:** on the home card, the card's stretched link covers the tape, so `.tape:hover` never fired. It now also pauses while the card is hovered.
+- **Build ↔ Run highlight in Skills:** hover (mouse) or tap a Run group and its related Build items turn amber. Colour only, 200 ms.
+
+### Removed (rescoped)
+- Scroll reveals and staggered reveals (`reveals.ts`, every `data-reveal*` attribute, the `html.motion` bootstrap, the CSS), the section-heading rule draw, Lenis (uninstalled, plus its CSS import), magnetic buttons (`magnetic.ts`) and the nav hide-on-scroll. The Experience hover-lit tags went too: they weren't on the keep list, and §4 removes tags anyway.
+
+### Verification
+- `npx astro check` ✓ (0 errors, 0 warnings, 0 hints) · `npm run build` ✓ (5 pages)
+- `check-motion.mjs` **41/41** (rewritten for the new scope). Besides the sequence, it checks:
+  - GSAP loads on the home page only, and not under reduced motion
+  - no mono, uppercase, shadow or gradient inside Signal → Value; figures never count
+  - dot speed ≤ 100 px/s, scrub frame time 16.7 ms median
+  - no reveals, Lenis, magnetic buttons or nav movement anywhere
+  - the tape moves and pauses on hover; the Skills highlight works on hover and tap; no overflow at 390 px
+- `check-hero` 23/23 · `check-theme` ✓ · `check-case` 37/37 · `check-launch` 103/103
+- Screenshots: `.screenshots/phase-3/` (all pages, 390/1440, dark/light; full-page shots use reduced motion, i.e. the final state) and `.screenshots/motion/` (sequence at 0/30/55/100%, light, reduced, phone mid/end, Skills). All reviewed; nothing broken. The rest of the home page still has the old pre-§4 styling, which is Phase 6's job.
+- **Lighthouse:** `/` and `/work/wizex`, 100 · 100 · 100 · 100 on both mobile and desktop.
+- **JS gzipped on home:** 53.5 kB total, of which 44 kB is the lazily imported GSAP + ScrollTrigger chunk (budget about 120 kB). Case-study pages are unchanged.
+
+### Decisions
+- On phones the steps aren't faded in, so nothing waits to be read; only the line draws (§5.2: "the connecting line draws as you scroll").
+- "53.9% to 65.5%" instead of "53.9% → 65.5%" in the Model line: same fact, plainer.
+- Figures use `--text`, not amber. That keeps the section quiet; amber stays for the dots and the final Value marker.
+- Literata adds about 110 kB (latin) plus 90 kB (latin-ext, for ₹) of woff2, below the fold with `font-display: swap`. Phase 6 needs these files anyway.
+- The construction tape keeps its current mono lettering and shadow. Restyling it to Literata capitals is part of Phase 6's site-wide pass.
+
+### TODO(Ron)
+- Run `/review-animations` and `/animation-performance` yourself if you want them. They can only be started by the user, so I couldn't run them.
+- Scroll through Signal → Value on your phone and a real trackpad: is a 200vh pin the right length?
+
+### Next
+- Merge after your OK. Then Phase 6 (design revision).
+
+---
+
 ## Phase 5 — Polish & launch (overnight run, 2 Dec 2026)
 
 ### Status: done on `overnight-build`. Not merged, not pushed.
