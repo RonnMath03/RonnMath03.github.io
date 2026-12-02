@@ -68,7 +68,9 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 
 ## Design rules
 - Follow SPEC.md §4 exactly: sky/water/lagoon palette, Archivo + Literata, the sunset hero, the shoreline divider, square-cornered hero buttons, and the floating liquid-glass bottom nav (no top bar). No status dots, eyebrows, numbered section labels, gradient text, glows or hover lifts in new work.
-- **Experience and the sections below keep their existing (Phase 1–5) design**, as Ron asked: only their pills become squircles and their colours move to the final palette. Don't redesign them.
+- **Experience and the sections below keep their existing (Phase 1–5) design**, as Ron asked: their pills become squircles and their colours move to the final palette. The only other changes are the ones in SPEC.md §4 "Length and navigation pass" (shorter copy with "More" toggles, Hackathons folded into Other projects, no desktop sidebar, side-by-side work cards on desktop). Don't redesign them beyond that.
+- **Phones first for length:** recruiters read on phones. Every key number stays visible; supporting detail goes behind a native `<details>` "More" toggle, closed by default. Report page and section heights at 390×844 after any change to the lower sections.
+- **Navigation** is the floating bottom nav only (no top bar, no sidebar), with items in page order and the "R" home mark first.
 - **Dark only.** No light theme, no theme toggle, no `prefers-color-scheme` switching. Set `color-scheme: dark`.
 - Palette tokens are in SPEC.md §4. Only use tokens, never raw hex in components. Blends (horizon glow, water → lagoon) are computed in OKLCH with the stops given in §4.
 - Generous whitespace, strong type hierarchy, max text width ~68ch, 8px spacing grid. Square corners except images and device frames (6px).
