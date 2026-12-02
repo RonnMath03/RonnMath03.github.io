@@ -4,9 +4,66 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 6, review fixes (new step 1 of SPEC's list): hero alignment, scrollbar, glass bottom nav (interactive, 2 Dec 2026)
+
+### Status: built on `overnight-build`, waiting for Ron's OK before step 2 (lower sections: WizeX entry revert, squircles, recolour).
+
+### Ron's answers on the first build (applied)
+- Name on **three lines on phones** ("Ronn" / "Mathew" / "Sino") at about 64px (62.7px at 390, 57.4px at 360). Note: SPEC §4 "Phones" still says ~56px on two lines; Ron's later instruction wins.
+- Signal → Value pin shortened to **120vh** (SPEC §5.2 still says ~150vh).
+- Shoreline sand at **70% opacity**, foam line **1px** (was 1.5px).
+
+### Done
+- **Hero alignment** (§4 "Alignment"):
+  - Every hero element is on one 12-column grid (24px gutters) inside the same `.page` box as the Signal → Value heading.
+  - Measured with `.overnight/s2.mjs` at 1440×900, 1280×800, 1190×800, 390 and 360:
+    - The name's ink left edge is within 0.4px of the lede's ink, thanks to an optical pull of −0.07em (measured; the suggested −0.045em left it 3px right).
+    - "See selected work" sits on the grid line.
+    - The facts and the icon buttons share the right edge exactly.
+    - The paragraph starts on column 6 and the facts on column 10.
+    - The sun's centre is exactly on the column 10/11 line.
+  - **Vertical rhythm:** text → actions = actions → nav = **32px** at every desktop size. Between the horizon and the text there's at least 80px of sea, for the waves.
+  - The horizon stays at 52% unless that would push the actions under the nav. On 800px-tall screens it rises to 372px, and the name shrinks (95px) so it always ends on the dark sky above the glow.
+  - The name's size is capped by the grid width (container units), so it never reaches the right margin.
+  - **Bug fixed:** the shoreline took 30px of layout (Astro's scoped class never reached the Shoreline component's root). It's absolute now, in the hero and in Signal → Value. That was the stray band under the actions row.
+- **Scrollbar:**
+  - The document is the only scroller: checked in the browser, `scrollingElement` is `<html>`, with no other scrollable element.
+  - `overflow-x: clip` moved from `body` (which propagates to the viewport) to `main`.
+  - ScrollTrigger uses the window.
+  - The native scrollbar is styled: `scrollbar-width: thin; scrollbar-color: rgb(169 185 190 / .45) transparent`.
+- **Floating glass bottom nav** (`Nav.astro`, replaces the top bar on every page):
+  - The pill sits 24px + safe area from the bottom, 56px tall. It has the blur(18px) saturate(160%) glass, a 1px inner border, a top specular line and a soft shadow.
+  - Items: Work, Experience, About, Contact, Résumé. Off the home page "Home" comes first.
+  - **Lens:** a full-size glass layer clipped to the active item, so it glides with `clip-path` alone (320ms ease-out). It jumps under reduced motion and fades in on first appearance. `aria-current="location"` marks the active link.
+  - Verified: none in the hero / Signal → Value, then Experience, About, Work and Contact.
+  - Fallback to solid `--sky` when there's no `backdrop-filter` or under `prefers-reduced-transparency`.
+  - **Phones:** Résumé drops off below 480px. Five-item bars use 8px item padding, and below 375px the text goes to 14px with 7px padding. Nothing clips at 360 or 390 (checked on home, case page and 404).
+  - The skip link is still first in the tab order. `scroll-padding-bottom` keeps focused elements clear of the nav (WCAG 2.4.11).
+  - The Footer and the pinned Signal → Value got bottom clearance for it.
+  - Sticky offsets that assumed the 64px top bar were removed (Sidebar, TwoSides, 404).
+- **Astro dev toolbar disabled** (`devToolbar: { enabled: false }`).
+- **`scripts/contrast.mjs`** rewritten for the dark-only palette (it still read the deleted light/dark theme blocks and crashed). It now also checks the glass nav composited over the sun, amber, coral, teal band, sky, lagoon, cream and white paper: **43/43 ok**.
+
+### Verification
+- `npx astro check`: 0 errors, 0 warnings, 0 hints. `npm run build` ✓.
+- Screenshots in `.screenshots/phase-6/s2-*`: hero at 1440 / 1280 / 1190 / 390 / 360, the lens at each section, and the case-page nav. All reviewed.
+- **Lighthouse:** `/` and `/work/wizex` both 100 · 100 · 100 · 100, mobile and desktop.
+- Still expected to fail until step 4 rewrites them: `check-theme`, `check-hero`, `check-motion` (they test the old top bar / toggle / markup).
+
+### Decisions
+- **Glass fill 0.78**, not SPEC's 0.55. SPEC says to raise it if any spot fails AA:
+  - At 0.55 the text is only 4.1:1 over the sun.
+  - The white paper frames need 0.78.
+  - The glass still reads as glass: the blur shows through.
+- **"Work" stays active** through Hackathons, Publications and Skills. There's no nav item for them, and they belong to the work part of the page.
+- The **lens glides with clip-path**, not width: transform alone would squash its round ends.
+- **Phones:** the floating nav overlays the hero text at rest, because the hero is taller than the screen there. The "24px above the nav" rule holds on every desktop size.
+
+---
+
 ## Phase 6, step 1: hero + Signal → Value, "sunset over the sea" (interactive session, 2 Dec 2026)
 
-### Status: built on `overnight-build`, waiting for Ron's OK before step 2 (rest of the home page).
+### Status: accepted by Ron (2 Dec), with answers applied in the review-fixes entry above.
 
 ### Done
 - **Palette and type:** `tokens.css` is dark only with the final §4 palette (`--sky`, `--water`, `--water-near`, `--lagoon`, `--raised`, `--line`, `--muted`/`--muted-sky`, `--teal`, `--teal-band`, `--amber`, `--coral`, `--sun`, `--sand`, `--foam`). The horizon glow and sea are OKLCH blends with an sRGB fallback. The water → lagoon blend uses SPEC's stops. Archivo (variable, width axis, latin, 90 kB) is self-hosted and preloaded.

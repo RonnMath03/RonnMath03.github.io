@@ -1,42 +1,57 @@
-// node scripts/contrast.mjs — WCAG contrast of the palette in src/styles/tokens.css (both themes).
+// node scripts/contrast.mjs: WCAG contrast of the dark-only palette in src/styles/tokens.css (SPEC §4), including the
+// floating glass nav composited over the brightest things it can float over (the sun, the glow's amber and coral).
 import { readFile } from 'node:fs/promises';
 
 const css = await readFile(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
-const block = (sel) => {
-  const i = css.indexOf(sel);
-  const body = css.slice(css.indexOf('{', i) + 1, css.indexOf('}', i));
-  return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
-};
-const themes = { dark: block(":root[data-theme='dark']"), light: block(":root[data-theme='light']") };
+const rootStart = css.indexOf(':root {');
+const root = css.slice(css.indexOf('{', rootStart) + 1, css.indexOf('\n}', rootStart));
+const hex = Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\b/gi)].map((m) => [m[1], m[2]]));
+const rgbaTok = Object.fromEntries(
+  [...root.matchAll(/--([\w-]+):\s*rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/g)].map((m) => [m[1], [+m[2], +m[3], +m[4], +m[5]]]),
+);
 
-const lum = (hex) => {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+const toRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lum = ([r, g, b]) => {
+  const ch = (v) => {
+    const c = v / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
 };
 const ratio = (a, b) => {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 };
+const over = ([r, g, b, a], bg) => [r * a + bg[0] * (1 - a), g * a + bg[1] * (1 - a), b * a + bg[2] * (1 - a)];
 
-// [foreground, background, minimum] — 4.5 for body text, 3 for large text / UI.
-const pairs = [
-  ['text', 'bg', 4.5], ['text', 'raised', 4.5],
-  ['muted', 'bg', 4.5], ['muted', 'raised', 4.5],
-  ['teal', 'bg', 4.5], ['teal', 'raised', 4.5],
-  ['amber', 'bg', 4.5], ['amber', 'raised', 4.5],
-  ['coral', 'bg', 3], ['bg', 'teal', 4.5], ['line', 'bg', 1],
-];
 let fail = 0;
-for (const [name, t] of Object.entries(themes)) {
-  console.log(`\n${name}`);
-  for (const [fg, bg, min] of pairs) {
-    const r = ratio(t[fg], t[bg]);
-    const ok = r >= min;
-    if (!ok) fail++;
-    console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${fg.padEnd(9)} on ${bg.padEnd(9)} ${r.toFixed(2)} (min ${min})`);
-  }
+const check = (label, fg, bg, min) => {
+  const r = ratio(fg, bg);
+  const ok = r >= min;
+  if (!ok) fail++;
+  console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${label.padEnd(40)} ${r.toFixed(2)} (min ${min})`);
+};
+
+console.log('palette');
+const backgrounds = ['sky', 'water', 'water-near', 'lagoon', 'raised'];
+for (const bg of backgrounds) {
+  check(`text on ${bg}`, toRgb(hex.text), toRgb(hex[bg]), 4.5);
+  check(`teal on ${bg}`, toRgb(hex.teal), toRgb(hex[bg]), 4.5);
+  check(`amber on ${bg}`, toRgb(hex.amber), toRgb(hex[bg]), 4.5);
+  check(`sun on ${bg}`, toRgb(hex.sun), toRgb(hex[bg]), 4.5);
 }
+for (const bg of ['lagoon', 'raised']) check(`muted on ${bg}`, toRgb(hex.muted), toRgb(hex[bg]), 4.5);
+for (const bg of ['sky', 'water', 'water-near']) check(`muted-sky on ${bg}`, toRgb(hex['muted-sky']), toRgb(hex[bg]), 4.5);
+check('sky on amber (primary button)', toRgb(hex.sky), toRgb(hex.amber), 4.5);
+check('text on teal-band (name over glow)', toRgb(hex.text), toRgb(hex['teal-band']), 3);
+
+console.log('\nglass nav (fill composited over what can sit behind it; blur ignored, worst case)');
+const fill = rgbaTok['glass-fill'];
+const navText = rgbaTok['nav-text'];
+for (const behind of ['sun', 'amber', 'coral', 'teal-band', 'sky', 'lagoon', 'text', 'paper']) {
+  const glass = over(fill, toRgb(hex[behind]));
+  check(`item text over ${behind}`, over(navText, glass), glass, 4.5);
+  check(`active item text over ${behind}`, toRgb(hex.text), over(rgbaTok['glass-lens'], glass), 4.5);
+}
+
 process.exitCode = fail ? 1 : 0;
