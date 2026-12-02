@@ -72,7 +72,17 @@ import More from './More.astro';
     }
   </ol>
 
-  <div class="leadership">
+  <!-- Education and Leadership as their own boxed blocks under the jobs (SPEC §4 "Education as its own block"):
+       side by side from 1024px, stacked below (Education first). -->
+  <div class="blocks">
+  <div class="box education">
+    <h3 class="label">{ui.education}</h3>
+    <p class="degree">{experience.education.degree}</p>
+    <p class="school">{experience.education.school}</p>
+    <p class="label edu-dates">{experience.education.dates}</p>
+    <p class="edu-line">{experience.education.line}</p>
+  </div>
+  <div class="box leadership">
     <h3 class="label">{ui.leadership}</h3>
     <ul>
       {
@@ -86,6 +96,7 @@ import More from './More.astro';
         ))
       }
     </ul>
+  </div>
   </div>
 </section>
 
@@ -169,13 +180,23 @@ import More from './More.astro';
     }
   }
 
-  .leadership {
+  .blocks {
+    display: grid;
+    gap: var(--space-3);
     margin-top: var(--space-8);
+  }
+  @media (min-width: 1024px) {
+    .blocks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+  .box {
     padding: var(--space-3);
     border: 1px dashed var(--line);
     border-radius: var(--radius-card);
   }
-  .leadership h3 {
+  .box h3 {
     margin: 0 0 var(--space-2);
     font-size: var(--text-label);
     font-weight: 500;
@@ -188,8 +209,28 @@ import More from './More.astro';
     display: grid;
     gap: var(--space-2);
   }
-  .leadership p {
+  .box p {
     margin: 0;
+  }
+  .degree {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-stretch: 110%;
+    line-height: 1.35;
+  }
+  .school {
+    margin-top: 2px !important;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .edu-dates {
+    margin-top: var(--space-1) !important;
+  }
+  .edu-line {
+    margin-top: var(--space-2) !important;
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
   /* One line per role: "Role, organisation: clause." with the dates in mono on the right. */
   .lead {
@@ -227,8 +268,22 @@ import More from './More.astro';
     .dates {
       padding-top: 0;
     }
-    .leadership {
+    /* Stacked on phones: tighter spacing, so the page doesn't grow (SPEC: Education as its own block). */
+    .blocks {
+      gap: var(--space-2);
+      margin-top: calc(var(--space-4) + var(--space-1)); /* 40px */
+    }
+    .box {
       padding: var(--space-2);
+    }
+    .box h3 {
+      margin-bottom: 12px;
+    }
+    .edu-line {
+      margin-top: var(--space-1) !important;
+    }
+    .leadership ul {
+      gap: 12px;
     }
   }
 </style>

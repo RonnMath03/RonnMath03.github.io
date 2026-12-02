@@ -4,9 +4,32 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
-## Phase 6, step 2c: length pass, round 2 (interactive, 2 Dec 2026)
+## Phase 6, step 2d: Education as its own block (interactive, 2 Dec 2026)
 
 ### Status: built on `overnight-build`, waiting for Ron's OK before step 3.
+
+### Done (SPEC §4 "Education as its own block")
+- Education is out of the timeline (jobs only: WizeX, IIT Mandi, TripAmigo). Its data moved to `experience.education` in `site.ts`.
+- Under the timeline there are two boxes in the existing dashed Leadership style, each with its small mono heading: **Education** first, then **Leadership**.
+  - Two equal columns from 1024px; stacked below that, Education on top.
+- Education box: degree (Archivo 700), school (Literata, muted), dates (mono), then the one line "CGPA 8.34. MeitY IndiaAI Fellowship (₹1,00,000) for final-year research." No "More", no tags.
+- **Phones:** stacking the boxes first added 48px (box padding, heading, gap). Tightened phone-only spacing (gap between the boxes 16px, 40px above them, slightly smaller gaps inside) so the phone page doesn't grow.
+
+### Heights (normal motion, every "More" closed)
+| | 390×844 after 2c | after 2d | 360×780 after 2c | after 2d | 1440×900 after 2c | after 2d |
+|---|---:|---:|---:|---:|---:|---:|
+| **Page** | 9,675 | 9,668 | 9,925 | 9,918 | 9,150 | 9,101 |
+| Experience | 1,670 | 1,662 | 1,744 | 1,737 | 1,188 | 1,139 |
+
+### Verification
+- `npx astro check` 0 errors; `npm run build` ✓.
+- Screenshots: `.screenshots/phase-6/r3-{390,1440}-{experience,blocks}.png`; full page `len-2d-{390x844,360x780,1440x900}-full.png`.
+
+---
+
+## Phase 6, step 2c: length pass, round 2 (interactive, 2 Dec 2026)
+
+### Status: accepted by Ron (2 Dec): length is fine, don't cut further.
 
 ### Done (SPEC §4 "Length pass, round 2", exactly)
 - **About:** the new three-paragraph copy ("say why, not what"); the facts row is unchanged. This applies at every size.

@@ -80,6 +80,7 @@ export const ui = {
   also: 'Also',
   learning: 'Learning',
   leadership: 'Leadership',
+  education: 'Education',
   srFlowIntro: 'The path from signal to value, in five steps:',
   quickFacts: 'Quick facts',
   elsewhere: 'Elsewhere',
@@ -236,15 +237,14 @@ export const experience = {
       links: [{ label: 'tripamigo.in', href: 'https://www.tripamigo.in/' }],
       more: ['Designed itineraries, streamlined trip-planning workflows and ran digital marketing.'],
     },
-    {
-      role: 'B.Tech, Computer Science & Business Systems',
-      org: 'Rajagiri School of Engineering & Technology',
-      dates: 'Oct 2022 – May 2026',
-      note: 'Education',
-      bullets: ['CGPA 8.34. MeitY IndiaAI Fellowship (₹1,00,000) for final-year research.'],
-      tags: [],
-    },
   ] as ExperienceItem[],
+  /** Its own boxed block under the timeline, before Leadership (SPEC §4 "Education as its own block"). */
+  education: {
+    degree: 'B.Tech, Computer Science & Business Systems',
+    school: 'Rajagiri School of Engineering & Technology',
+    dates: 'Oct 2022 – May 2026',
+    line: 'CGPA 8.34. MeitY IndiaAI Fellowship (₹1,00,000) for final-year research.',
+  },
   // Three one-line entries (SPEC §4 Length pass, round 2): role and organisation, one short clause, dates in mono.
   leadership: [
     {
