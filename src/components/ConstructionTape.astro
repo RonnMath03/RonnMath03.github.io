@@ -3,7 +3,7 @@
 // Slow marquee (three identical copies, moved by one copy's width), pauses on hover; static with reduced motion.
 interface Props {
   text: string;
-  /** corner: crosses one corner of the home card. full: runs across the page width. */
+  /** corner: crosses the home card's photo, edge to edge. full: runs across the page width. */
   variant?: 'corner' | 'full';
 }
 const { text, variant = 'full' } = Astro.props;
@@ -73,12 +73,14 @@ const { text, variant = 'full' } = Astro.props;
       animation: none;
     }
   }
+  /* On the home card's photo (SPEC §4 Final polish): inside the photo's frame, which clips it; ~130% of the photo's
+     width and centred, so after the −4° turn it runs off both edges, across the lower third. */
   .tape-corner {
-    left: -10%;
-    right: 28%;
-    bottom: 16%;
+    left: -15%;
+    right: -15%;
+    bottom: 20%;
     transform: rotate(-4deg);
-    transform-origin: left center;
+    transform-origin: center;
   }
   .tape-full {
     left: -2%;
@@ -87,8 +89,7 @@ const { text, variant = 'full' } = Astro.props;
   }
   @media (max-width: 639px) {
     .tape-corner {
-      right: 12%;
-      bottom: 12%;
+      bottom: 18%;
       height: 30px;
     }
   }

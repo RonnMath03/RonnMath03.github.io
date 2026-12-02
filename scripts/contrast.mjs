@@ -33,14 +33,14 @@ const check = (label, fg, bg, min) => {
 };
 
 console.log('palette');
-const backgrounds = ['sky', 'water', 'water-near', 'lagoon', 'raised'];
+const backgrounds = ['sky', 'water', 'water-near', 'lagoon', 'lagoon-deep', 'raised'];
 for (const bg of backgrounds) {
   check(`text on ${bg}`, toRgb(hex.text), toRgb(hex[bg]), 4.5);
   check(`teal on ${bg}`, toRgb(hex.teal), toRgb(hex[bg]), 4.5);
   check(`amber on ${bg}`, toRgb(hex.amber), toRgb(hex[bg]), 4.5);
   check(`sun on ${bg}`, toRgb(hex.sun), toRgb(hex[bg]), 4.5);
 }
-for (const bg of ['lagoon', 'raised']) check(`muted on ${bg}`, toRgb(hex.muted), toRgb(hex[bg]), 4.5);
+for (const bg of ['lagoon', 'lagoon-deep', 'raised', 'sky']) check(`muted on ${bg}`, toRgb(hex.muted), toRgb(hex[bg]), 4.5);
 for (const bg of ['sky', 'water', 'water-near']) check(`muted-sky on ${bg}`, toRgb(hex['muted-sky']), toRgb(hex[bg]), 4.5);
 check('sky on amber (primary button)', toRgb(hex.sky), toRgb(hex.amber), 4.5);
 check('text on teal-band (name over glow)', toRgb(hex.text), toRgb(hex['teal-band']), 3);
@@ -48,7 +48,7 @@ check('text on teal-band (name over glow)', toRgb(hex.text), toRgb(hex['teal-ban
 console.log('\nglass nav (fill composited over what can sit behind it; blur ignored, worst case)');
 const fill = rgbaTok['glass-fill'];
 const navText = rgbaTok['nav-text'];
-for (const behind of ['sun', 'amber', 'coral', 'teal-band', 'sky', 'lagoon', 'text', 'paper']) {
+for (const behind of ['sun', 'amber', 'coral', 'teal-band', 'sky', 'lagoon', 'lagoon-deep', 'text', 'paper']) {
   const glass = over(fill, toRgb(hex[behind]));
   check(`item text over ${behind}`, over(navText, glass), glass, 4.5);
   check(`active item text over ${behind}`, toRgb(hex.text), over(rgbaTok['glass-lens'], glass), 4.5);

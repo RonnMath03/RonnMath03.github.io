@@ -19,7 +19,7 @@ interface Props {
 const { project: p } = Astro.props;
 ---
 
-<article class:list={['project', { quiet: p.quiet }]}>
+<article class:list={['project', { quiet: p.quiet }]} data-reveal data-press>
   <h4>
     {p.title}
     <span class="label meta">{p.meta}</span>

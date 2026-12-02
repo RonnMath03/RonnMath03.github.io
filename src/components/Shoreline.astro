@@ -10,8 +10,13 @@ interface Props {
   shift?: number;
   /** 'line': the foam line only (the footer bookend's "shoreline line"), no sand. */
   variant?: 'full' | 'line';
+  /** Background tones above and below (SPEC §4 Final polish: the shoreline is the edge between two bands). They
+      blend under the sand, so no hard line shows through it. CSS colour values, e.g. 'var(--lagoon)'. */
+  from?: string;
+  to?: string;
 }
-const { class: className, shift = 0, variant = 'full' } = Astro.props;
+const { class: className, shift = 0, variant = 'full', from, to } = Astro.props;
+const bands = from && to ? `;--shore-from:${from};--shore-to:${to}` : '';
 
 const T = 480; // tile width (px): every sine below has a whole number of periods per tile, so the tile repeats seamlessly
 const H = 30;
@@ -37,7 +42,7 @@ const sandMask = svg(`<path d='${sandPath}' fill='black'/>`);
 const foamMask = svg(`<path d='${foamPath}' fill='none' stroke='black' stroke-width='1' stroke-linecap='round'/>`);
 ---
 
-<div class:list={['shore', className]} aria-hidden="true" data-shore style={`--sand-mask:${sandMask};--foam-mask:${foamMask};--shift:${shift}px`}>
+<div class:list={['shore', className]} aria-hidden="true" data-shore style={`--sand-mask:${sandMask};--foam-mask:${foamMask};--shift:${shift}px${bands}`}>
   {variant === 'full' && <span class="sand"></span>}
   <span class="foam"></span>
 </div>
@@ -52,6 +57,14 @@ const foamMask = svg(`<path d='${foamPath}' fill='none' stroke='black' stroke-wi
 </script>
 
 <style>
+  .shore[style*='--shore-from'] {
+    background: linear-gradient(to bottom, var(--shore-from) 12px, var(--shore-to) 28px);
+  }
+  @supports (background: linear-gradient(in oklch, red, blue)) {
+    .shore[style*='--shore-from'] {
+      background: linear-gradient(in oklch to bottom, var(--shore-from) 12px, var(--shore-to) 28px);
+    }
+  }
   .shore {
     --tile: 480px;
     position: relative;

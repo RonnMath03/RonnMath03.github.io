@@ -14,7 +14,7 @@ import More from './More.astro';
       experience.items.map((item) => {
         const itemLinks = (item.links ?? []).filter((l) => !l.caseStudy || caseStudiesPublished);
         return (
-          <li class="row">
+          <li class="row" data-reveal data-press={itemLinks.length > 0 ? "" : undefined}>
             <p class="dates label">{item.dates}</p>
             <div class="body">
               <h3>
@@ -75,14 +75,14 @@ import More from './More.astro';
   <!-- Education and Leadership as their own boxed blocks under the jobs (SPEC §4 "Education as its own block"):
        side by side from 1024px, stacked below (Education first). -->
   <div class="blocks">
-  <div class="box education">
+  <div class="box education" data-reveal>
     <h3 class="label">{ui.education}</h3>
     <p class="degree">{experience.education.degree}</p>
     <p class="school">{experience.education.school}</p>
     <p class="label edu-dates">{experience.education.dates}</p>
     <p class="edu-line">{experience.education.line}</p>
   </div>
-  <div class="box leadership">
+  <div class="box leadership" data-reveal>
     <h3 class="label">{ui.leadership}</h3>
     <ul>
       {

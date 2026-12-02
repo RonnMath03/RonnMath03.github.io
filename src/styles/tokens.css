@@ -10,6 +10,7 @@
   --water-near: #18322b; /* the strip of sea at the horizon, top stop */
   --water-near-low: #122822; /* ...bottom stop, before it blends into --water */
   --lagoon: #0b2c2c; /* page background from Signal → Value down */
+  --lagoon-deep: #092424; /* alternate background band (SPEC §4 Final polish): OKLCH lightness 0.03 below --lagoon */
   --raised: #123a38; /* device frames, table header, tooltip */
   --line: #24504b; /* hairlines between repeated entries */
   --text: #ede8dc;
@@ -173,6 +174,8 @@
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* The card and entry rise-in and the touch press (SPEC §4 Final polish): settles ~1–2px past its place and back. */
+  --ease-overshoot: cubic-bezier(0.34, 1.4, 0.64, 1);
   --dur-ui: 200ms;
   --dur-ui-fast: 150ms;
   --dur-reveal: 700ms;

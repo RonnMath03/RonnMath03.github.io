@@ -15,57 +15,81 @@ import Shoreline from '../components/Shoreline.astro';
   <Hero />
   <SignalToValue />
 
-  <!-- One column in the shared page container. The sticky sidebar is gone (SPEC §4 Length pass): the bottom nav does
-       its job, and the content gets the full width. -->
-  <div class="columns">
-    <div class="content">
-      <About />
-      <Experience />
-      <!-- Shoreline section breaks (SPEC §4): after Experience, after the work group, before Contact.
-           Each one's wave is shifted so they don't look stamped. -->
-      <Shoreline class="section-break" shift={-170} />
-      <Work />
-      <Shoreline class="section-break" shift={-310} />
+  <!-- Background bands (SPEC §4 Final polish): the major groups alternate between --lagoon-deep and --lagoon, and the
+       page ends on --sky (Contact and the footer), where it began. A shoreline is the edge between two tones; where
+       there's none (About → Experience) the tones blend over 64px. Each band holds its own page container. -->
+  <div class="band deep first">
+    <div class="band-inner"><About /></div>
+  </div>
+  <div class="band lagoon blend-from-deep">
+    <div class="band-inner"><Experience /></div>
+  </div>
+  <Shoreline from="var(--lagoon)" to="var(--lagoon-deep)" shift={-170} />
+  <div class="band deep">
+    <div class="band-inner"><Work /></div>
+  </div>
+  <Shoreline from="var(--lagoon-deep)" to="var(--lagoon)" shift={-310} />
+  <div class="band lagoon">
+    <div class="band-inner stack">
       <Publications />
       <Skills />
     </div>
   </div>
-
-  <Shoreline class="section-break-full" shift={-75} />
+  <Shoreline from="var(--lagoon)" to="var(--sky)" shift={-75} />
   <Contact />
 </Base>
 
+<script>
+  import { initReveal } from '../scripts/reveal';
+  initReveal();
+</script>
+
 <style>
-  .columns {
-    max-width: var(--page-width); /* the shared page container (SPEC §4 Alignment) */
-    margin-inline: auto;
-    padding: var(--space-16) var(--gutter) var(--space-8);
+  .band.deep {
+    background: var(--lagoon-deep);
   }
-  .content {
-    min-width: 0;
+  .band.lagoon {
+    background: var(--lagoon);
+  }
+  .band.blend-from-deep {
+    background:
+      linear-gradient(to bottom, var(--lagoon-deep), var(--lagoon) 64px) top / 100% 64px no-repeat,
+      var(--lagoon);
+  }
+  @supports (background: linear-gradient(in oklch, red, blue)) {
+    .band.blend-from-deep {
+      background:
+        linear-gradient(in oklch to bottom, var(--lagoon-deep), var(--lagoon) 64px) top / 100% 64px no-repeat,
+        var(--lagoon);
+    }
+  }
+  /* The shared page container (SPEC §4 Alignment), inside each band. */
+  .band-inner {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter);
+  }
+  .first .band-inner {
+    padding-top: var(--space-16);
+  }
+  .stack {
     display: grid;
     gap: var(--space-16);
   }
-  /* Section breaks run edge to edge and sit in the middle of the gap between groups, so they add only their own
-     height. */
-  .content > :global(.section-break) {
-    width: 100vw;
-    margin-inline: calc(50% - 50vw);
-    margin-block: calc(var(--space-16) / -2);
-  }
-  .content > :global(.block) {
+  .band-inner > :global(.block),
+  .stack > :global(.block) {
     /* + html scroll-padding-top (24px): sections land 48px below the top of the viewport. */
     scroll-margin-top: var(--space-3);
   }
   @media (max-width: 767px) {
-    .columns {
-      padding-block: var(--space-8) var(--space-6);
+    .band-inner {
+      padding-block: var(--space-6);
     }
-    .content {
+    .first .band-inner {
+      padding-top: var(--space-8);
+    }
+    .stack {
       gap: var(--space-12);
-    }
-    .content > :global(.section-break) {
-      margin-block: calc(var(--space-12) / -2);
     }
   }
 </style>

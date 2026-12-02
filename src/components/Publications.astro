@@ -9,7 +9,7 @@ import Icon from './Icon.astro';
   <ul class="pubs">
     {
       publications.items.map((p) => (
-        <li class="pub">
+        <li class="pub" data-reveal data-press>
           <h3 class="title">{p.title}</h3>
           <p class="authors">
             {p.authors.map((a, i) => (

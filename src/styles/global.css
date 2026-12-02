@@ -320,6 +320,23 @@
   }
 }
 
+/* Card and entry rise-in (SPEC §4 Final polish): the start state, only while html.reveal-on (see Base.astro).
+   src/scripts/reveal.ts adds .is-in with the transition inline, then hands the element back to its own transitions. */
+html.reveal-on [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+/* Touch press for cards and entries with a link: scale while pressed, released with the same overshoot. The desktop
+   hover lift is untouched (it only runs with a fine pointer). */
+@media (hover: none) and (pointer: coarse) {
+  html [data-press][data-press] {
+    transition: transform 120ms var(--ease-overshoot);
+  }
+  html [data-press][data-press]:active {
+    transform: scale(0.985);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

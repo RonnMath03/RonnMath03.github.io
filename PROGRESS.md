@@ -4,9 +4,48 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 6, step 5: final polish (interactive, 2 Dec 2026)
+
+### Status: done on `overnight-build`, waiting for Ron's OK to merge and push.
+
+### Done (SPEC §4 "Final polish")
+1. **Card and entry rise-in** (`src/scripts/reveal.ts`, the one reveal allowed):
+   - **What moves:** the 3 selected-work cards, 4 Other projects, 3 Experience jobs, the Education and Leadership boxes and the Publications entry (`data-reveal`, 13 items). Nothing else.
+   - **How:** each rises 16px and fades in once at 15% in view, 650ms `cubic-bezier(0.34, 1.4, 0.64, 1)` (new token `--ease-overshoot`). Items entering together stagger by 70ms. Afterwards the inline transition is removed, so hover and press keep their own.
+   - **Safe by default:** the start state only exists behind `html.reveal-on`, added by an inline `<head>` script before first paint. It's never added without JS, under reduced motion, or on a deep link (`#work`). Items already in view show at once.
+   - **Touch press:** on touch screens (hover: none, pointer: coarse), cards and entries with a link (`data-press`) scale to 0.985 while pressed (120ms, the same overshoot on release). A `touchstart` listener makes `:active` work on iOS. The desktop hover lift is unchanged.
+2. **Contact and the footer are one final screen:**
+   - **Contact:** on `--sky`; top padding 48px on phones and 80px on desktop; heading 40px on phones; LinkedIn, GitHub and Résumé in one row from 375px (they wrap only at 360); "Open in mail app" beside the copy button where it fits (desktop).
+   - **Footer:** glow strip 24px, compact block, bottom padding = nav offset + nav height + 16px, so the text clears the nav. (SPEC says "nav height + 16px + safe area"; that alone would leave the text under the nav, which floats 24px up.)
+   - The copy toast now sits above the nav (it was behind it).
+3. **Construction tape:** on the home card it's inside the photo's frame (clipped), 130% of the photo's width, centred and rotated about its middle, across the lower third: it runs off both edges at 390 and 1440. The case page uses the full-width variant under the title (not on a photo), so it's unchanged.
+4. **Background bands:**
+   - New token `--lagoon-deep: #092424`. Contrast: text 13.3:1, muted 8.0:1, teal 6.5:1; the nav over it passes too.
+   - **Home bands:** Signal → Value `--lagoon`, About deep, Experience `--lagoon`, Work deep, Publications + Skills `--lagoon`, Contact + footer `--sky`. Each band holds its own page container.
+   - **Edges:** where a shoreline sits on a boundary, its background blends the two tones under the sand (new `from`/`to` props, OKLCH, 12–28px). About → Experience blends over 64px in OKLCH. The footer's foam line blends lagoon → sky on case pages and is all sky on the home page.
+   - Case-study pages: no bands. Their sections are short and already divided by headings and one shoreline, so alternating didn't read better.
+
+### Contact + footer heights (scrolled to the bottom; everything visible, footer text 16px clear of the nav)
+| Size | Contact | Footer | Total | Screen |
+|---|---:|---:|---:|---:|
+| 390×844 | 472 | 236 | 708 | 844 |
+| 360×780 | 553 | 236 | 789 | 780 (only Contact's top padding falls off) |
+| 1440×900 | 441 | 190 | 631 | 900 |
+
+### Verification
+- All suites pass: `check-nav` **16/16** (+ Contact/footer fit at 3 sizes), `check-hero` **38/38**, `check-motion` **42/42** (+ the reveal: 13 items, hidden below the fold, 650ms overshoot, settles; never hidden with reduced motion, a deep link or no JS; the tape across the photo), `check-case` **37/37**, `check-launch` **106/106**.
+- `scripts/contrast.mjs` **51/51** (adds `--lagoon-deep` and muted on sky). `npx astro check` 0 errors.
+- Lighthouse `/`, `/work/kids-mart`, `/work/wizex`: 100 · 100 · 100 · 100 on mobile and desktop.
+- Screenshots:
+  - `.screenshots/phase-6-polish/` (every page at both sizes)
+  - `.screenshots/phase-6/polish-end-{390x844,360x780,1440x900}.png` (the final screen)
+  - `polish-tape-{390,1440}.png`, `polish-band-{about,experience,work}-{390,1440}.png`
+
+---
+
 ## Phase 6, step 4 + salescamp wording and count-up (interactive, 2 Dec 2026)
 
-### Status: done on `overnight-build`, waiting for Ron's OK to merge. Not merged, not pushed.
+### Status: accepted by Ron (2 Dec); final polish followed.
 
 ### Done
 - **salescamp wording** (CLAUDE.md, SPEC §7.2, Ron's message):

@@ -65,6 +65,19 @@ const personLd = {
     <link rel="preload" href={literata600} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={literata400} as="font" type="font/woff2" crossorigin />
 
+    <!-- Card and entry rise-in (SPEC §4 Final polish): the hidden start state exists only behind this class, added
+         before first paint. Without JS, with reduced motion, or on a deep link (#work: content may be in view at
+         load), nothing is ever hidden. src/scripts/reveal.ts does the rest. -->
+    <script is:inline>
+      (function () {
+        try {
+          if (!('IntersectionObserver' in window) || location.hash) return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          document.documentElement.classList.add('reveal-on');
+        } catch (e) {}
+      })();
+    </script>
+
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}

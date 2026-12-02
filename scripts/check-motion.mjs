@@ -91,9 +91,46 @@ try {
     check('skills: hovering Operations lights SQL + Apps Script', related.length === 2 && related.includes('Google Apps Script'), related.join(' | '));
     check('skills: no tabs on desktop', await p.evaluate(() => document.querySelector('[data-skill-tabs]').hidden && !document.querySelector('[role=tabpanel]')));
     check('home: no count-ups', await p.evaluate(() => document.querySelectorAll('[data-count],[data-counters]').length === 0));
-    check('home: nothing waits to be revealed', await p.evaluate(() => [...document.querySelectorAll('main section:not([data-stv]) *')].every((e) => +getComputedStyle(e).opacity > 0.05 || e.closest('details:not([open])') || e.closest('[data-stv]') || e.closest('.hero') || e.closest('[data-toast]'))));
+    check('home: only cards and entries are revealed', await p.evaluate(() => [...document.querySelectorAll('main section:not([data-stv]) *')].every((e) => +getComputedStyle(e).opacity > 0.05 || e.closest('details:not([open])') || e.closest('[data-stv]') || e.closest('.hero') || e.closest('[data-toast]') || e.closest('[data-reveal]'))));
     check('desktop: no page errors', errors.length === 0, errors.join(' | '));
     await p.close();
+  }
+
+  /* ---------------- card and entry rise-in (SPEC §4 Final polish) ---------------- */
+  {
+    const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await p.goto(BASE + '/');
+    await p.waitForTimeout(300);
+    const start = await p.evaluate(() => ({
+      on: document.documentElement.classList.contains('reveal-on'),
+      count: document.querySelectorAll('[data-reveal]').length,
+      card: getComputedStyle(document.querySelector('.cs')).opacity,
+      t: getComputedStyle(document.querySelector('.cs')).transform,
+    }));
+    check('reveal: 3 cards + 4 projects + 3 jobs + 2 boxes + 1 publication marked', start.count === 13, `${start.count}`);
+    check('reveal: below-the-fold cards start hidden, 16px down', start.on && start.card === '0' && /, 16\)$/.test(start.t), JSON.stringify(start));
+    await p.evaluate(() => document.querySelector('.cs').scrollIntoView({ block: 'center' }));
+    await p.waitForTimeout(200);
+    const mid = await p.evaluate(() => document.querySelector('.cs').style.transition);
+    await p.waitForTimeout(900);
+    const end = await p.evaluate(() => ({ o: getComputedStyle(document.querySelector('.cs')).opacity, t: getComputedStyle(document.querySelector('.cs')).transform, inline: document.querySelector('.cs').style.transition }));
+    check('reveal: rises in over 650ms with the overshoot curve', /650ms cubic-bezier\(0\.34, 1\.4, 0\.64, 1\)/.test(mid), mid);
+    check('reveal: settles in place, then hands back to its own transitions', end.o === '1' && end.t === 'none' && end.inline === '', JSON.stringify(end));
+    // Tape on the home card crosses the whole photo, in its lower third.
+    const tape = await p.evaluate(() => {
+      const v = document.querySelector('.visual-kids-mart').getBoundingClientRect(), t = document.querySelector('.tape-corner').getBoundingClientRect();
+      return t.left < v.left && t.right > v.right && (t.top + t.bottom) / 2 > v.top + v.height * 0.55;
+    });
+    check('tape: crosses the whole photo, lower third', tape);
+    await p.close();
+    for (const [label, opts, url] of [['reduced motion', { reducedMotion: 'reduce' }, '/'], ['a deep link', {}, '/#work'], ['no JS', { javaScriptEnabled: false }, '/']]) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts });
+      const q = await ctx.newPage();
+      await q.goto(BASE + url);
+      await q.waitForTimeout(300);
+      check(`reveal: nothing hidden with ${label}`, await q.evaluate(() => [...document.querySelectorAll('[data-reveal]')].every((e) => getComputedStyle(e).opacity === '1')));
+      await ctx.close();
+    }
   }
 
   /* ---------------- GSAP only on the home page ---------------- */

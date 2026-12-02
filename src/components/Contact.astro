@@ -42,31 +42,32 @@ import Icon from './Icon.astro';
 </section>
 
 <style>
-  /* No top hairline (the shoreline break above is the divider) and no gradient washes (SPEC §4 Length pass). */
+  /* On --sky with the footer, so the page ends where it began (SPEC §4 Final polish). Tight enough that Contact and
+     the footer are one final screen at 390×844, 360×780 and 1440×900. */
   .contact {
-    background: var(--lagoon);
+    background: var(--sky);
   }
   .inner {
     max-width: var(--page-width); /* the shared page container (SPEC §4 Alignment) */
     margin-inline: auto;
-    padding: var(--space-16) var(--gutter);
+    padding: calc(var(--space-8) + var(--space-2)) var(--gutter) var(--space-4); /* 80px top on desktop */
   }
   h2 {
     margin: 0;
     max-width: 16ch;
-    font-size: clamp(2.4rem, 6vw, 4.75rem);
+    font-size: clamp(2.5rem, 5vw, 4rem);
   }
   .line {
-    margin: var(--space-3) 0 0;
+    margin: var(--space-2) 0 0;
     max-width: 56ch;
-    color: var(--muted);
+    color: var(--muted-sky);
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-3);
-    margin-top: var(--space-6);
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-4);
   }
   .email {
     height: 56px;
@@ -81,12 +82,12 @@ import Icon from './Icon.astro';
     place-items: center;
     margin-left: 4px;
     padding-left: 12px;
-    border-left: 1px solid color-mix(in srgb, var(--lagoon) 30%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--sky) 30%, transparent);
     opacity: 0.85;
   }
   .mail-app {
     font-size: 0.9375rem;
-    color: var(--muted);
+    color: var(--muted-sky);
     text-decoration: underline;
     text-decoration-color: var(--line);
     text-underline-offset: 4px;
@@ -98,24 +99,32 @@ import Icon from './Icon.astro';
     color: var(--text);
     text-decoration-color: var(--teal);
   }
+  /* LinkedIn, GitHub and Résumé in one row (wrapping only below 380px). */
   .links {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: var(--space-1);
     list-style: none;
-    margin: var(--space-4) 0 0;
+    margin: var(--space-3) 0 0;
     padding: 0;
   }
   .links .btn {
     height: 44px;
+    gap: 8px;
     font-size: 0.9375rem;
-    padding-inline: var(--space-2) 20px;
+    padding-inline: 14px 16px;
+    white-space: nowrap;
+  }
+  @media (max-width: 379px) {
+    .links {
+      flex-wrap: wrap;
+    }
   }
 
   .toast {
     position: fixed;
     left: 50%;
-    bottom: var(--space-4);
+    bottom: var(--nav-clear); /* above the floating nav */
     z-index: 60;
     padding: 10px 18px;
     border-radius: var(--radius-squircle);
@@ -142,7 +151,18 @@ import Icon from './Icon.astro';
 
   @media (max-width: 767px) {
     .inner {
-      padding-block: var(--space-12);
+      padding-top: var(--space-6); /* 48px */
+    }
+    h2 {
+      font-size: 2.5rem; /* 40px */
+    }
+    .links {
+      gap: 6px;
+    }
+    .links .btn {
+      gap: 6px;
+      padding-inline: 8px;
+      font-size: 0.875rem;
     }
     .email {
       width: 100%;

@@ -23,7 +23,7 @@ const sizes = '(min-width: 1024px) 704px, (min-width: 768px) 90vw, 100vw';
 const flip = index % 2 === 0;
 ---
 
-<article class:list={['cs card', { flip }]} aria-labelledby={titleId} data-slug={study.slug}>
+<article class:list={['cs card', { flip }]} aria-labelledby={titleId} data-slug={study.slug} data-reveal data-press>
   <div class={`visual visual-${study.visual}`}>
     {
       study.visual === 'wizechat' && (

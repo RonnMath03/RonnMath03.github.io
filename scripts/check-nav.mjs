@@ -31,6 +31,22 @@ try {
     check(`${w}: skip link first in tab order`, await p.evaluate(() => document.activeElement?.classList.contains('skip-link')));
     await p.close();
   }
+  // Contact and the footer are one final screen (SPEC §4 Final polish).
+  for (const [w, h] of [[390, 844], [360, 780], [1440, 900]]) {
+    const q = await browser.newPage({ viewport: { width: w, height: h } });
+    await q.goto(BASE + '/');
+    await q.evaluate(() => document.fonts.ready);
+    await q.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await q.waitForTimeout(500);
+    const r = await q.evaluate(() => {
+      const R = (s) => document.querySelector(s).getBoundingClientRect();
+      const parts = ['#contact-title', '#contact .line', '#contact .email', '#contact .links', '.site-footer .inner p', '.site-footer .socials'].map(R);
+      const nav = R('.bottom-nav');
+      return { visible: parts.every((b) => b.top >= 0 && b.bottom <= innerHeight), clear: nav.top - Math.max(R('.site-footer .inner p').bottom, R('.site-footer .socials').bottom) };
+    });
+    check(`${w}x${h}: Contact and the whole footer on the last screen, footer text clear of the nav`, r.visible && r.clear >= 0, JSON.stringify(r));
+    await q.close();
+  }
   const cp = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await cp.goto(BASE + '/work/wizex');
   const home = await cp.evaluate(() => { const a = document.querySelector('.bottom-nav .home'); return [a.getAttribute('href'), a.getAttribute('aria-label'), !!document.querySelector('.bottom-nav [data-lens]')]; });
