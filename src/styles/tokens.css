@@ -165,7 +165,10 @@
 
   /* Shape */
   --radius-card: 16px;
-  --radius-pill: 999px;
+  --radius-pill: 999px; /* only the floating nav; everything that was a pill is a squircle now */
+  /* Squircles (SPEC §4 "The rest of the page"): former pills. Paired with `corner-shape: squircle` where supported. */
+  --radius-squircle: 12px;
+  --radius-tag: 10px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

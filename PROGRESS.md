@@ -4,9 +4,49 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 6, step 2: lower sections (interactive, 2 Dec 2026)
+
+### Status: built on `overnight-build`, waiting for Ron's OK before step 3 (footer bookend and case-study pages).
+
+### Done
+- **WizeX experience entry reverted:**
+  - `Experience.astro` is restored to its Phase 1–5 version (commit `a8cc106`), back in its original place in the two-column block, after About.
+  - The entry's `note` copy is back to the original. The Phase 6 `tools` field is removed (the old design uses the tag row).
+  - It now matches the other entries: mono dates in the margin, role · org, dash bullets, link buttons, tag row.
+- **Pills → squircles:** new tokens `--radius-squircle` (12px) and `--radius-tag` (10px), each with `corner-shape: squircle` (progressive enhancement). Changed:
+  - the global `.btn`, `.pill-link` (12px), `.tag` and `.chip` (10px)
+  - the Sidebar social buttons
+  - the Contact copy toast
+  - the wizechat logo badge on the case-study card
+  - Verified in the browser: no fully rounded element is left below Signal → Value at 390 or 1440. Cards, phone frames and the Skills bullet dot keep their shapes.
+- **Recolour:** the lower sections use the final tokens directly:
+  - `--lagoon` instead of `--bg`
+  - `--raised` instead of `--surface` / `--surface-2`
+  - tag and chip fill `--raised`, tag text `--teal`, borders `--line`
+  - the construction-tape stripes are amber + `--lagoon`, and the tape's light-theme rule is gone
+- **Shoreline section breaks** (`Shoreline` got a `shift` prop, so each wave sits at a different phase):
+  - after Experience, after the work group (after Hackathons), before Contact
+  - **Desktop:** the two in-column breaks span the content column with faded ends (a full-width line would run under the sticky sidebar); the break before Contact is full width.
+  - **Below 1024px** all three are full width.
+  - Each sits in the middle of the existing gap, so it only adds its own 30px.
+  - They're never two on one screen: 1,305px apart on desktop and 2,005px on phone at the closest.
+  - Contact's top hairline was removed, because the break above it is now the divider (it doubled the line).
+
+### Verification
+- `npx astro check` 0 errors; `npm run build` ✓; `scripts/contrast.mjs` 43/43; Lighthouse `/` 100 · 100 · 100 · 100 on mobile and desktop.
+- Screenshots: `.screenshots/phase-6/s5-{390,1440}-full.png` (reduced motion, full page) and crops around each break, `s5-*-crop-b*.png`.
+
+### Noticed, not changed (Ron said nothing else changes in these sections). Please decide:
+- The case-study card still has its hover lift and teal glow (both §4 tells).
+- Contact still uses the old design: the "Let's build something that *matters*." heading with the gradient accent word (§6 says the heading is `Contact`, and §4 bans the cliché and the accent word), plus the radial gradient washes.
+- Em dashes remain in the lower sections' copy, e.g. "Process Mining Fundamentals — Celonis Academy". §4 says the copy rules apply there; SPEC's step 4 removes every em dash from `site.ts`.
+- The mono section labels are numbered ("03 Selected work") and in capitals. The rest-of-page rule keeps the existing design, but the tells list bans numbered and capitalised labels.
+
+---
+
 ## Phase 6, review fixes round 4: phone hero laid out from the bottom (interactive, 2 Dec 2026)
 
-### Status: built on `overnight-build`, waiting for Ron's OK before step 2.
+### Status: accepted by Ron (2 Dec): hero approved.
 
 ### Done (Ron's decision, SPEC §4 "Phones")
 - **Restructure:** the scene layers moved into the areas they belong to. The sky, glow and sun are inside the sky area (the sun centred on its bottom edge); the sea and the wave canvas are inside the sea area. The horizon is simply where the sea area starts:

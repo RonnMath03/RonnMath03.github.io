@@ -10,25 +10,30 @@ import Hackathons from '../components/Hackathons.astro';
 import Publications from '../components/Publications.astro';
 import Skills from '../components/Skills.astro';
 import Contact from '../components/Contact.astro';
+import Shoreline from '../components/Shoreline.astro';
 ---
 
 <Base person>
   <Hero />
   <SignalToValue />
-  <!-- Phase 6 review step: Experience sits on the new CV grid; the sections below keep the old layout for now. -->
-  <Experience />
 
   <div class="columns">
     <Sidebar />
     <div class="content">
       <About />
+      <Experience />
+      <!-- Shoreline section breaks (SPEC §4): after Experience, after the work group, before Contact.
+           Each one's wave is shifted so they don't look stamped. -->
+      <Shoreline class="section-break" shift={-170} />
       <Work />
       <Hackathons />
+      <Shoreline class="section-break" shift={-310} />
       <Publications />
       <Skills />
     </div>
   </div>
 
+  <Shoreline class="section-break-full" shift={-75} />
   <Contact />
 </Base>
 
@@ -43,6 +48,27 @@ import Contact from '../components/Contact.astro';
     min-width: 0;
     display: grid;
     gap: var(--space-16);
+  }
+  /* Section breaks inside the content column sit in the middle of the gap between groups, so they add only their own
+     height. On desktop they span the content column (a full-width line would run under the sticky sidebar) and fade
+     out at both ends; below 1024px there's no sidebar, so they run edge to edge. */
+  .content > :global(.section-break) {
+    margin-block: calc(var(--space-16) / -2);
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  }
+  @media (max-width: 1023px) {
+    .content > :global(.section-break) {
+      width: 100vw;
+      margin-inline: calc(50% - 50vw);
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+  @media (max-width: 767px) {
+    .content > :global(.section-break) {
+      margin-block: calc(var(--space-12) / -2);
+    }
   }
   .content > :global(.block) {
     /* + html scroll-padding-top (24px): sections land 48px below the top of the viewport. */

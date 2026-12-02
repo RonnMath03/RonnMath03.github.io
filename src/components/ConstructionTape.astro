@@ -30,9 +30,6 @@ const { text, variant = 'full' } = Astro.props;
     color: var(--fixed-ink);
     box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.55);
   }
-  [data-theme='light'] .tape {
-    color: var(--bg);
-  }
   /* Striped edges in amber + bg */
   .tape::before,
   .tape::after {
@@ -41,7 +38,7 @@ const { text, variant = 'full' } = Astro.props;
     left: 0;
     right: 0;
     height: 6px;
-    background: repeating-linear-gradient(-45deg, var(--amber) 0 10px, var(--bg) 10px 20px);
+    background: repeating-linear-gradient(-45deg, var(--amber) 0 10px, var(--lagoon) 10px 20px);
   }
   .tape::before {
     top: 0;

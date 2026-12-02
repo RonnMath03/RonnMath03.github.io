@@ -196,9 +196,7 @@ export const experience = {
       role: 'Operations Head, WizeX',
       org: 'BigBytes LLP',
       dates: 'Dec 2025 – Sep 2026',
-      note: 'Products: wizechat (main), wizeflow, salescamp.',
-      /** Plain muted tools line (SPEC §4). Phase 6 replaces `tags` with this on every entry. */
-      tools: 'WhatsApp Business API, DigitalOcean, Cloudflare, Google Apps Script, Gemini',
+      note: 'wizechat (main product), wizeflow, salescamp',
       bullets: [
         '**wizechat** (WhatsApp automation for small businesses): ran discovery with ~20 non-technical owners, mapped their customer workflows and designed automations to fit. Across WizeX: 16 active clients, ₹11.7 lakh ARR.',
         'Built the ROI case at the core of the sales pitch: automation cost ~18% of hiring an extra employee, an 82% saving.',

@@ -122,7 +122,7 @@ const sizes = '(min-width: 1024px) 720px, (min-width: 768px) 90vw, 100vw';
     position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: var(--surface-2);
+    background: var(--raised);
     border-bottom: 1px solid var(--line);
   }
 
@@ -171,7 +171,8 @@ const sizes = '(min-width: 1024px) 720px, (min-width: 768px) 90vw, 100vw';
     bottom: var(--space-2);
     display: inline-flex;
     padding: 7px 12px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-squircle);
+    corner-shape: squircle;
     background: color-mix(in srgb, var(--fixed-ink) 78%, transparent);
     backdrop-filter: blur(8px);
     color: var(--fixed-parchment); /* logo sits on the dark screenshot in both themes */
@@ -194,7 +195,7 @@ const sizes = '(min-width: 1024px) 720px, (min-width: 768px) 90vw, 100vw';
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 35%, transparent), transparent 45%);
+    background: linear-gradient(0deg, color-mix(in srgb, var(--lagoon) 35%, transparent), transparent 45%);
     pointer-events: none;
   }
 

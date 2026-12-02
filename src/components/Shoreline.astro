@@ -6,8 +6,10 @@
 // colours stay tokens (--sand, --foam).
 interface Props {
   class?: string;
+  /** Shifts the wave sideways (px), so repeated section breaks don't look stamped (SPEC §4). */
+  shift?: number;
 }
-const { class: className } = Astro.props;
+const { class: className, shift = 0 } = Astro.props;
 
 const T = 480; // tile width (px): every sine below has a whole number of periods per tile, so the tile repeats seamlessly
 const H = 30;
@@ -33,7 +35,7 @@ const sandMask = svg(`<path d='${sandPath}' fill='black'/>`);
 const foamMask = svg(`<path d='${foamPath}' fill='none' stroke='black' stroke-width='1' stroke-linecap='round'/>`);
 ---
 
-<div class:list={['shore', className]} aria-hidden="true" data-shore style={`--sand-mask:${sandMask};--foam-mask:${foamMask}`}>
+<div class:list={['shore', className]} aria-hidden="true" data-shore style={`--sand-mask:${sandMask};--foam-mask:${foamMask};--shift:${shift}px`}>
   <span class="sand"></span>
   <span class="foam"></span>
 </div>
@@ -63,6 +65,8 @@ const foamMask = svg(`<path d='${foamPath}' fill='none' stroke='black' stroke-wi
     mask-repeat: repeat-x;
     -webkit-mask-size: var(--tile) 30px;
     mask-size: var(--tile) 30px;
+    -webkit-mask-position: var(--shift, 0px) 0;
+    mask-position: var(--shift, 0px) 0;
   }
   .sand {
     background: var(--sand);
