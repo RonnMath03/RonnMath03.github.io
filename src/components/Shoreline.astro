@@ -1,0 +1,95 @@
+---
+// Shoreline divider (SPEC §4): a gentle sand-coloured wave (~30px) with a foam line along it. It only appears at the two
+// transitions: hero → Signal → Value and Signal → Value → the rest of the page.
+// Motion (SPEC §5.1): the foam drifts sideways very slowly (one tile per ~20s), only while on screen; static with
+// reduced motion. The shapes are one seamless 480px tile, drawn here at build time and used as CSS masks so the
+// colours stay tokens (--sand, --foam).
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+const T = 480; // tile width (px): every sine below has a whole number of periods per tile, so the tile repeats seamlessly
+const H = 30;
+const k = (Math.PI * 2) / T;
+const xs = Array.from({ length: T / 6 + 1 }, (_, i) => i * 6);
+const f = (n: number) => n.toFixed(2);
+
+// Sand: a thin bar whose top and bottom edges swell out of phase, so its thickness breathes between ~3px and ~8px.
+const top = xs.map((x) => [x, 17 + 3 * Math.sin(k * x) + 1 * Math.sin(2 * k * x + 0.6)] as const);
+const bottom = xs.map((x) => [x, 23 + 2 * Math.sin(k * x + 1.2) + 0.8 * Math.sin(3 * k * x)] as const).reverse();
+const sandPath =
+  `M${top.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}` + `L${bottom.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z`;
+
+// Foam: one fine line riding just above the sand, with its own rhythm so the drift reads.
+const foam = xs.map((x) => [x, 11 + 2.6 * Math.sin(2 * k * x + 2) + 1.2 * Math.sin(k * x + 0.4)] as const);
+const foamPath = `M${foam.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}`;
+
+const svg = (body: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${T}' height='${H}' viewBox='0 0 ${T} ${H}'>${body}</svg>`,
+  )}")`;
+const sandMask = svg(`<path d='${sandPath}' fill='black'/>`);
+const foamMask = svg(`<path d='${foamPath}' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/>`);
+---
+
+<div class:list={['shore', className]} aria-hidden="true" data-shore style={`--sand-mask:${sandMask};--foam-mask:${foamMask}`}>
+  <span class="sand"></span>
+  <span class="foam"></span>
+</div>
+
+<script>
+  // Drift only while a shoreline is on screen (SPEC §5.1).
+  const shores = document.querySelectorAll<HTMLElement>('[data-shore]');
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) e.target.classList.toggle('is-drifting', e.isIntersecting);
+  });
+  shores.forEach((s) => io.observe(s));
+</script>
+
+<style>
+  .shore {
+    --tile: 480px;
+    position: relative;
+    height: 30px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .sand,
+  .foam {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-size: var(--tile) 30px;
+    mask-size: var(--tile) 30px;
+  }
+  .sand {
+    background: var(--sand);
+    -webkit-mask-image: var(--sand-mask);
+    mask-image: var(--sand-mask);
+  }
+  .foam {
+    right: auto;
+    width: calc(100% + var(--tile));
+    background: var(--foam);
+    opacity: 0.85;
+    -webkit-mask-image: var(--foam-mask);
+    mask-image: var(--foam-mask);
+    animation: foam-drift 20s linear infinite;
+    animation-play-state: paused;
+  }
+  .shore:global(.is-drifting) .foam {
+    animation-play-state: running;
+  }
+  @keyframes foam-drift {
+    to {
+      transform: translateX(calc(-1 * var(--tile)));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .foam {
+      animation: none;
+    }
+  }
+</style>

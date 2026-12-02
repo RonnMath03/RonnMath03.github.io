@@ -100,17 +100,24 @@ export const socials = [
 /* ------------------------------------------------------------------ Hero (§5.1) */
 
 export const hero = {
-  name: 'Ronn Mathew Sino',
+  /** Set on two lines (SPEC §4 hero, item 2). */
+  nameLines: ['Ronn Mathew', 'Sino'],
   lede: 'I work where technology meets business: tech consulting, data, AI and automation.',
   paragraph:
-    'I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I’m now building purchasing software for my family’s retail store in Kerala. Based in Kochi and available now.',
-  /** One line of text links (SPEC §5.1). `external` opens in a new tab. */
-  links: [
-    { label: 'Selected work', href: '/#work' },
-    { label: 'Résumé (PDF)', href: links.resume, external: true },
-    { label: 'Email', href: `mailto:${links.email}` },
-    { label: 'LinkedIn', href: links.linkedin, external: true },
-    { label: 'GitHub', href: links.github, external: true },
+    'I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I’m now building purchasing software for my family’s baby and kids store.',
+  facts: [
+    { term: 'Based in', value: 'Kochi, Kerala' },
+    { term: 'Available', value: 'Now' },
+    { term: 'Previously', value: 'WizeX (BigBytes LLP), IIT Mandi' },
+  ],
+  factsLabel: 'Quick facts',
+  primary: { label: 'See selected work', href: '/#work' },
+  resume: { label: 'Résumé (PDF)', href: links.resume },
+  /** Square icon buttons (SPEC §4 hero, item 8): label is the accessible name. */
+  icons: [
+    { label: 'Email', href: `mailto:${links.email}`, icon: 'mail', external: false },
+    { label: 'LinkedIn', href: links.linkedin, icon: 'linkedin', external: true },
+    { label: 'GitHub', href: links.github, icon: 'github', external: true },
   ],
 } as const;
 
@@ -133,15 +140,18 @@ export const sidebar = {
 
 export const signalToValue = {
   heading: 'From signal to value',
-  line: 'I care about the whole path: the model, the product, and the people who pay for it.',
-  // SPEC §5.2: each step has a name, one figure and one short line.
-  nodes: [
-    { step: 'Signal', value: '10 scenes', line: 'Audio from 6 devices.' },
-    { step: 'Model', value: '+11.6 points', line: 'Average accuracy on unseen devices (53.9% to 65.5%, PaSST + GRL).' },
-    { step: 'Product', value: '4 months', line: 'From architecture to live customers (wizechat).' },
-    { step: 'Customers', value: '~20', line: 'Businesses onboarded, 16 active (across WizeX).' },
-    { step: 'Value', value: '₹11.7 lakh', line: 'ARR across WizeX. The ROI pitch: 82% cheaper than hiring.' },
+  line: 'How I worked at WizeX (BigBytes LLP): from the first conversation with a business owner to a paying customer, and back again.',
+  // SPEC §4: five steps on the main wave. Step 5 is the amber one.
+  steps: [
+    { name: 'Talk to owners', detail: 'About 20 small businesses' },
+    { name: 'Map the workflow', detail: 'Enquiries, bookings, follow-ups' },
+    { name: 'Build the ROI case', detail: 'Automation at 18% of the cost of a hire, an 82% saving' },
+    { name: 'Project-manage the build', detail: 'Architecture to live customers in 4 months' },
+    { name: 'Live and paying', detail: '16 active clients, ₹11.7\u00a0lakh ARR' },
   ],
+  feedback: 'Feedback and new requirements from live clients flowed back into the next round of workflows.',
+  footnote: 'Client and revenue figures are across WizeX: wizechat, wizeflow and salescamp.',
+  srIntro: 'How a client went from first conversation to paying customer, in five steps:',
 } as const;
 
 /* ------------------------------------------------------------------ About (§6) */

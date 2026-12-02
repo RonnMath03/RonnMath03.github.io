@@ -2,11 +2,14 @@
 // Geist Mono and Instrument Serif stay only until the remaining sections are revised (Phase 6).
 import '@fontsource-variable/geist-mono';
 import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/archivo/wdth.css';
 import '../styles/fonts.css';
 import '../styles/global.css';
 // Same hashed files fonts.css points at, preloaded so the hero renders in Literata from the first paint.
 import literata400 from '../assets/fonts/literata-latin-400-normal.woff2?url';
 import literata600 from '../assets/fonts/literata-latin-600-normal.woff2?url';
+// Archivo (variable: weight + width axes), latin only. Same file wdth.css points at; preloaded for the hero name.
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -54,37 +57,13 @@ const personLd = {
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark" class="no-transitions">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={literata600} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={literata400} as="font" type="font/woff2" crossorigin />
-
-    <!-- Theme bootstrap: runs before first paint so there is no flash. -->
-    <script is:inline>
-      (function () {
-        var theme;
-        try {
-          theme = localStorage.getItem('theme');
-        } catch (e) {}
-        if (theme !== 'light' && theme !== 'dark') {
-          theme =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-              ? 'light'
-              : 'dark';
-        }
-        var root = document.documentElement;
-        root.dataset.theme = theme;
-        root.style.colorScheme = theme;
-        // Re-enable colour transitions only after first paint.
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            root.classList.remove('no-transitions');
-          });
-        });
-      })();
-    </script>
 
     <title>{title}</title>
     <meta name="description" content={description} />

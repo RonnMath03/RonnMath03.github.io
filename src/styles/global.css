@@ -1,9 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
-/* Class-based dark variant driven by <html data-theme>. */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
-
 /* Expose tokens as Tailwind utilities: bg-bg, text-muted, border-line, text-teal, font-mono … */
 @theme inline {
   --color-bg: var(--bg);
@@ -36,24 +33,10 @@
 
   body {
     min-height: 100dvh;
+    background: var(--lagoon);
     font-size: var(--text-body);
     line-height: var(--leading-body);
-    background: var(--bg);
     color: var(--text);
-  }
-
-  /* Theme change: colours cross-fade briefly (UI range). Suppressed on first paint via .no-transitions. */
-  body,
-  .theme-fade {
-    transition:
-      background-color var(--dur-ui) var(--ease-out),
-      color var(--dur-ui) var(--ease-out),
-      border-color var(--dur-ui) var(--ease-out);
-  }
-  .no-transitions *,
-  .no-transitions *::before,
-  .no-transitions *::after {
-    transition: none !important;
   }
 
   ::selection {
@@ -223,9 +206,6 @@
     line-height: 1.6;
     color: var(--teal);
   }
-  [data-theme='light'] .tag {
-    background: color-mix(in srgb, var(--teal) 9%, transparent);
-  }
   .tag-list {
     display: flex;
     flex-wrap: wrap;
@@ -269,6 +249,56 @@
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  /* Buttons (SPEC §4 hero actions, §5.3): square corners, Archivo. Only used in the hero. */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    padding-inline: var(--space-3);
+    border: 1.5px solid transparent;
+    border-radius: 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    font-stretch: 110%;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 120ms var(--ease-out),
+      background-color var(--dur-ui) var(--ease-out),
+      color var(--dur-ui) var(--ease-out);
+  }
+  .button:active {
+    transform: translateY(1px);
+  }
+  .button-amber {
+    background: var(--amber);
+    color: var(--sky);
+  }
+  .button-outline {
+    border-color: var(--text);
+    color: var(--text);
+    background: transparent;
+  }
+  .icon-button {
+    width: 52px;
+    padding: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .button-amber:hover {
+      background: var(--amber-hover);
+    }
+    .button-outline:hover {
+      background: var(--text);
+      color: var(--sky);
+    }
+  }
+  .button:focus-visible {
+    border-radius: 0;
   }
 
   /* Card */

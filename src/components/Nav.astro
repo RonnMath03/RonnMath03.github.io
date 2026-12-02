@@ -1,11 +1,12 @@
 ---
-import { meta, links, nav, ui } from '../content/site';
-import ThemeToggle from './ThemeToggle.astro';
+// Nav (SPEC §4 hero, item 1): the name on the left, four links on the right, on --sky. Dark only: no theme toggle,
+// and the résumé button lives in the hero, not here.
+import { meta, nav, ui } from '../content/site';
 ---
 
 <header class="site-header">
   <div class="bar">
-    <a href="/" class="brand label" aria-label={`RMS, ${meta.name} — home`}>RMS</a>
+    <a href="/" class="brand" aria-label={`${meta.name}, home`}>{meta.name}</a>
 
     <nav aria-label="Primary" class="desktop-nav">
       <ul>
@@ -15,23 +16,19 @@ import ThemeToggle from './ThemeToggle.astro';
       </ul>
     </nav>
 
-    <div class="actions">
-      <ThemeToggle />
-      <a href={links.resume} class="resume-btn" target="_blank" rel="noopener">{ui.resumeButton}</a>
-      <button
-        type="button"
-        class="menu-btn"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        data-menu-btn
-        data-label-open={ui.menuOpen}
-        data-label-close={ui.menuClose}
-        aria-label={ui.menuOpen}
-      >
-        <span class="menu-line"></span>
-        <span class="menu-line"></span>
-      </button>
-    </div>
+    <button
+      type="button"
+      class="menu-btn"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-btn
+      data-label-open={ui.menuOpen}
+      data-label-close={ui.menuClose}
+      aria-label={ui.menuOpen}
+    >
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+    </button>
   </div>
 
   <nav id="mobile-menu" class="mobile-nav" aria-label="Mobile" data-menu hidden>
@@ -48,25 +45,25 @@ import ThemeToggle from './ThemeToggle.astro';
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    background: var(--sky);
+    font-family: var(--font-display);
   }
   .bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    max-width: 1200px;
+    max-width: var(--page-max);
     margin-inline: auto;
-    padding: var(--space-2) var(--space-3);
+    padding-inline: var(--gutter);
     height: 64px;
   }
   .brand {
     color: var(--text);
-    font-weight: 500;
-    letter-spacing: 0.12em;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-stretch: 115%;
+    white-space: nowrap;
   }
   .desktop-nav ul {
     display: flex;
@@ -77,61 +74,41 @@ import ThemeToggle from './ThemeToggle.astro';
   }
   .nav-link {
     font-size: 0.9375rem;
-    color: var(--muted);
-    transition: color var(--dur-ui) var(--ease-out);
+    font-weight: 600;
+    font-stretch: 110%;
+    color: var(--muted-sky);
+    transition: color var(--dur-ui) ease;
   }
-  .nav-link:hover {
-    color: var(--text);
-  }
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-  }
-  .resume-btn {
-    display: inline-flex;
-    align-items: center;
-    height: 40px;
-    padding-inline: var(--space-2);
-    border-radius: var(--radius-pill);
-    background: var(--text);
-    color: var(--bg);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    transition: transform var(--dur-ui-fast) var(--ease-out), opacity var(--dur-ui) var(--ease-out);
-  }
-  .resume-btn:hover {
-    opacity: 0.88;
-  }
-  .resume-btn:active {
-    transform: scale(0.97);
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: var(--text);
+    }
   }
 
   .menu-btn {
     display: none;
     position: relative;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
+    width: 44px;
+    height: 44px;
+    margin-right: -6px;
+    border: 0;
     background: transparent;
     color: var(--text);
     cursor: pointer;
   }
   .menu-line {
     position: absolute;
-    left: 12px;
-    right: 12px;
+    left: 11px;
+    right: 11px;
     height: 1.5px;
     background: currentColor;
-    border-radius: 1px;
     transition: transform 250ms var(--ease-out);
   }
   .menu-line:first-child {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
   }
   .menu-line:last-child {
-    transform: translateY(3px);
+    transform: translateY(4px);
   }
   .menu-btn[aria-expanded='true'] .menu-line:first-child {
     transform: rotate(45deg);
@@ -143,16 +120,16 @@ import ThemeToggle from './ThemeToggle.astro';
   .mobile-nav ul {
     list-style: none;
     margin: 0;
-    padding: var(--space-1) var(--space-3) var(--space-3);
+    padding: 0 var(--gutter) var(--space-3);
     display: grid;
     gap: var(--space-1);
   }
   .mobile-link {
     display: block;
     padding-block: var(--space-1);
-    font-size: 1.25rem;
-    font-weight: 500;
-    letter-spacing: var(--tracking-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    font-stretch: 115%;
   }
 
   @media (max-width: 767px) {
@@ -161,9 +138,6 @@ import ThemeToggle from './ThemeToggle.astro';
     }
     .menu-btn {
       display: inline-block;
-    }
-    .bar {
-      padding-inline: var(--space-2);
     }
   }
   @media (min-width: 768px) {
