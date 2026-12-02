@@ -55,6 +55,8 @@ export const caseStudiesPublished = true;
 export const ui = {
   skipLink: 'Skip to content',
   resumeButton: 'Résumé',
+  /** First item of the bottom nav on every page except the home page (SPEC §4 Navigation). */
+  navHome: 'Home',
   themeToggle: 'Toggle colour theme',
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
@@ -100,8 +102,8 @@ export const socials = [
 /* ------------------------------------------------------------------ Hero (§5.1) */
 
 export const hero = {
-  /** Set on two lines (SPEC §4 hero, item 2). */
-  nameLines: ['Ronn Mathew', 'Sino'],
+  /** Two lines on desktop ("Ronn Mathew" / "Sino"), three on phones (SPEC §4 hero, item 2; Ron, 2 Dec). */
+  nameWords: ['Ronn', 'Mathew', 'Sino'],
   lede: 'I work where technology meets business: tech consulting, data, AI and automation.',
   paragraph:
     'I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I’m now building purchasing software for my family’s baby and kids store.',

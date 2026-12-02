@@ -1,5 +1,5 @@
 // Signal → Value (SPEC §5.2).
-// Desktop (≥900×640): the section pins for ~150vh. The main wave draws left to right with scroll (stroke-dashoffset,
+// Desktop (≥900×640): the section pins for 120vh. The main wave draws left to right with scroll (stroke-dashoffset,
 // scrubbed). As the line reaches each step, its dot appears (scale 0.6 → 1, 300ms) and its label fades in. Once step
 // 5 lands, the feedback curve draws from 5 back to 2 (~0.8s, eased), then its arrowhead appears, then the sentence.
 // Afterwards small --sun dots travel slowly along the main wave, and now and then one rides the feedback curve back.
@@ -141,7 +141,7 @@ export function initSignalToValue(section: HTMLElement) {
       scrollTrigger: {
         trigger: section,
         start: 'top top',
-        end: '+=150%',
+        end: '+=120%', // Ron, 2 Dec: 120vh
         pin: true,
         scrub: 0.5,
         invalidateOnRefresh: true,

@@ -44,7 +44,7 @@ import Contact from '../components/Contact.astro';
     gap: var(--space-16);
   }
   .content > :global(.block) {
-    /* + html scroll-padding-top (72px) = the same 96px landing offset as before. */
+    /* + html scroll-padding-top (24px): sections land 48px below the top of the viewport. */
     scroll-margin-top: var(--space-3);
   }
   @media (min-width: 1024px) {

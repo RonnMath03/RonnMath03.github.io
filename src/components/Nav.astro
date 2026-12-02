@@ -1,169 +1,215 @@
 ---
-// Nav (SPEC §4 hero, item 1): the name on the left, four links on the right, on --sky. Dark only: no theme toggle,
-// and the résumé button lives in the hero, not here.
-import { meta, nav, ui } from '../content/site';
+// Floating bottom nav, "liquid glass" (SPEC §4 Navigation). Replaces the top title bar on every page.
+// A glass pill at the bottom centre; on the home page a smaller glass "lens" sits behind the current section's item
+// and glides to the next one as you scroll (clip-path only, 320ms ease-out; it jumps under reduced motion).
+// Fallbacks: no backdrop-filter, or prefers-reduced-transparency → a solid --sky fill.
+import { links, nav, ui } from '../content/site';
+
+const isHome = Astro.url.pathname === '/' || /^\/index(\.html)?$/.test(Astro.url.pathname);
+// On every other page the first item is "Home" (SPEC: case-study pages; the 404 gets it too).
+const items = [...(isHome ? [] : [{ label: ui.navHome, href: '/' }]), ...nav];
+const target = (href: string) => (isHome && href.startsWith('/#') ? href.slice(2) : undefined);
 ---
 
-<header class="site-header">
-  <div class="bar">
-    <a href="/" class="brand" aria-label={`${meta.name}, home`}>{meta.name}</a>
-
-    <nav aria-label="Primary" class="desktop-nav">
-      <ul>
-        {nav.map((item) => (
-          <li><a href={item.href} class="nav-link">{item.label}</a></li>
-        ))}
-      </ul>
-    </nav>
-
-    <button
-      type="button"
-      class="menu-btn"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-      data-menu-btn
-      data-label-open={ui.menuOpen}
-      data-label-close={ui.menuClose}
-      aria-label={ui.menuOpen}
-    >
-      <span class="menu-line"></span>
-      <span class="menu-line"></span>
-    </button>
-  </div>
-
-  <nav id="mobile-menu" class="mobile-nav" aria-label="Mobile" data-menu hidden>
-    <ul>
-      {nav.map((item) => (
-        <li><a href={item.href} class="mobile-link">{item.label}</a></li>
-      ))}
-    </ul>
-  </nav>
-</header>
+<nav class:list={['bottom-nav', { 'has-home': !isHome }]} aria-label="Primary" data-bnav>
+  {isHome && <span class="lens" aria-hidden="true" data-lens></span>}
+  <ul>
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href} class="item" data-target={target(item.href)}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+    <li class="resume">
+      <a href={links.resume} class="item" target="_blank" rel="noopener">
+        {ui.resumeButton}
+        <span class="sr-only"> {ui.newTab}</span>
+      </a>
+    </li>
+  </ul>
+</nav>
 
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
+  .bottom-nav {
+    position: fixed;
+    left: 50%;
+    bottom: var(--nav-bottom);
     z-index: 50;
-    background: var(--sky);
+    transform: translateX(-50%);
+    max-width: calc(100vw - 16px);
+    height: var(--nav-h);
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    box-shadow:
+      inset 0 0 0 1px var(--glass-border),
+      inset 0 1px 0 var(--glass-highlight),
+      var(--glass-shadow);
     font-family: var(--font-display);
   }
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    max-width: var(--page-max);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-    height: 64px;
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .bottom-nav {
+      background: var(--sky);
+    }
   }
-  .brand {
-    color: var(--text);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    font-stretch: 115%;
-    white-space: nowrap;
+  @media (prefers-reduced-transparency: reduce) {
+    .bottom-nav {
+      background: var(--sky);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
-  .desktop-nav ul {
+
+  ul {
+    position: relative;
     display: flex;
-    gap: var(--space-4);
-    list-style: none;
+    height: 100%;
     margin: 0;
     padding: 0;
+    list-style: none;
   }
-  .nav-link {
-    font-size: 0.9375rem;
+  .item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding-inline: 14px;
+    border-radius: 999px;
+    font-size: 0.9375rem; /* 15px */
     font-weight: 600;
-    font-stretch: 110%;
-    color: var(--muted-sky);
+    font-stretch: 105%;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--nav-text);
     transition: color var(--dur-ui) ease;
   }
+  .item[aria-current] {
+    color: var(--text);
+  }
   @media (hover: hover) and (pointer: fine) {
-    .nav-link:hover {
+    .item:hover {
       color: var(--text);
     }
   }
-
-  .menu-btn {
-    display: none;
-    position: relative;
-    width: 44px;
-    height: 44px;
-    margin-right: -6px;
-    border: 0;
-    background: transparent;
-    color: var(--text);
-    cursor: pointer;
+  .item:focus-visible {
+    outline-offset: -2px;
+    border-radius: 999px;
   }
-  .menu-line {
+
+  /* The lens: a full-size layer clipped to the active item, so it can glide with clip-path alone. */
+  .lens {
     position: absolute;
-    left: 11px;
-    right: 11px;
-    height: 1.5px;
-    background: currentColor;
-    transition: transform 250ms var(--ease-out);
+    inset: 0;
+    border-radius: 999px;
+    background: var(--glass-lens);
+    box-shadow: inset 0 1px 0 var(--glass-lens-highlight);
+    clip-path: inset(6px 100% 6px 0 round 22px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      clip-path 320ms var(--ease-out),
+      opacity 200ms var(--ease-out);
   }
-  .menu-line:first-child {
-    transform: translateY(-4px);
-  }
-  .menu-line:last-child {
-    transform: translateY(4px);
-  }
-  .menu-btn[aria-expanded='true'] .menu-line:first-child {
-    transform: rotate(45deg);
-  }
-  .menu-btn[aria-expanded='true'] .menu-line:last-child {
-    transform: rotate(-45deg);
+  .lens:global(.is-placing) {
+    transition: opacity 200ms var(--ease-out);
   }
 
-  .mobile-nav ul {
-    list-style: none;
-    margin: 0;
-    padding: 0 var(--gutter) var(--space-3);
-    display: grid;
-    gap: var(--space-1);
-  }
-  .mobile-link {
-    display: block;
-    padding-block: var(--space-1);
-    font-size: 1.375rem;
-    font-weight: 700;
-    font-stretch: 115%;
-  }
-
-  @media (max-width: 767px) {
-    .desktop-nav {
+  /* Phones: the résumé is in the hero, so it leaves the bar first; then the items tighten (never below 14px). */
+  @media (max-width: 479px) {
+    .resume {
       display: none;
     }
-    .menu-btn {
-      display: inline-block;
+    .item {
+      padding-inline: 10px;
     }
   }
-  @media (min-width: 768px) {
-    .mobile-nav {
-      display: none;
+  /* Five items (with "Home", off the home page) need a little less padding on phones. */
+  @media (max-width: 479px) {
+    .has-home .item {
+      padding-inline: 8px;
+    }
+  }
+  @media (max-width: 374px) {
+    .item,
+    .has-home .item {
+      padding-inline: 7px;
+      font-size: 0.875rem;
     }
   }
 </style>
 
 <script>
-  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
-  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  // Active section (home page only): the last nav target whose top has passed 45% of the viewport; the last one once
+  // the page is scrolled to the bottom; none above the first (hero and Signal → Value).
+  const bar = document.querySelector<HTMLElement>('[data-bnav]');
+  const lens = bar?.querySelector<HTMLElement>('[data-lens]');
+  const links = [...(bar?.querySelectorAll<HTMLAnchorElement>('a[data-target]') ?? [])];
+  const pairs = links
+    .map((a) => ({ a, el: document.getElementById(a.dataset.target!) }))
+    .filter((p): p is { a: HTMLAnchorElement; el: HTMLElement } => !!p.el);
 
-  function setOpen(open: boolean) {
-    if (!btn || !menu) return;
-    btn.setAttribute('aria-expanded', String(open));
-    btn.setAttribute('aria-label', (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? '');
-    menu.hidden = !open;
+  if (bar && lens && pairs.length) {
+    let current: HTMLAnchorElement | null = null;
+    let ticking = false;
+
+    const clipFor = (a: HTMLAnchorElement) => {
+      const right = bar.clientWidth - (a.offsetLeft + a.offsetWidth);
+      return `inset(6px ${right}px 6px ${a.offsetLeft}px round 22px)`;
+    };
+    const place = (a: HTMLAnchorElement | null, glide: boolean) => {
+      if (!a) {
+        lens.style.opacity = '0';
+        return;
+      }
+      if (!glide) {
+        // Appearing (or resizing): put it in place without gliding, then fade in.
+        lens.classList.add('is-placing');
+        lens.style.clipPath = clipFor(a);
+        void lens.offsetWidth;
+        lens.classList.remove('is-placing');
+      } else {
+        lens.style.clipPath = clipFor(a);
+      }
+      lens.style.opacity = '1';
+    };
+
+    const pick = () => {
+      const line = window.innerHeight * 0.45;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const ordered = [...pairs].sort((x, y) => x.el.getBoundingClientRect().top - y.el.getBoundingClientRect().top);
+      let next: HTMLAnchorElement | null = null;
+      if (atBottom) next = ordered[ordered.length - 1].a;
+      else for (const p of ordered) if (p.el.getBoundingClientRect().top <= line) next = p.a;
+      if (next === current) return;
+      const glide = !!current && !!next;
+      current?.removeAttribute('aria-current');
+      next?.setAttribute('aria-current', 'location');
+      current = next;
+      place(next, glide);
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        pick();
+      });
+    };
+    const reflow = () => {
+      if (current) place(current, false);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      reflow();
+      onScroll();
+    });
+    document.fonts?.ready.then(reflow);
+    pick();
   }
-
-  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
-  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') {
-      setOpen(false);
-      btn.focus();
-    }
-  });
 </script>

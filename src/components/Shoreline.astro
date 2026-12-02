@@ -30,7 +30,7 @@ const svg = (body: string) =>
     `<svg xmlns='http://www.w3.org/2000/svg' width='${T}' height='${H}' viewBox='0 0 ${T} ${H}'>${body}</svg>`,
   )}")`;
 const sandMask = svg(`<path d='${sandPath}' fill='black'/>`);
-const foamMask = svg(`<path d='${foamPath}' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/>`);
+const foamMask = svg(`<path d='${foamPath}' fill='none' stroke='black' stroke-width='1' stroke-linecap='round'/>`);
 ---
 
 <div class:list={['shore', className]} aria-hidden="true" data-shore style={`--sand-mask:${sandMask};--foam-mask:${foamMask}`}>
@@ -66,6 +66,7 @@ const foamMask = svg(`<path d='${foamPath}' fill='none' stroke='black' stroke-wi
   }
   .sand {
     background: var(--sand);
+    opacity: 0.7; /* softened after Ron's review (2 Dec) */
     -webkit-mask-image: var(--sand-mask);
     mask-image: var(--sand-mask);
   }

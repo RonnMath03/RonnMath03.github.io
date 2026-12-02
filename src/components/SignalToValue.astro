@@ -281,12 +281,14 @@ const arrowM = 'M 11.5 152 L 19.6 145.6 L 20.7 155.8'; // along the last tangent
     }
     .inner {
       width: 100%;
-      padding-top: calc(64px + var(--space-3)); /* clear the sticky nav while pinned */
-      padding-bottom: calc(30px + var(--space-4));
+      padding-top: var(--space-6);
+      /* Keep the footnote clear of the floating nav while pinned: the nav's offset and height, one gap, the shoreline
+         under the nav. */
+      padding-bottom: var(--nav-clear);
     }
     .stage {
       /* Keep the whole diagram on one screen on shorter desktops. */
-      max-width: calc((100svh - 400px) * var(--vb-w) / var(--vb-h));
+      max-width: calc((100svh - 420px) * var(--vb-w) / var(--vb-h));
     }
   }
 
@@ -326,7 +328,8 @@ const arrowM = 'M 11.5 152 L 19.6 145.6 L 20.7 155.8'; // along the last tangent
     }
   }
 
-  .stv-shore {
+  /* :global because the class lands on the Shoreline component's root, which scoped styles don't reach. */
+  .stv > :global(.stv-shore) {
     position: absolute;
     left: 0;
     right: 0;

@@ -53,7 +53,7 @@ import Icon from './Icon.astro';
   }
   .sticky {
     position: sticky;
-    top: calc(64px + var(--space-8));
+    top: var(--space-8); /* no top bar since Phase 6 (bottom nav) */
     padding-bottom: var(--space-8);
   }
   .name {

@@ -171,7 +171,7 @@ const box = (b: number[], s: { w: number; h: number }) => {
   /* Stage */
   .stage {
     position: sticky;
-    top: calc(64px + var(--space-4));
+    top: var(--space-4); /* no top bar since Phase 6 (bottom nav) */
     align-self: start;
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);

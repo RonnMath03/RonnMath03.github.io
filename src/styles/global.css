@@ -44,10 +44,14 @@
     color: var(--text);
   }
 
-  /* Anchors and keyboard focus both clear the 64px sticky nav (WCAG 2.4.11: focus not obscured).
-     scroll-padding on the scroller covers focus scrolling too, which scroll-margin on sections can't. */
+  /* The document itself is the only scroller (SPEC §4 "Scrollbar"): a thin native scrollbar that blends in.
+     Anchors and keyboard focus clear the floating bottom nav (WCAG 2.4.11: focus not obscured); scroll-padding on
+     the scroller covers focus scrolling too, which scroll-margin on sections can't. */
   html {
-    scroll-padding-top: 72px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    scroll-padding-top: var(--space-3);
+    scroll-padding-bottom: var(--nav-clear);
   }
 
   a {
@@ -341,8 +345,8 @@
 @view-transition {
   navigation: auto;
 }
-.site-header {
-  view-transition-name: site-header;
+.bottom-nav {
+  view-transition-name: bottom-nav;
 }
 ::view-transition-old(root) {
   animation: vt-out 180ms var(--ease-out) both;
@@ -367,7 +371,9 @@
   }
 }
 
-/* Full-bleed bands (e.g. the Kids Mart tape) must never cause sideways scroll. `clip` keeps sticky working. */
-body {
+/* Full-bleed bands (e.g. the Kids Mart tape, the waves) must never cause sideways scroll. `clip` keeps sticky working
+   and, unlike `hidden`, never makes a scroll container. It sits on <main>, not <body>: overflow on <body> is propagated
+   to the viewport, which is what the scrollbar should belong to alone. */
+main {
   overflow-x: clip;
 }

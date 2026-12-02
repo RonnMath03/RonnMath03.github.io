@@ -1,7 +1,12 @@
 ---
-// Hero (SPEC §4 "Hero", §5.1): a sunset over the sea. Top to bottom: the name on the sky, the horizon glow, the sun
-// half set into the sea, the swelling sea edge with its waves and glints (canvas), the text on the sea, the actions
-// row and the shoreline. The name and text are on screen from the first paint; only the sky and sea move.
+// Hero (SPEC §4 "Hero" + "Alignment", §5.1): a sunset over the sea. Top to bottom: the name on the sky, the horizon
+// glow, the sun half set into the sea, the swelling sea edge with its waves and glints (canvas), the text on the sea,
+// the actions row and the shoreline. There's no top bar: the floating bottom nav sits over the sea.
+// Alignment: everything sits on one 12-column grid inside the same .page box as Signal → Value. Name, lede and the
+// first button share the left edge; the facts and the icon buttons share the right edge; the paragraph starts on
+// column 6, the facts on column 10, and the sun's centre sits on the column 10/11 line.
+// Vertical rhythm: the text block and the actions row are anchored above the nav, with the same gap (--rhythm)
+// between text → actions and actions → nav. The sea between the horizon and the text holds the waves.
 import { hero } from '../content/site';
 import Icon from './Icon.astro';
 import Shoreline from './Shoreline.astro';
@@ -11,7 +16,7 @@ import Shoreline from './Shoreline.astro';
   <div class="scene" aria-hidden="true">
     <div class="sky"></div>
     <div class="glow-wrap" data-hero-glow><div class="glow"></div></div>
-    <div class="sun-wrap" data-hero-sun><div class="sun"></div></div>
+    <div class="page sun-frame"><div class="sun-cols"><div class="sun-wrap" data-hero-sun><div class="sun"></div></div></div></div>
     <div class="sea"></div>
     <canvas class="waves" data-hero-wave></canvas>
   </div>
@@ -19,7 +24,8 @@ import Shoreline from './Shoreline.astro';
   <div class="page inner">
     <div class="sky-area">
       <h1 id="hero-title" class="name">
-        {hero.nameLines.map((line, i) => <span>{line}{i < hero.nameLines.length - 1 && ' '}</span>)}
+        <span class="line"><span>{hero.nameWords[0]}</span> <span>{hero.nameWords[1]}</span></span>
+        <span class="line">{hero.nameWords[2]}</span>
       </h1>
     </div>
 
@@ -80,14 +86,19 @@ import Shoreline from './Shoreline.astro';
 <style>
   .hero {
     /* The scene is laid out against the first screen (not the hero's final height, which grows on phones where the
-       text stacks), so the horizon lands at the same place whatever the content. */
-    --hero-h: max(720px, 100svh - 64px);
-    --horizon-at: 0.52;
-    --horizon: calc(var(--hero-h) * var(--horizon-at));
+       text stacks), so the horizon lands in the same place whatever the content. */
+    --hero-h: max(720px, 100svh);
+    --gap: var(--space-3); /* grid gutter, 24px */
+    --rhythm: var(--space-4); /* text → actions = actions → nav, 32px */
+    --wave-room: 80px; /* the least sea between the horizon and the text: the waves and glints live here */
+    /* What the sea needs below the horizon: wave room, the tallest text column, the actions row, two rhythms and the
+       nav. Per breakpoint, because the text columns wrap differently. The horizon sits at 52% unless that would push
+       the actions row under the nav. */
+    --sea-need: calc(var(--wave-room) + 9.5rem + var(--rhythm) * 2 + 52px + var(--nav-h) + var(--nav-bottom));
+    --horizon: min(var(--hero-h) * 0.52, var(--hero-h) - var(--sea-need));
     --sun-size: 220px;
-    --sun-x: 74%;
     --edge-top: 12px; /* = EDGE_TOP in hero-waveform.ts: the canvas starts this far above the horizon */
-    --wave-room: 82px; /* from the horizon to the first line of text: the waves and glints live here */
+    --name-top: clamp(var(--space-4), 7svh, var(--space-8));
     position: relative;
     min-height: var(--hero-h);
     display: flex;
@@ -122,9 +133,19 @@ import Shoreline from './Shoreline.astro';
     background: var(--horizon-glow);
     animation: glow-up 1.6s var(--ease-out) both;
   }
+  /* The sun is placed on the page grid: the same .page box as the text, so its centre can sit on a column line. */
+  .sun-frame {
+    position: absolute;
+    inset: 0;
+  }
+  .sun-cols {
+    position: relative;
+    height: 100%;
+  }
   .sun-wrap {
     position: absolute;
-    left: calc(var(--sun-x) - var(--sun-size) / 2);
+    /* Centre on the column 10/11 line: ten columns and nine and a half gutters in. */
+    left: calc((100% - 11 * var(--gap)) / 12 * 10 + var(--gap) * 9.5 - var(--sun-size) / 2);
     top: calc(var(--horizon) - var(--sun-size) / 2);
     width: var(--sun-size);
     height: var(--sun-size);
@@ -169,22 +190,27 @@ import Shoreline from './Shoreline.astro';
     width: 100%;
     display: flex;
     flex-direction: column;
+    container-type: inline-size;
   }
   .sky-area {
     height: var(--horizon);
-    padding-top: clamp(24px, 5svh, 48px);
+    padding-top: var(--name-top);
   }
   .name {
     margin: 0;
+    /* Archivo's big capitals carry side bearing: pull the name left so its ink lines up with the lede. */
+    margin-left: -0.07em; /* measured: −0.045em left the ink ~3px right of the lede at 1440 */
     font-family: var(--font-display);
-    font-size: clamp(3rem, 9vw + 0.5rem, 7.75rem); /* ~124px on desktop */
+    /* ~124px on desktop. Never wider than the grid, and always ending on the dark sky above the glow (the glow starts
+       at 46% of the horizon; the name may reach ~62%), so it shrinks a little on short laptop screens. */
+    font-size: min(7.75rem, 11.4cqi, calc((var(--horizon) * 0.62 - var(--name-top)) / 1.84));
     font-weight: 800;
     font-stretch: 125%;
     line-height: 0.92;
     letter-spacing: -0.01em;
     text-wrap: initial;
   }
-  .name span {
+  .name .line {
     display: block;
   }
 
@@ -192,14 +218,16 @@ import Shoreline from './Shoreline.astro';
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    justify-content: flex-end;
+    gap: var(--rhythm);
     padding-top: var(--wave-room);
-    padding-bottom: calc(30px + var(--space-3)); /* clear the shoreline */
+    /* Clear the nav: its offset, its height and one rhythm. The shoreline sits under the nav. */
+    padding-bottom: calc(var(--nav-bottom) + var(--nav-h) + var(--rhythm));
   }
   .text-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--space-3);
+    column-gap: var(--gap);
     row-gap: var(--space-3);
     align-items: start;
   }
@@ -209,6 +237,7 @@ import Shoreline from './Shoreline.astro';
     font-size: 1.6875rem; /* 27px */
     line-height: 1.3;
   }
+  /* The paragraph and facts are smaller: drop them so their first line sits level with the lede's. */
   .para {
     grid-column: 6 / span 4;
     margin: 0;
@@ -219,7 +248,7 @@ import Shoreline from './Shoreline.astro';
   .facts {
     grid-column: 10 / span 3;
     margin: 0;
-    padding-top: 0.35em;
+    padding-top: 0.3em;
     display: grid;
     gap: var(--space-1);
     font-size: 0.96875rem;
@@ -233,7 +262,6 @@ import Shoreline from './Shoreline.astro';
   }
 
   .actions {
-    margin-top: auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -253,7 +281,8 @@ import Shoreline from './Shoreline.astro';
     padding: 0;
   }
 
-  .hero-shore {
+  /* :global because the class lands on the Shoreline component's root, which Hero's scoped styles don't reach. */
+  .hero > :global(.hero-shore) {
     position: absolute;
     left: 0;
     right: 0;
@@ -262,6 +291,9 @@ import Shoreline from './Shoreline.astro';
 
   /* ---------------------------------------------------------------- tablets */
   @media (max-width: 1099px) {
+    .hero {
+      --sea-need: calc(var(--wave-room) + 13rem + var(--rhythm) * 2 + 52px + var(--nav-h) + var(--nav-bottom));
+    }
     .lede {
       grid-column: 1 / span 6;
     }
@@ -279,23 +311,34 @@ import Shoreline from './Shoreline.astro';
   /* ---------------------------------------------------------------- phones */
   @media (max-width: 767px) {
     .hero {
-      --horizon-at: 0.45;
+      --horizon: calc(var(--hero-h) * 0.45);
       --sun-size: 136px;
-      --sun-x: 80%;
-      --wave-room: 84px;
+      --wave-room: 72px;
+      --name-top: var(--space-6);
+    }
+    .sun-wrap {
+      /* Further right, a little past the gutter. */
+      left: calc(100% - var(--sun-size) * 0.62);
+    }
+    .name {
+      /* Three lines on phones (Ron, 2 Dec): ~64px. */
+      font-size: min(4rem, 17.5cqi);
+    }
+    .name .line > span {
+      display: block;
+    }
+    .sea-area {
+      justify-content: flex-start;
+      padding-bottom: calc(30px + var(--space-6));
     }
     .text-grid {
       grid-template-columns: minmax(0, 1fr);
-      row-gap: var(--space-3);
     }
     .lede,
     .para,
     .facts {
       grid-column: 1 / -1;
       padding-top: 0;
-    }
-    .name {
-      font-size: 10.8vw; /* ~42px at 390: the widest size that keeps "Ronn Mathew" on one line at 125% */
     }
     .lede {
       font-size: 1.4375rem; /* 23px */

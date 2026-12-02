@@ -24,6 +24,23 @@
   --sand: #e3cfa6; /* shoreline divider only */
   --foam: #f6eedf; /* shoreline divider only */
 
+  /* Floating glass nav (SPEC §4 Navigation). The fill is 0.78, not SPEC's 0.55 (SPEC: raise it if any spot fails AA).
+     Worst cases, composited with the blur ignored: at 0.55 even --text is only 4.1:1 over the sun (which passes under
+     the nav on phones); the white "paper" frames need 0.78. At 0.78 the item text (80% --text) is ≥ 4.88:1 over
+     everything the nav can float over (node scripts/contrast.mjs). */
+  --glass-fill: rgb(14 38 32 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.14);
+  --glass-highlight: rgb(255 255 255 / 0.25);
+  --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+  --glass-lens: rgb(237 232 220 / 0.12);
+  --glass-lens-highlight: rgb(255 255 255 / 0.22);
+  --nav-text: rgb(237 232 220 / 0.8);
+  --nav-h: 56px;
+  --nav-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  /* Space the nav takes at the bottom of the viewport: its offset, its height and a 24px clearance. */
+  --nav-clear: calc(var(--nav-bottom) + var(--nav-h) + 24px);
+  --scrollbar-thumb: rgb(169 185 190 / 0.45);
+
   /* Blends, interpolated in OKLCH (SPEC §4). The first declaration of each is the sRGB fallback. */
   --horizon-glow: linear-gradient(
     to bottom,

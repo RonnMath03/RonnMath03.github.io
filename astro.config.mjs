@@ -7,6 +7,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://ronnmath03.github.io',
   output: 'static',
+  // The dev toolbar sits at the bottom centre, on top of the floating nav (SPEC §4 Navigation). Dev only anyway.
+  devToolbar: { enabled: false },
   trailingSlash: 'ignore',
   // /work/wizex.html instead of /work/wizex/index.html: GitHub Pages serves both at /work/wizex,
   // but the directory form 301-redirects to a trailing slash. This keeps links, canonical and sitemap identical.
