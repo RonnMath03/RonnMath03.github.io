@@ -1,6 +1,6 @@
 // npm run shots [-- --phase N]
 // Builds nothing: run `npm run build` first. Starts `astro preview` itself, screenshots every page
-// at 390×844 and 1440×900 in dark and light, saves to .screenshots/phase-N/, then stops the server.
+// at 390×844 and 1440×900 (dark only), saves to .screenshots/phase-N/, then stops the server.
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -24,7 +24,7 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 },
   { name: 'desktop', width: 1440, height: 900 },
 ];
-const themes = ['dark', 'light'];
+const themes = ['dark']; // dark only (SPEC §4)
 
 async function waitForServer(url, timeoutMs = 30_000) {
   const start = Date.now();
@@ -80,12 +80,6 @@ try {
         deviceScaleFactor: vp.name === 'mobile' ? 2 : 1,
         colorScheme: theme,
       });
-      // Persisted choice wins over prefers-color-scheme, so set both.
-      await context.addInitScript((t) => {
-        try {
-          localStorage.setItem('theme', t);
-        } catch {}
-      }, theme);
       const page = await context.newPage();
 
       for (const p of pages) {
@@ -133,13 +127,6 @@ try {
         }
         console.log(`saved ${base}.png`);
         await page.emulateMedia({ reducedMotion: 'no-preference' });
-        // Mobile menu, open (once per theme, on the home page).
-        if (vp.name === 'mobile' && p.path === '/') {
-          await page.click('[data-menu-btn]');
-          await page.waitForTimeout(350);
-          await page.screenshot({ path: `${base}-menu.png` });
-          await page.keyboard.press('Escape');
-        }
       }
       await context.close();
     }

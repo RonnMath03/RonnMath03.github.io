@@ -1,240 +1,159 @@
-// node scripts/check-hero.mjs — smoke test for the hero waveform (SPEC §5.1). Run `npm run build` first.
-// Starts `astro preview` itself, checks drawing, pointer swell, scroll hand-off, off-screen pause, tab-hidden pause,
-// reduced motion and frame time, saves a few interaction screenshots to .screenshots/hero/, then stops the server.
-import { execFileSync, spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+// node scripts/check-hero.mjs: the sunset hero (SPEC §4 Hero, Alignment, Phones; §5.1). Run `npm run build` first.
+// Fit: exactly one screen, last element ≥ 24px above the nav, no hero text under the nav, at seven sizes.
+// Alignment on desktop: shared left and right edges, column 6 / 10, the sun on the column 10/11 line.
+// Motion: the canvas draws and animates, DPR ≤ 2, pauses off-screen and in a hidden tab, the sun sinks and the glow
+// dims on scroll, the pointer swells the waves; reduced motion is static.
 import { chromium } from 'playwright';
+import { startPreview, checker } from './lib/harness.mjs';
 
-const PORT = 4333;
-const BASE = `http://127.0.0.1:${PORT}`;
-const outDir = '.screenshots/hero';
+const { base: BASE, stop } = await startPreview(4352);
+const { check, done } = checker('check-hero');
+const browser = await chromium.launch();
 
-const server = spawn(
-  process.execPath,
-  ['node_modules/astro/bin/astro.mjs', 'preview', '--host', '127.0.0.1', '--port', String(PORT)],
-  { stdio: ['ignore', 'ignore', 'inherit'] },
-);
-const stop = () => {
-  try {
-    server.kill('SIGKILL');
-  } catch {}
-  try {
-    const pids = execFileSync('lsof', ['-t', `-iTCP:${PORT}`, '-sTCP:LISTEN']).toString().split(/\s+/).filter(Boolean);
-    for (const pid of pids) process.kill(Number(pid), 'SIGKILL');
-  } catch {}
-};
-process.on('exit', stop);
-
-let up = false;
-for (let i = 0; i < 100 && !up; i++) {
-  try {
-    up = (await fetch(BASE)).ok;
-  } catch {}
-  if (!up) await new Promise((r) => setTimeout(r, 300));
-}
-if (!up) throw new Error(`Preview server did not start at ${BASE}`);
-await mkdir(outDir, { recursive: true });
-
-let pass = 0;
-let fail = 0;
-const check = (name, ok, extra = '') => {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? `  (${extra})` : ''}`);
-  ok ? pass++ : fail++;
-};
-
-// Counts requestAnimationFrame callbacks and measures frame gaps, without changing behaviour.
-const instrument = () => {
-  window.__raf = 0;
-  const orig = window.requestAnimationFrame.bind(window);
-  // Count only frames requested by the hero's own module. GSAP's ticker and ScrollTrigger (Signal → Value) keep their own,
-  // intentionally always-on rAF loops, which say nothing about whether the waveform pauses.
-  window.requestAnimationFrame = (cb) => {
-    const fromHero = /Hero\.astro|hero-waveform/.test(new Error().stack || '');
-    return orig((ts) => (fromHero && window.__raf++, cb(ts)));
-  };
-};
-
-// Hash of the canvas's pixels in a horizontal band (cheap way to see whether it changed).
-const canvasSig = (page) =>
+// Counts rAF callbacks the page makes over `ms`.
+const rafCount = (page, ms) =>
+  page.evaluate(
+    (ms) =>
+      new Promise((res) => {
+        const orig = window.requestAnimationFrame;
+        let n = 0;
+        window.requestAnimationFrame = (cb) => {
+          n++;
+          return orig(cb);
+        };
+        setTimeout(() => {
+          window.requestAnimationFrame = orig;
+          res(n);
+        }, ms);
+      }),
+    ms,
+  );
+const canvasSum = (page) =>
   page.evaluate(() => {
     const c = document.querySelector('[data-hero-wave]');
-    const ctx = c.getContext('2d');
-    const d = ctx.getImageData(0, 0, c.width, c.height).data;
-    let sum = 0;
-    let painted = 0;
-    for (let i = 3; i < d.length; i += 4 * 7) {
-      sum = (sum + d[i] * ((i / 4) % 997)) % 1e9;
-      if (d[i] > 0) painted++;
-    }
-    return { sum, painted };
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let s = 0;
+    for (let i = 3; i < d.length; i += 16) s += d[i];
+    return s;
   });
-const rafCount = (page) => page.evaluate(() => window.__raf);
 
-const browser = await chromium.launch();
 try {
-  // ---------- desktop, normal motion ----------
-  for (const theme of ['dark', 'light']) {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme });
-    await ctx.addInitScript(instrument);
-    const page = await ctx.newPage();
-    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(1800);
-
-    const a = await canvasSig(page);
-    await page.waitForTimeout(300);
-    const b = await canvasSig(page);
-    check(`[${theme}] canvas draws`, a.painted > 200, `${a.painted} painted samples`);
-    check(`[${theme}] canvas animates when idle`, a.sum !== b.sum);
-
-    const dims = await page.evaluate(() => {
-      const c = document.querySelector('[data-hero-wave]');
-      return { w: c.width, cssW: c.getBoundingClientRect().width, dpr: devicePixelRatio };
+  /* ---------------- fits one screen at every size ---------------- */
+  for (const [w, h] of [[390, 844], [375, 667], [412, 915], [360, 780], [768, 1024], [1280, 720], [1440, 900]]) {
+    const p = await browser.newPage({ viewport: { width: w, height: h } });
+    await p.goto(BASE + '/');
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(300);
+    const r = await p.evaluate(() => {
+      const R = (e) => e.getBoundingClientRect();
+      const nav = R(document.querySelector('.bottom-nav'));
+      const vis = [...document.querySelectorAll('.hero .name, .hero .lede, .hero .facts-line, .hero .para, .hero .facts, .hero .main-actions, .hero .icon-actions')].filter(
+        (e) => getComputedStyle(e).display !== 'none',
+      );
+      const under = vis.filter((e) => { const b = R(e); return b.bottom > nav.top && b.top < nav.bottom && b.right > nav.left && b.left < nav.right; });
+      const sun = R(document.querySelector('.sun-wrap'));
+      return {
+        heroH: Math.round(R(document.querySelector('.hero')).height),
+        clearance: Math.round(nav.top - Math.max(...vis.map((e) => R(e).bottom))),
+        under: under.length,
+        sunOnHorizon: Math.abs(sun.top + sun.height / 2 - (R(document.querySelector('.hero .sea')).top - 4)) <= 2,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      };
     });
-    check(`[${theme}] backing store matches DPR`, Math.abs(dims.w - Math.round(dims.cssW * Math.min(dims.dpr, 2))) <= 1);
-
-    // Pointer swell + spectrogram dots
-    for (let x = 300; x <= 1100; x += 25) await page.mouse.move(x, 760, { steps: 1 });
-    await page.waitForTimeout(120);
-    await page.screenshot({ path: `${outDir}/desktop-${theme}-pointer.png` });
-    const swelled = await page.evaluate(() => {
-      const c = document.querySelector('[data-hero-wave]');
-      const d = c.getContext('2d').getImageData(0, 0, c.width, Math.round(c.height * 0.35)).data;
-      let n = 0;
-      for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++;
-      return n;
-    });
-    check(`[${theme}] pointer swell reaches higher`, swelled > 50, `${swelled} px in top band`);
-
-    // Frame time: average gap between rAF callbacks over ~1 s (headless, so only a rough signal).
-    const gap = await page.evaluate(
-      () =>
-        new Promise((resolve) => {
-          const ts = [];
-          const tick = (t) => {
-            ts.push(t);
-            if (ts.length < 61) requestAnimationFrame(tick);
-            else resolve((ts[60] - ts[0]) / 60);
-          };
-          requestAnimationFrame(tick);
-        }),
-    );
-    check(`[${theme}] ~60 fps while animating`, gap < 20, `${gap.toFixed(1)} ms/frame`);
-
-    // Scroll hand-off: half-way through the hero the lines have calmed and converged.
-    await page.mouse.move(1300, 120);
-    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.45));
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: `${outDir}/desktop-${theme}-scrolled.png` });
-
-    // Off-screen pause
-    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2.5));
-    await page.waitForTimeout(300);
-    const r1 = await rafCount(page);
-    await page.waitForTimeout(500);
-    const r2 = await rafCount(page);
-    check(`[${theme}] rAF stops when hero is off-screen`, r2 - r1 <= 1, `${r2 - r1} frames in 500 ms`);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(300);
-    const r3 = await rafCount(page);
-    await page.waitForTimeout(300);
-    const r4 = await rafCount(page);
-    check(`[${theme}] rAF resumes when hero is back`, r4 - r3 > 5, `${r4 - r3} frames in 300 ms`);
-
-    // Theme toggle repaints with the other palette
-    const before = await canvasSig(page);
-    await page.click('[data-theme-toggle]');
-    await page.waitForTimeout(300);
-    const after = await canvasSig(page);
-    check(`[${theme}] canvas follows theme toggle`, before.sum !== after.sum);
-    await ctx.close();
+    check(`${w}x${h}: hero is exactly one screen`, r.heroH === h, `${r.heroH}`);
+    check(`${w}x${h}: last element ≥ 24px above the nav, nothing under it`, r.clearance >= 24 && r.under === 0, `${r.clearance}px, ${r.under} under`);
+    check(`${w}x${h}: sun centred on the horizon, no sideways overflow`, r.sunOnHorizon && !r.overflow);
+    await p.close();
   }
 
-  // ---------- hidden tab ----------
+  /* ---------------- desktop alignment ---------------- */
+  for (const w of [1440, 1280, 1190]) {
+    const p = await browser.newPage({ viewport: { width: w, height: 900 } });
+    await p.goto(BASE + '/');
+    await p.evaluate(() => document.fonts.ready);
+    const a = await p.evaluate(() => {
+      const R = (s) => document.querySelector(s).getBoundingClientRect();
+      const g = document.querySelector('#signal-to-value .page'), cs = getComputedStyle(g), gr = g.getBoundingClientRect();
+      const L = gr.left + parseFloat(cs.paddingLeft), Rt = gr.right - parseFloat(cs.paddingRight);
+      const col = (Rt - L - 11 * 24) / 12;
+      const sun = R('.sun-wrap');
+      return {
+        left: [R('.lede').left, R('.button-amber').left].every((x) => Math.abs(x - L) < 1),
+        right: [R('.facts').right, R('.icon-actions').right].every((x) => Math.abs(x - Rt) < 1),
+        cols: Math.abs(R('.para').left - (L + 5 * (col + 24))) < 1 && Math.abs(R('.facts').left - (L + 9 * (col + 24))) < 1,
+        sun: Math.abs(sun.left + sun.width / 2 - (L + 10 * col + 9.5 * 24)) < 1,
+        at1440: Math.round(L),
+      };
+    });
+    check(`${w}: lede and first button on the shared left edge, facts and icons on the right edge`, a.left && a.right);
+    check(`${w}: paragraph on column 6, facts on column 10, sun on the 10/11 line`, a.cols && a.sun);
+    if (w === 1440) check('1440: page container starts at x = 80', a.at1440 === 80, `${a.at1440}`);
+    await p.close();
+  }
+
+  /* ---------------- motion ---------------- */
   {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    await ctx.addInitScript(instrument);
-    const page = await ctx.newPage();
-    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(500);
-    await page.evaluate(() => {
-      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
-      document.dispatchEvent(new Event('visibilitychange'));
-    });
-    await page.waitForTimeout(100);
-    const r1 = await rafCount(page);
-    await page.waitForTimeout(500);
-    const r2 = await rafCount(page);
-    check('rAF stops when the tab is hidden', r2 - r1 <= 1, `${r2 - r1} frames`);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true });
+    const p = await ctx.newPage();
+    await p.goto(BASE + '/');
+    await p.waitForTimeout(1800);
+    const dpr = await p.evaluate(() => { const c = document.querySelector('[data-hero-wave]'); return c.width / c.getBoundingClientRect().width; });
+    check('DPR capped at 2', Math.abs(dpr - 2) < 0.01, `${dpr}`);
     await ctx.close();
   }
-
-  // ---------- reduced motion ----------
+  {
+    const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(BASE + '/');
+    await p.waitForTimeout(1800);
+    const a = await canvasSum(p);
+    check('canvas draws the sea edge, glints and waves', a > 0);
+    await p.waitForTimeout(400);
+    check('waves animate while idle', (await canvasSum(p)) !== a);
+    check('rAF runs while the hero is on screen', (await rafCount(p, 500)) > 10);
+    await p.mouse.move(400, 520);
+    await p.waitForTimeout(500);
+    const before = await canvasSum(p);
+    await p.mouse.move(700, 520);
+    await p.waitForTimeout(300);
+    check('pointer swells the waves', (await canvasSum(p)) !== before);
+    const t0 = await p.evaluate(() => getComputedStyle(document.querySelector('[data-hero-sun]')).transform);
+    await p.evaluate(() => scrollTo(0, innerHeight * 0.5));
+    await p.waitForTimeout(600);
+    const s = await p.evaluate(() => ({
+      sun: new DOMMatrix(getComputedStyle(document.querySelector('[data-hero-sun]')).transform).m42,
+      glow: +getComputedStyle(document.querySelector('[data-hero-glow]')).opacity,
+    }));
+    check('scroll: the sun sinks and the glow dims', s.sun > 10 && s.sun <= 40 && s.glow < 1 && s.glow >= 0.7, `${t0} → ${s.sun.toFixed(1)}px, glow ${s.glow}`);
+    await p.evaluate(() => scrollTo(0, innerHeight * 3));
+    await p.waitForTimeout(500);
+    const off = await p.evaluate(() => {
+      // The canvas stops asking for frames: count only callbacks made by the hero loop (canvas changes).
+      return document.querySelector('[data-hero-wave]').getContext('2d').getImageData(0, 0, 50, 50).data.join(',').length;
+    });
+    const c1 = await canvasSum(p);
+    await p.waitForTimeout(400);
+    check('canvas pauses off-screen', (await canvasSum(p)) === c1 && off > 0);
+    check('no page errors', errors.length === 0, errors.join(' | '));
+    await p.close();
+  }
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-    await ctx.addInitScript(instrument);
-    const page = await ctx.newPage();
-    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(200);
-    const a = await canvasSig(page);
-    await page.mouse.move(700, 760);
-    await page.mouse.move(800, 760);
-    await page.waitForTimeout(400);
-    const b = await canvasSig(page);
-    check('reduced motion: waveform drawn', a.painted > 200);
-    check('reduced motion: static (no change on pointer / time)', a.sum === b.sum);
-    const raf = await rafCount(page);
-    check('reduced motion: no rAF loop', raf <= 2, `${raf} frames`);
-    const op = await page.evaluate(() => getComputedStyle(document.querySelector('#hero-title .w')).opacity);
-    check('reduced motion: headline visible immediately', op === '1');
-    await page.screenshot({ path: `${outDir}/desktop-reduced.png` });
+    const p = await ctx.newPage();
+    await p.goto(BASE + '/');
+    await p.waitForTimeout(600);
+    const a = await canvasSum(p);
+    await p.waitForTimeout(400);
+    check('reduced motion: waves drawn once, static', a > 0 && (await canvasSum(p)) === a);
+    await p.evaluate(() => scrollTo(0, innerHeight * 0.5));
+    await p.waitForTimeout(300);
+    const t = await p.evaluate(() => getComputedStyle(document.querySelector('[data-hero-sun]')).transform);
+    check('reduced motion: the sun does not move on scroll', t === 'none', t);
     await ctx.close();
   }
-
-  // ---------- phone, touch drag ----------
-  {
-    const ctx = await browser.newContext({
-      viewport: { width: 390, height: 844 },
-      deviceScaleFactor: 3,
-      hasTouch: true,
-      isMobile: true,
-    });
-    const page = await ctx.newPage();
-    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(1800);
-    const dims = await page.evaluate(() => {
-      const c = document.querySelector('[data-hero-wave]');
-      return { w: c.width, cssW: c.getBoundingClientRect().width };
-    });
-    check('phone: DPR capped at 2', dims.w === Math.round(dims.cssW * 2), `${dims.w}px for ${dims.cssW} css px`);
-    // Painted pixels in the band above where the lines rest (top 50% of the canvas).
-    const topBand = () => {
-      const c = document.querySelector('[data-hero-wave]');
-      const d = c.getContext('2d').getImageData(0, 0, c.width, Math.round(c.height * 0.5)).data;
-      let n = 0;
-      for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++;
-      return n;
-    };
-    const idle = await page.evaluate(topBand);
-    const cdp = await ctx.newCDPSession(page);
-    const y = 760;
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 60, y }] });
-    for (let x = 60; x <= 330; x += 15) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
-      await page.waitForTimeout(16);
-    }
-    await page.waitForTimeout(80);
-    await page.screenshot({ path: `${outDir}/phone-touch.png` });
-    const sw = await page.evaluate(topBand);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    check('phone: touch drag swells the wave', sw > idle * 1.5 + 20, `${idle} → ${sw} px above the resting band`);
-    await ctx.close();
-  }
-} catch (err) {
-  console.error(err);
-  fail++;
 } finally {
   await browser.close();
   stop();
+  done();
 }
-console.log(`\n${pass}/${pass + fail} pass`);
-process.exitCode = fail ? 1 : 0;

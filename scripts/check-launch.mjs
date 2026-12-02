@@ -244,5 +244,26 @@ try {
   stop();
 }
 
+/* ---------------- copy and CSS bans in the built site (SPEC §4, §10 step 4) ---------------- */
+{
+  const { readdir } = await import('node:fs/promises');
+  const walk = async (d) => (await readdir(d, { withFileTypes: true })).flatMap((e) => (e.isDirectory() ? [] : [`${d}/${e.name}`]));
+  const htmlFiles = [...(await walk('dist')), ...(await walk('dist/work'))].filter((f) => f.endsWith('.html'));
+  let dashes = 0;
+  let lightCss = 0;
+  let arrowLinks = [];
+  for (const f of htmlFiles) {
+    const raw = await readFile(f, 'utf8');
+    const visible = raw.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+    dashes += (visible.match(/—/g) || []).length;
+    const css = [...raw.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('');
+    lightCss += (css.match(/data-theme=['"]?light|prefers-color-scheme:\s*light|color-scheme:\s*light/g) || []).length;
+    arrowLinks.push(...[...visible.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim()).filter((t) => /→$/.test(t)));
+  }
+  check(`built HTML: no em dashes in copy (${htmlFiles.length} pages)`, dashes === 0, `${dashes}`);
+  check('built CSS: no light theme', lightCss === 0, `${lightCss}`);
+  check('built HTML: no "→" at the end of link text', arrowLinks.length === 0, arrowLinks.join(' | '));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

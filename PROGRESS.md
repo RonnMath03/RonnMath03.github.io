@@ -4,9 +4,9 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
-## Phase 6, step 4 (in progress) + salescamp wording and count-up (interactive, 2 Dec 2026)
+## Phase 6, step 4 + salescamp wording and count-up (interactive, 2 Dec 2026)
 
-### Status: PARTIAL, stopped at the usage limit. Not merged, not pushed.
+### Status: done on `overnight-build`, waiting for Ron's OK to merge. Not merged, not pushed.
 
 ### Done
 - **salescamp wording** (CLAUDE.md, SPEC §7.2, Ron's message):
@@ -33,12 +33,38 @@ Running log for the portfolio build. Newest phase at the top.
   - `check-case.mjs` sticky expectation fixed (no top bar)
   - `check-launch.mjs` still 103/103
 
-### Left for step 4
-- Rewrite `check-hero.mjs` (times out on the old markup) and `check-motion.mjs` (3 failures; it tests the old Signal → Value styling) for the new hero, Signal → Value, Skills tabs and the no-count-up-on-home rule.
-- Add to `check-launch.mjs`: no "—" in built HTML and no light-theme CSS. Both are already verified by hand: 0 and 0.
-- Re-run all suites and `check-case` (expect 37/37).
-- Final review screenshots of every page at 390×844 and 1440×900, Lighthouse on all pages, `scripts/contrast.mjs`.
-- Ron's OK, then merge.
+### Tests (all suites pass)
+- `scripts/lib/harness.mjs`: shared preview server + pass/fail helper.
+- `check-nav.mjs` (new, replaces `check-theme.mjs`): **13/13**. It covers:
+  - page order with the R first
+  - the lens follows the sections and sits centred on the active item
+  - skip link first in the tab order
+  - case pages: R → `/` labelled "Home", no lens
+  - copy email + "Copied" toast
+- `check-hero.mjs` (rewritten): **38/38**. It covers:
+  - one screen and ≥ 24px clearance at 7 sizes
+  - shared edges, columns and the sun on its column line at 1440/1280/1190; container at x = 80
+  - DPR ≤ 2; the canvas draws, animates and responds to the pointer
+  - the sun sinks and the glow dims on scroll; the canvas pauses off-screen
+  - reduced motion static
+- `check-motion.mjs` (rewritten): **34/34**. It covers:
+  - Signal → Value: 120vh pin; wave drawn by scroll; steps and the feedback curve hidden until reached (no round-cap dot); figures not counted; slow travelling dots that pause off-screen
+  - phone: no pin, the line starts below the heading, draws with scroll, and the curve draws at step 5
+  - GSAP only on the home page, not at all under reduced motion
+  - Skills highlight (desktop) and tabs with keyboard (phone)
+  - tape marquee + pause
+  - no count-ups and no reveals on the home page
+- `check-case.mjs`: **37/37** (the sticky expectation updated for no top bar).
+- `check-launch.mjs`: **106/106**, adding: no em dash in built HTML (5 pages), no light-theme CSS, no "→" at the end of link text.
+- `npm run shots` is dark only now (the light pass and the old mobile-menu shot are removed).
+
+### Final review
+- Screenshots: `.screenshots/phase-6-final/`, every page at 390×844 and 1440×900 (viewport, full page with reduced motion, and viewport-height slices). Reviewed.
+- Lighthouse, mobile and desktop: `/`, `/work/wizex`, `/work/kids-mart`, `/work/domain-adaptation` all 100 · 100 · 100 · 100. `/404` is 100 · 100 · 100 · 63; the 63 is only the intentional `noindex`.
+- `scripts/contrast.mjs` 43/43. Home JS 55 kB gzipped (44.9 kB of it is the lazy GSAP chunk). `npx astro check` 0 errors.
+
+### Next
+- Ron's OK, then merge `overnight-build` into `main` and push (that deploys). Also still open: push the `old-site-2024` tag.
 
 ---
 
