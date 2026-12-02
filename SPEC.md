@@ -193,7 +193,7 @@ Ron: "the work and experience sections feel too long and tiring to scroll, there
    - Ran customer discovery with ~20 small-business owners and built the ROI case we sold on: automation at ~18% of the cost of hiring an extra employee.
    - Project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months. Across WizeX's three products (wizechat, wizeflow, salescamp): 16 active clients, ₹11.7 lakh ARR.
    - Automated internal expense, accounts and work tracking with Google Apps Script and Gemini.
-   - Links: Case study (/work/wizex), BigBytes. (wizeflow and the salescamp pilot are covered in the case study.)
+   - Links: Case study (/work/wizex), BigBytes. (wizeflow and the salescamp pilot go in its "More", point 4.)
 2. **Research Intern (team lead)**, Indian Institute of Technology Mandi, Feb 2025 – Jun 2025
    - Reduced "device shift", the accuracy drop when audio comes from a different recorder: +12.2% (GRL) and +5.6% (CST) on unseen devices (DCASE TAU 2020), with PyTorch pipelines on PaSST over 16.9k+ clips.
    - Links: GRL code, CST code.
@@ -204,14 +204,14 @@ Ron: "the work and experience sections feel too long and tiring to scroll, there
    - Led 5+ events bridging engineering and management students, and supported delegate management at the 42nd KMA Annual Management Convention.
 5. **B.Tech, Computer Science & Business Systems**, Rajagiri School of Engineering & Technology, Oct 2022 – May 2026: one line, `CGPA 8.34. MeitY IndiaAI Fellowship (₹1,00,000) for final-year research.`
 - Remove the separate "Products:" line and the muted tools lines.
-- **Tag rows ("skills used") are hidden below 768px.** On desktop keep them, at most one row per entry (trim to the 4–5 most relevant tags).
+- **Tag rows ("skills used") move inside "More" below 768px** (point 4). On desktop keep them visible, at most one row per entry (trim to the 4–5 most relevant tags).
 - Leadership sub-list stays as it is (it's already short).
 
 **2. Work: lighter on phones, wider on desktop.**
 - **Desktop (≥1024px): remove the sticky left sidebar** (name, tagline, section list and icons). The bottom nav now does its job, so the sidebar is a second navigation with a different order, and it squeezes the content into a narrow column. Experience keeps its date margin column inside the 1280px page container. Ron liked the entries, not the sidebar; if he wants it back, it's one revert.
 - **Selected-work cards on desktop:** image on the left (about 55%), text on the right, one card per row, so each card is about one image tall (~380px) instead of image-above-text (~1,000px). The wizechat and Domain Adaptation cards keep image left; Kids Mart flips to image right, so the three alternate.
 - **Selected-work cards on phones:** image above text, but the image at 16:9 and at most ~210px tall; the outcome row is a single line (wrap allowed only at 360px); "Read case study" stays.
-- **Other projects:** compact on every size: title and its context on one line, **one sentence**, links. Tag rows hidden below 768px. Copy (replaces §6 "Other projects"):
+- **Other projects:** compact on every size: title and its context on one line, **one sentence**, links, and a "More" toggle (point 4). Tag rows move inside "More" below 768px. Copy (replaces §6 "Other projects"):
   - *Voice Scam Shield* (Hack-Nation Global AI Hackathon, Aug 2025): `I built the backend of a scam-call detector that combines voice-deepfake detection, Whisper transcription and scam-phrase rules into one risk score; Roshan Sherry built the frontend.` Link: Code.
   - *FoodFit* (Hacksus'25, team lead): `A full-stack ML web app, built in 24 hours, that tracks food consumption and predicts waste.` Link: Code.
   - *TripAmigo website* (co-founder): `The production site for the travel company I co-founded.` Links: Live, Code.
@@ -236,6 +236,27 @@ Ron: "the work and experience sections feel too long and tiring to scroll, there
 - Closed is the default on every size. Height targets above are measured with everything closed.
 
 **Check:** 390×844, 360×780 and 1440×900 full-page screenshots before and after, plus the page height and each section's height in a table. Nav: the lens sits on the home mark in the hero and on the right item in every section, in page order.
+
+### Length pass, round 2 (Ron, 2 Dec: "not sure the cutting was effective enough")
+Measured in the browser after step 2b at 390×844: the page went from 13,071px to **10,883px (12.9 screens)**, only 17% shorter. The cuts were at the edges; the real repetition is still there. Section heights on the phone: About 1,068, Experience 1,956 (the WizeX entry alone 492), Work 2,544, Skills 1,423, Contact 674. Desktop (9,587px) is fine and should not change except where noted.
+**Target:** the phone page under ~9,300px, with these four changes. Report the same height table again.
+
+1. **About: say why, not what (about −450px on phones; applies to every size).** About's second paragraph retells WizeX, TripAmigo, IIT Mandi and Kids Mart, all of which follow directly below it. New copy (replaces §6 About):
+   > I studied Computer Science & Business Systems because I grew up in a business family and kept seeing how much better a business runs when the people building its technology understand the business. That's the work I want to do.
+   >
+   > Right now I'm building purchasing software for my family's baby and kids store and learning process mining, because finding where a process leaks time and money is exactly the problem I like.
+   >
+   > Off the keyboard: trekking, competitive 10K and trail runs, long cycling rides, and any trip that ends somewhere green.
+   Keep the facts row under it as it is.
+2. **Experience: one more cut (about −450px on phones).**
+   - WizeX visible bullets become two: `Ran customer discovery with ~20 small-business owners, built the ROI case we sold on (automation at ~18% of the cost of a hire) and project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months.` and `Across WizeX's three products (wizechat, wizeflow, salescamp): 16 active clients, ₹11.7 lakh ARR.` The Apps Script and Gemini bullet moves into its "More", before the wizeflow and salescamp lines.
+   - **Move the KMA Vice President entry into Leadership** (it is a student leadership role, like the others there). Experience then has WizeX, IIT Mandi, TripAmigo and Education.
+   - **Leadership becomes three one-line entries** (role and organisation, dates in the mono face, then one short clause), no paragraphs:
+     - Vice President, Kerala Management Association, RSET Chapter (Sep 2024 – Dec 2025): `5+ events bridging engineering and management students.`
+     - Chairperson, RSET Astronomy Club (May 2025 – Apr 2026): `live data workshops on the NASA Exoplanet Archive, MAST and Galaxy Zoo.`
+     - Organizer, HackQuest'25 (Oct 2025): `a 24-hour hackathon at RSET.`
+3. **Skills on phones: Build and Run as two tabs (about −650px on phones).** Below 768px, show a two-button segmented control ("Build" and "Run", squircle, the active one filled `--raised` with `--text`), with Build selected first; only the selected column is shown. Use real tab semantics (`role="tablist"`, `role="tab"`, `aria-selected`, `role="tabpanel"`, arrow keys move between tabs); both panels stay in the HTML. Switching is instant with a 150ms opacity fade. On tablet and desktop nothing changes: both columns side by side, and the Build ↔ Run highlight stays. Also, on every size, remove the "Events & community" group from Run (it repeats Leadership) and set the Learning box as two plain lines without the box on phones.
+4. **Nothing else.** The selected-work cards, Other projects, the body text size and the hero stay as they are (Claude Code's options b and d are not taken; a is replaced by the tabs above, c by the Leadership change).
 
 ## 5. Motion (suits the sea; only these things move on their own)
 
@@ -512,7 +533,8 @@ assets-inbox/
 - Step 1 (hero + Signal → Value) is built. Ron reviewed it on 2 Dec. Remaining work, in this order, stopping for Ron's OK after each:
   1. **Fixes from the review:** hero alignment pass (§4 "Alignment"), the scrollbar (§4 "The rest of the page"), the floating glass bottom nav replacing the top bar (§4 "Navigation"), and disable the Astro dev toolbar.
   2. **Lower sections:** revert the WizeX experience entry to the existing design; change every pill to a squircle and recolour to the final palette (§4 "The rest of the page"). (Done.)
-  2b. **Length and navigation pass** (§4 "Length and navigation pass"): nav in page order with the home mark, shorter Experience and Other projects, Hackathons folded in, sidebar removed, selected-work cards side by side on desktop, Contact heading and em dashes.
+  2b. **Length and navigation pass** (§4 "Length and navigation pass"): nav in page order with the home mark, shorter Experience and Other projects, Hackathons folded in, sidebar removed, selected-work cards side by side on desktop, Contact heading and em dashes. (Done.)
+  2c. **Length pass, round 2** (§4 "Length pass, round 2"): shorter About, WizeX in two bullets, KMA moved into a one-line Leadership list, Skills as Build/Run tabs on phones.
   3. **Footer bookend and case-study pages** in the final palette with the new nav (keep their existing content and components; same squircle and recolour rule).
   4. **OG image, favicons, tests and final review:** regenerate `scripts/make-icons.mjs` output in the new look; update tests for the new markup (bottom nav, no light theme); add checks for no "—" in built HTML and no light-theme CSS.
 - Dark only throughout: remove the light theme, its tokens, the toggle and its tests.
