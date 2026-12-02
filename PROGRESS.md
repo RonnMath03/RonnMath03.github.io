@@ -6,7 +6,7 @@ Running log for the portfolio build. Newest phase at the top.
 
 ## Phase 3 — Signal → Value and the remaining motion (rescoped, interactive session, 2 Dec 2026)
 
-### Status: done and committed on `overnight-build`. Not merged, not pushed. Waiting for Ron’s OK.
+### Status: accepted by Ron (2 Dec). Committed on `overnight-build`; not merged, not pushed (Ron asked to hold the merge).
 
 ### Stash
 - `git stash pop` applied cleanly. Git auto-merged every file the Phase 4/5 notes warned about (`Base.astro`, `global.css`, `Nav.astro`, `shots.mjs`, `CaseStudyCard.astro`). No conflict markers.
