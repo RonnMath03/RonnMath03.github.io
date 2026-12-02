@@ -4,9 +4,40 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Launch (2 Dec 2026)
+
+### Status: live at https://ronnmath03.github.io
+
+### Merge and deploy
+- `overnight-build` merged into `main` with a merge commit: **`0d96516`** "Merge overnight-build: Phases 0–6, sunset over the sea" (63 commits; no force-push).
+- Checked on `main` before pushing: `npm run build` ✓; `npx astro check` 0 errors, 0 warnings; nav 16/16, hero 38/38, motion 42/42, case 37/37, launch 106/106; `scripts/contrast.mjs` 51/51.
+- Pushed `main` and the `old-site-2024` tag (on the old site's last commit, `2934851`).
+- GitHub Actions "Deploy to GitHub Pages", run **46915081160**: success (build 21s, deploy 10s).
+
+### Live checks (https://ronnmath03.github.io)
+- **Pages:** `/`, `/work/wizex`, `/work/kids-mart`, `/work/domain-adaptation` return 200 with the new titles; an unknown path returns the custom 404 with status 404. `robots.txt`, `sitemap-index.xml` and `site.webmanifest` are served.
+- **In Chromium at 390×844 and 1440×900:**
+  - both fonts load, the hero canvas draws
+  - Signal → Value pins on desktop and doesn't on the phone
+  - the six-item nav is present
+  - no console errors, no broken images, no horizontal overflow
+- **Résumé:** `/resume.pdf` is 200 `application/pdf`, one page, byte-identical to `public/resume.pdf`. Its text has no phone number; the contact line is email, Kochi, LinkedIn, GitHub and the site.
+- **OG image and favicons:** `og.png`, `favicon.svg`, `favicon.ico` and `apple-touch-icon.png` are served and byte-identical to `public/`.
+- **Campaign video:** served (200 `video/mp4`, same size as local) and plays in real Chrome. Playwright's bundled Chromium aborts it because it lacks H.264; that's not a site problem.
+- **Lighthouse on the live site** (new `LH_BASE=https://ronnmath03.github.io node scripts/lighthouse.mjs …`): `/`, `/work/wizex`, `/work/kids-mart` and `/work/domain-adaptation` all 100 · 100 · 100 · 100 on mobile and desktop. (Locally `/404` scores SEO 63 because of its intentional `noindex`.)
+- Nothing differed from local.
+
+### Open items (SPEC §10)
+- Set `wizex.productLive = true` once chat.bigbytes.org is live; the case study then links the product.
+- Update the Kids Mart stages and results when purchasing goes live. Stage 2 stays "planned" until it exists.
+- Optional: check the OG preview in LinkedIn's Post Inspector once caches refresh.
+- Changes after launch: work on a branch from up-to-date `main`, follow CLAUDE.md "Verification", show Ron, and merge and push only with his OK.
+
+---
+
 ## Phase 6, step 5: final polish (interactive, 2 Dec 2026)
 
-### Status: done on `overnight-build`, waiting for Ron's OK to merge and push.
+### Status: accepted by Ron (2 Dec); launched (see Launch above).
 
 ### Done (SPEC §4 "Final polish")
 1. **Card and entry rise-in** (`src/scripts/reveal.ts`, the one reveal allowed):

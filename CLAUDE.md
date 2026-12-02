@@ -8,7 +8,7 @@ https://ronnmath03.github.io. Full product spec, all site copy and the build pha
 Impress recruiters and hiring managers for roles at the **intersection of tech and business**:
 tech consulting, data, AI & automation, process mining / process intelligence (e.g. Celonis solution and technology consultant roles).
 Positioning: *"Tech that works for the business."* Business outcomes lead; technical depth backs them up.
-The look is final (2 Dec): **a sunset over the sea, dark only**. The hero's waves are both the audio waveform and the sea, and they flow into the Signal → Value process. Bold in the hero, quiet and well set everywhere else. **SPEC.md §4 and §5 describe it exactly and override anything older, including the current code.**
+**Launched 2 Dec 2026.** The look is final: **a sunset over the sea, dark only**. The hero's waves are both the audio waveform and the sea, and they flow into the Signal → Value process. Bold in the hero, quiet and well set everywhere else. **SPEC.md §4 and §5 describe it exactly and override anything older, including the current code.**
 
 ## Stack (do not change without asking)
 - **Astro** (latest stable) with TypeScript, static output only (`output: 'static'`)
@@ -68,7 +68,7 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 
 ## Design rules
 - Follow SPEC.md §4 exactly: sky/water/lagoon palette, Archivo + Literata, the sunset hero, the shoreline divider, square-cornered hero buttons, and the floating liquid-glass bottom nav (no top bar). No status dots, eyebrows, numbered section labels, gradient text, glows or hover lifts in new work.
-- **Experience and the sections below keep their existing (Phase 1–5) design**, as Ron asked: their pills become squircles and their colours move to the final palette. The only other changes are the ones in SPEC.md §4 "Length and navigation pass" (shorter copy with "More" toggles, Hackathons folded into Other projects, no desktop sidebar, side-by-side work cards on desktop). Don't redesign them beyond that.
+- **Experience and the sections below keep their existing (Phase 1–5) design**, as Ron asked: their pills become squircles and their colours move to the final palette. The decisions from the 2 Dec review rounds are in SPEC.md §4 "Lower sections" (More toggles, Education and Leadership boxes, Skills tabs on phones, background bands, one-screen ending). Don't redesign them beyond that.
 - **Phones first for length:** recruiters read on phones. Every key number stays visible; supporting detail goes behind a native `<details>` "More" toggle, closed by default. Report page and section heights at 390×844 after any change to the lower sections.
 - **Navigation** is the floating bottom nav only (no top bar, no sidebar), with items in page order and the "R" home mark first.
 - **Dark only.** No light theme, no theme toggle, no `prefers-color-scheme` switching. Set `color-scheme: dark`.
@@ -77,7 +77,7 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 - Must look excellent at **390px (phone) and 1440px (desktop)**. Many recruiters open links on phones.
 
 ## Motion rules
-- Motion follows SPEC.md §5 ("moves like water"): the hero (arrival, idle waves and glints, drifting foam, scroll sunset) and the Signal → Value sequence are the only things that move on their own. Everything else is static unless it answers the visitor (menu, buttons, copy, slider, video, the two-sides steps). No section reveals, hover lifts or magnetic buttons, and no count-ups except the case-study result figures (SPEC.md §5.3). The one reveal allowed is the card and entry rise-in with a slight overshoot (SPEC.md §4 "Final polish").
+- Motion follows SPEC.md §5 ("moves like water"): the hero (arrival, idle waves and glints, drifting foam, scroll sunset) and the Signal → Value sequence are the only things that move on their own. Everything else is static unless it answers the visitor (menu, buttons, copy, slider, video, the two-sides steps). No section reveals, hover lifts or magnetic buttons, and no count-ups except the case-study result figures (SPEC.md §5.3). The one reveal allowed is the card and entry rise-in with a slight overshoot (SPEC.md §5.4).
 - Animate only `transform`, `opacity`, `clip-path`, SVG `stroke-dashoffset` and canvas drawing. Never animate layout properties.
 - UI transitions 150–300 ms; reveals 500–900 ms; use custom ease-out curves (e.g. `cubic-bezier(0.22, 1, 0.36, 1)`), never linear for UI.
 - Nothing should block reading.

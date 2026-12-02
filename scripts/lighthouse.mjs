@@ -1,21 +1,24 @@
 // node scripts/lighthouse.mjs [path…] — Lighthouse (mobile + desktop) against `astro preview`, using Playwright's Chromium.
 // Run `npm run build` first. Reports go to .screenshots/lighthouse/ (gitignored); scores are printed.
+// LH_BASE=https://ronnmath03.github.io node scripts/lighthouse.mjs … audits that site instead (no local server).
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const PORT = 4331;
-const BASE = `http://127.0.0.1:${PORT}`;
+const LIVE = process.env.LH_BASE?.replace(/\/$/, '');
+const BASE = LIVE || `http://127.0.0.1:${PORT}`;
 const paths = process.argv.slice(2).length ? process.argv.slice(2) : ['/'];
 const outDir = '.screenshots/lighthouse';
 
-const server = spawn(
+const server = LIVE ? null : spawn(
   process.execPath,
   ['node_modules/astro/bin/astro.mjs', 'preview', '--host', '127.0.0.1', '--port', String(PORT)],
   { stdio: ['ignore', 'ignore', 'inherit'] },
 );
 // Astro's launcher re-spawns itself and exits, so stop whatever listens on the port (see shots.mjs).
 const stop = () => {
+  if (!server) return;
   try {
     server.kill('SIGKILL');
   } catch {}

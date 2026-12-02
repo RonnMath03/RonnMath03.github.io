@@ -1,7 +1,9 @@
 # SPEC.md: Portfolio of Ronn Mathew Sino
 
 Site: https://ronnmath03.github.io · Repo: `RonnMath03/RonnMath03.github.io`
-Read CLAUDE.md first for stack, rules and verification. This file is **what** to build, the **copy**, and the **phases**.
+Read CLAUDE.md first for stack, rules and verification. This file records **what** the site is and **why** it looks the way it does.
+
+**Status: launched 2 Dec 2026** (merge commit 0d96516 on `main`, deployed by GitHub Actions). The final copy lives in `src/content/site.ts`, which is the source of truth for wording; this spec holds the design rules, the content rules and the case-study facts. Condensed after launch: the review-by-review history is in git (`git log -- SPEC.md`), and the full pre-launch version is commit 0d96516's SPEC.md.
 
 ---
 
@@ -33,38 +35,31 @@ If anything here conflicts with `assets-inbox/resume.pdf`, stop and ask Ron.
 ## 3. Information architecture
 ```
 /                        Home (one page)
-  #hero                  Standout moment 1
-  #signal-to-value       Standout moment 2 (pinned scroll sequence)
+  #hero                  Standout moment 1: sunset over the sea, waves = audio waveform
+  #signal-to-value       Standout moment 2: the WizeX process wave (pinned on desktop)
   #about
-  #experience            incl. a small "Leadership" sub-list
-  #work                  3 selected-work entries + 4 other projects (text)
-  #hackathons            compact strip
+  #experience            jobs timeline, then Education and Leadership boxes
+  #work                  3 selected-work cards + 4 other projects (hackathons folded in)
   #publications
-  #skills                "Build" | "Run" (+ "Learning")
-  #contact
+  #skills                "Build" | "Run" (+ "Learning"); tabs on phones
+  #contact               + footer: one final screen
 /work/wizex              Case study (wizechat at WizeX)
 /work/domain-adaptation  Case study
 /work/kids-mart          Case study (under construction)
 /404
 /resume.pdf              (assets-inbox/resume.pdf, the phone-free web copy)
 ```
-Navigation: the floating bottom nav (§4), items in page order: home mark, About, Experience, Work, Contact. Dark only: no theme toggle. The résumé button lives in the hero.
-Order of selected-work entries on the home page: WizeX → Kids Mart → Domain Adaptation (business first, matching the positioning).
+Navigation: the floating bottom nav (§4), items in page order: "R" home mark, About, Experience, Work, Contact, plus Résumé on desktop. Dark only. Selected-work order: WizeX → Kids Mart → Domain Adaptation (business first).
 
 ## 4. Visual design (final, 2 Dec 2026: "sunset over the sea")
 
-Chosen by Ron on a design canvas after several rounds (artboard "G" for the hero, "Signal → Value on the lagoon" for the
-section under it). **This section overrides anything older in this spec or in the current code.** The site is **dark only**:
+Chosen by Ron on a design canvas on 2 Dec (artboard "G" for the hero, "Signal → Value on the lagoon" under it) and reviewed
+step by step in the browser; the decisions from those reviews are folded into the sections below. The site is **dark only**:
 no light theme, no theme toggle.
 
 **The idea:** the hero is a sunset over the sea. The waves are the audio waveform (Ron's research) and also the sea, and as
 you scroll they flow into the Signal → Value process (the business side). Bold in one place, the hero; quiet and well set
 everywhere else.
-
-**Ron's review of the first build (2 Dec, afternoon):** the hero and Signal → Value are right (fix alignment and the
-scrollbar). For **Experience and every section below it, Ron prefers the design that was already built in Phases 1–5**
-(mono dates, tags, link buttons, card layouts) over the new plain version. Keep that design there, with only the changes
-listed under "The rest of the page". The top title bar is replaced by a **floating bottom nav** (see "Navigation").
 
 ### Still banned (the "tells")
 Applies to the hero, Signal → Value and all new work. The existing lower sections keep their current styling as Ron asked
@@ -74,7 +69,7 @@ Applies to the hero, Signal → Value and all new work. The existing lower secti
   Numbers only where content is a real sequence (the Signal → Value steps, the Kids Mart build stages, the two-sides steps).
 - A single accent word in a headline set in italic, another font or a colour.
 - " · " meta strings and "→" appended to links or buttons.
-- Identical bordered cards with hover lift. Count-up numbers (except the case-study result figures, see §5.3). Fade-and-rise reveals on every section (the one exception is the card reveal in §4 "Final polish"). Magnetic buttons. Smooth-scroll hijacking.
+- Identical bordered cards with hover lift. Count-up numbers (except the case-study result figures, see §5.3). Fade-and-rise reveals on every section (the one exception is the card rise-in in §5.4). Magnetic buttons. Smooth-scroll hijacking.
 - Emoji. **Em dashes (—) in any site copy** (use a colon, comma, full stop or parentheses; unspaced en dashes only in ranges).
 - Clichéd copy ("Let's build something that matters", "passionate", "crafting", "seamless", "leverage").
 
@@ -85,6 +80,7 @@ Applies to the hero, Signal → Value and all new work. The existing lower secti
 | `--water` | `#0A1D18` | hero sea (night water) |
 | `--water-near` | `#18322B` → `#122822` | the strip of sea at the horizon (vertical blend into `--water`) |
 | `--lagoon` | `#0B2C2C` | page background from Signal → Value down |
+| `--lagoon-deep` | `#092424` | alternate band (About, Work); OKLCH lightness 0.03 below `--lagoon` |
 | `--raised` | `#123A38` | the few raised areas (device frames, table header, tooltip) |
 | `--line` | `#24504B` | hairlines between repeated entries |
 | `--text` | `#EDE8DC` | body text (≥ 11.9:1 on every background above) |
@@ -107,180 +103,45 @@ Text contrast is AA or better everywhere. Run `scripts/contrast.mjs` after any c
 - Self-host both via Fontsource. Preload Archivo 800 (the name) and Literata 400. No other fonts. Remove Geist / Geist Mono / Instrument Serif if any remain.
 - Sentence case everywhere. Lining tabular figures for dates, tables and results.
 
-### Hero (desktop 1440 × 900; full viewport height, min 720px)
-Top to bottom, as on the canvas artboard G:
-1. **No top bar.** Navigation is the floating bottom nav (below). The hero starts with the sky.
-2. **Name** in Archivo 800, two lines ("Ronn Mathew" / "Sino"), top-left, on the sky.
-3. **Horizon glow**: one smooth vertical blend from `--sky` into `--teal-band`, `--amber` and `--coral`, ending at the horizon (~52% of the height). No hard stripes.
-4. **Sun**: a flat `--sun` disc (~220px) on the right third, half set into the sea.
-5. **Sea edge**: the top of the sea is a long, slow swell (amplitude ~4px, wavelength ~760px), not a straight line and not choppy, with a faint `--sun` line (1.3px, 45% opacity) along it. The sea starts as `--water-near` and blends down into `--water`.
-6. **Waves** (the existing canvas waveform): 4 layered lines across the sea just below the horizon, teal → amber → coral → teal along the width, brightest under the sun; a few sun glints (the old spectrogram dots) under the sun.
-7. **Text on the sea**, on a 12-column grid: the lede (Literata 27px, 4 columns), the paragraph (Literata 15.5px, 5 columns), and a small definition list (3 columns): Based in: Kochi, Kerala / Available: Now / Previously: WizeX (BigBytes LLP), IIT Mandi.
-8. **Actions row** near the bottom, sitting at least 24px above the floating nav (so nothing overlaps on any screen size): a solid `--amber` button "See selected work" (dark text), an outlined `--text` button "Résumé (PDF)", and on the right three 52px square outlined icon buttons: Email (envelope icon), LinkedIn and GitHub (their **official marks** from the free `simple-icons` package, drawn in `currentColor`, each with an `aria-label`). Square corners on all buttons.
-9. **Shoreline divider** along the very bottom: a gentle sand-coloured wave (~30px) with a foam line. It's the border between the hero and Signal → Value.
+### Page layout
+- One page container for every section: `max-width: 1280px`, side padding `clamp(24px, 5.5vw, 80px)`. Every section shares this left edge.
+- Must look excellent at 390px and 1440px; check 360, 375, 412, 768, 1024 and 1280 too.
 
-**Alignment (fix from the review; it looked "a bit out of alignment"):**
-- Put every hero element on one 12-column grid with the same outer margins as the rest of the page (the Signal → Value heading's left edge is the reference).
-- One shared left edge: name, lede and the "See selected work" button. Archivo's large letters carry side bearing, so pull the name left optically (about −0.045em, check it against the lede's left edge in a screenshot at 1440 and 1190).
-- One shared right edge: the definition list and the icon buttons.
-- The paragraph starts on a grid line (column 6) and the definition list on column 10; the sun's centre sits on the column 10/11 line.
-- Vertical spacing on the 8px scale: name → horizon, horizon → text block, text block → actions row, actions row → nav are deliberate and even (no stray gaps; the empty band under the actions row in the first build is too large).
-- **Page width (measured in the browser on 2 Dec; this is why the name looked shifted right):** at 1440px the hero, Signal → Value and Experience sit in a 1056px box with ~190px empty on each side, while the approved mockup uses ~80px side margins and a 1280px content width. The big name inside the narrow box reads as pushed in from the left. Fix: one page container for every section, `max-width: 1280px` with side padding `clamp(24px, 5.5vw, 80px)`, so at 1440 the content runs from x≈80 to x≈1360. The lower sections keep their internal layouts but share this outer left edge.
-- **Name size as in the mockup:** about 124px at 1440 (scale with the viewport, roughly `8.6vw`, capped for short screens), left-aligned on the shared left edge with the optical pull already measured (−0.07em). It does not need to fill the full width; the sun owns the right side.
-- Check at 1440, 1280, 1190 and 390 wide.
+### Hero (exactly one screen tall, `100svh`, min 600px)
+- No top bar. The name (Archivo 800, 125% width, ~124px at 1440, ~8.6vw, pulled left −0.07em optically) sits top-left on the `--sky`; three lines on phones (~52–56px, ~46px on screens under 700px tall).
+- Horizon glow: one smooth OKLCH blend from `--sky` through `--teal-band`, `--amber` and `--coral` to the horizon. Sun: a flat `--sun` disc half set into the sea (≈220px desktop, ≈120px phones), on the right.
+- Sea edge: a slow swell with a faint `--sun` line; sea from `--water-near` into `--water`. The canvas waveform (4 lines, teal → amber → coral → teal, glints under the sun) is the sea.
+- Desktop text on a 12-column grid: lede (Literata 27px), paragraph (column 6), facts list (column 10: Based in, Previously; no availability line, Ron removed it on 2 Dec), then the actions row: amber "See selected work", outlined "Résumé (PDF)", and 52px square icon buttons (Email, LinkedIn, GitHub from `simple-icons`). Square corners on all hero buttons. Everything at least 24px above the nav.
+- Phones: laid out from the bottom (text block 24px above the nav, waves 32–40px above the lede, horizon right above the waves, the sky takes what's left). Lede, then `Based in Kochi, Kerala.`, the two buttons side by side ("Selected work" below 380px), then the icon row. No paragraph and no facts list on phones.
+- Shoreline divider (sand wave ~30px with a foam line) along the bottom.
+- Copy: lede `I work where technology meets business: tech consulting, data, AI and automation.` Paragraph `I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I'm now building purchasing software for my family's baby and kids store.`
 
-**The hero fits the first screen, on every device (Ron's review, 2 Dec).** Measured in the browser at 390×844: the hero is 1144px tall, so the buttons and icons sit ~300px below the fold and the floating nav covers the facts list. Rule: the whole hero (name, scene, lede, buttons, icon row and the shoreline) is visible without scrolling, with its last element at least 24px above the floating nav. Keep `min-height: 100svh` and make the hero exactly the screen height (`height: 100svh`, min 600px), never taller.
+### Navigation: floating bottom nav, "liquid glass"
+- A pill-shaped glass bar at the bottom centre (24px from the edge plus `env(safe-area-inset-bottom)`), on every page; no top bar and no sidebar.
+- Items in page order: the "R" home mark (Archivo 800, 125% width, `aria-label="Back to top"`, links to `#hero`, or to `/` labelled "Home" on case-study pages), About, Experience, Work, Contact, and Résumé on desktop. If the page order changes, the nav changes with it.
+- Glass: fill `rgb(14 38 32 / 0.55)`, `backdrop-filter: blur(18px) saturate(160%)`, 1px inner border, a 1px top highlight, soft shadow; ~56px tall, items 44px.
+- The lens (a smaller glass pill) sits behind the current section's item and glides between items (clip-path, ~320ms ease-out), measured from the bar itself; it sits on the R over the hero and Signal → Value. `aria-current="location"` on the active link.
+- Fallbacks: no `backdrop-filter` or `prefers-reduced-transparency` → solid `--sky`; reduced motion → the lens jumps. A "Skip to content" link comes first.
 
-**Phones (under 768px wide):**
-- Name ~52–56px on three lines (Ronn / Mathew / Sino), as now; less top padding (~32px plus the safe area).
-- **No empty band of sea (Ron, 2 Dec).** With the horizon fixed at 33%, a 390×844 screen had ~176px of empty sea between the waves and the lede. Lay the phone hero out from the bottom instead: the text block (lede, facts line, buttons, icons) sits on the bottom, 24px above the nav; the waves sit directly above it (about 32–40px gap between the lowest wave and the lede); the horizon sits directly above the waves; the sky and its glow take whatever height is left between the name and the horizon. So the horizon lands at roughly 45–48% on a 390×844 phone and higher on short phones, with no fixed percentage. The sun (~120px, right side) stays half set into the sea at the horizon.
-- Under the waves, in this order: the lede (Literata ~20px, 3 lines); one short muted line `Based in Kochi, Kerala. Available now.` (Literata 15px); the two buttons side by side in one row ("See selected work" and "Résumé (PDF)", each half width, 48px tall; the shorter "Selected work" label only below 380px wide); the three icon buttons in one row (44px).
-- **No paragraph and no facts list on phones.** Remove the phone-only intro block added under the hero shoreline: on phones the paragraph and the full facts list are not shown anywhere (the About section already says the same, and the facts line above covers location and availability). Signal → Value starts directly with its heading again. On tablet and desktop the hero keeps the paragraph and the facts list as now.
-- Short phones (height under 700px, e.g. 375×667): shrink the name to ~46px; the bottom-anchored layout shortens the sky by itself. If it still doesn't fit, the icon row may drop below the fold, nothing else.
-- Check at 390×844, 375×667, 412×915 and 360×780, plus 768×1024, 1280×720 and 1440×900, with screenshots. In each one the nav must not cover any hero text.
+### Signal → Value
+- Background: the OKLCH blend from `--water` into `--lagoon`, then `--lagoon`. Heading "From signal to value" and the line `How I worked at WizeX (BigBytes LLP): from the first conversation with a business owner to a paying customer, and back again.`
+- One smooth main wave (teal → amber → coral) with five steps on its crests and troughs: 1 Talk to owners (About 20 small businesses), 2 Map the workflow (Enquiries, bookings, follow-ups), 3 Build the ROI case (Automation at 18% of the cost of a hire, an 82% saving), 4 Project-manage the build (Architecture to live customers in 4 months), 5 Live and paying, in amber (16 active clients, ₹11.7 lakh ARR).
+- One amber feedback curve (a single cubic arc with a small open arrowhead) from step 5 back into step 2, with the italic line `Feedback and new requirements from live clients flowed back into the next round of workflows.`
+- Footnote `Client and revenue figures are across WizeX.` Shoreline at the bottom.
+- Phones: the wave runs vertically with labels to the right, starting at step 1 (never through the heading); the feedback curve goes back up on the left.
 
-**Hero copy:** lede `I work where technology meets business: tech consulting, data, AI and automation.` Paragraph `I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I'm now building purchasing software for my family's baby and kids store.`
-
-### Navigation: floating bottom nav, "liquid glass" (replaces the top title bar)
-- A **pill-shaped glass bar** floating at the bottom centre of the viewport (24px from the bottom, plus `env(safe-area-inset-bottom)`), on every page.
-- Items, **in the same order as the sections on the page** (Ron, 2 Dec: the old order Work, Experience, About looked out of order): a **home mark**, then About, Experience, Work, Contact (Archivo 600, 15px), and a small "Résumé" item at the end (dropped on phones if it doesn't fit, as below). If the page order ever changes, the nav order changes with it.
-- **Home mark** (Ron asked for a way back to the hero): the first item is a small monogram "R" in Archivo 800 at 125% width (the name's face), in `--text`, inside a 44px square item, `aria-label="Back to top"`. It links to `#hero` (on case-study pages it links to `/` and replaces the "Home" text item). The lens sits behind it while the hero or Signal → Value is the current section. Not a sun or any other picture. Use the same "R" for the favicon in step 4 so the mark and the tab icon match.
-- **Glass material:** fill `rgb(14 38 32 / 0.55)`; `backdrop-filter: blur(18px) saturate(160%)` (with the `-webkit-` prefix); a 1px inner border `rgb(255 255 255 / 0.14)`; a thin specular highlight along the top inner edge (a 1px inset light line, 0.25 opacity); a soft shadow `0 8px 32px rgb(0 0 0 / 0.35)`. Height ~56px, horizontal padding 8px, items 44px tall.
-- **Active section:** a smaller glass "lens" pill (`rgb(237 232 220 / 0.12)` with its own 1px highlight) sits behind the current section's item and glides to the next item as you scroll (transform only, ~320ms, `cubic-bezier(0.22, 1, 0.36, 1)`). `aria-current="location"` on the active link.
-  - **Bug to fix (measured 2 Dec at 390px):** the lens sits ~8px to the left of the active item (for "Contact" it covers 260–336 while the link is 269–346), so the text looks pushed against its right edge. Cause: `clipFor()` in `Nav.astro` uses `a.offsetLeft`, which is measured from the `<ul>` (its offset parent), not from the bar, so it misses the bar's 8px side padding. Fix: measure from the bar, e.g. `const b = bar.getBoundingClientRect(), r = a.getBoundingClientRect(); left = r.left - b.left - bar.clientLeft; right = b.right - r.right - bar.clientLeft;`, and recompute on resize and after fonts load (`document.fonts.ready`). Check that the lens is centred on each of the four items, with equal space left and right of the text, at 360, 390 and 1440 wide.
-- Text inside stays readable over every background (hero sky, sun, sea, lagoon): check AA with the blur on; increase the fill opacity if any spot fails.
-- Fallbacks: no `backdrop-filter` support, or `prefers-reduced-transparency: reduce` → solid `--sky` fill. Reduced motion → the lens jumps without gliding.
-- Phones: the same bottom pill (thumb-friendly). If the items don't fit at 360px, drop "Résumé" from the bar (it's in the hero) before shrinking text below 14px.
-- Keyboard: a "Skip to content" link stays first in the tab order; the nav is a `<nav aria-label="Primary">`.
-- Development only: disable Astro's dev toolbar (`devToolbar: { enabled: false }` in `astro.config.mjs`), because it sits at the bottom centre and covers the nav while Ron reviews.
-
-### Signal → Value (the section under the hero)
-- Background: the OKLCH blend from `--water` into `--lagoon` (above), then `--lagoon`.
-- Heading "From signal to value" (Archivo 800, 120%, ~52px) and the line `How I worked at WizeX (BigBytes LLP): from the first conversation with a business owner to a paying customer, and back again.`
-- **The main wave**: one smooth line (5px, teal → amber → coral gradient) with a faint parallel line under it, crossing the full width. **Five steps** sit on its crests and troughs as small cream dots (the last one larger and `--amber`). Labels alternate above and below the line: step number and name in Archivo 700, one line of detail in Literata:
-  1 Talk to owners: About 20 small businesses
-  2 Map the workflow: Enquiries, bookings, follow-ups
-  3 Build the ROI case: Automation at 18% of the cost of a hire, an 82% saving
-  4 Project-manage the build: Architecture to live customers in 4 months
-  5 Live and paying (amber): 16 active clients, ₹11.7 lakh ARR
-- **The feedback curve**: ONE simple curve (a single cubic arc, 3.5px, `--amber`, round caps) from step 5 dipping below the main wave and rising back into step 2, ending in a small open arrowhead. Nothing else on it: no second line, no wiggles. Below its lowest point, one italic sentence in `--sun`-ish amber: `Feedback and new requirements from live clients flowed back into the next round of workflows.`
-- Footnote: `Client and revenue figures are across WizeX.`
-- **Shoreline at the bottom:** the section ends with the same shoreline divider as the hero (sand wave ~30px with the foam line), as a continuation of it. The shoreline is the transition device between the hero, Signal → Value and the rest of the page.
-- This **replaces** the earlier Signal → Value design (the Signal/Model/Product/Customers/Value nodes). The research story now lives in the hero waves and the domain adaptation case study.
-- Phones: the wave runs vertically (top to bottom) with labels to the right; the feedback curve becomes a curve on the left side going back up from 5 to 2.
-- **Bug seen on 2 Dec at ~800px wide:** the vertical line starts at the top of the section and runs through the heading and intro paragraph. The line must start below the intro (at step 1's dot) at every width, and the layout switch between the horizontal and vertical versions must not leave a width where they overlap text. Check 768, 800, 900 and 1024 wide.
-
-### The rest of the page (Experience and everything below: keep the existing design)
-- **Keep the Phase 1–5 design** of Experience, Selected work, Other projects, Hackathons, Publications, Skills and Contact as it is now: margin-column dates in the mono face, role and org line, bullets, link buttons, tag rows, cards where they exist. Ron likes it.
-- **Undo the Phase 6 restyle of the WizeX experience entry** so it matches the other entries again.
-- **Minor changes only:**
-  - Every pill shape (tags, link buttons such as "GRL code", chips, small badges) becomes a **squircle**: `border-radius: 12px` plus `corner-shape: squircle` where supported (progressive enhancement; browsers without it show the rounded rectangle). Small tags: 10px. Nothing in these sections stays fully round-ended.
-  - Recolour to the final palette: background `--lagoon`, tag fill `--raised`, tag text `--teal`, borders `--line`. Body text stays Literata; the mono face stays for dates and tags.
-  - Copy rules still apply: no em dashes in copy.
-- Background `--lagoon` down to the footer.
-- **Shoreline as the section breaker** (Ron, 2 Dec): use the shoreline divider between the major groups of the page wherever it works, not only under the hero and Signal → Value. Suggested breaks: after Experience, after the work group (Selected work, Other projects, Hackathons), and before Contact. Not between small sub-sections inside a group, and not twice in a row on screen. Vary the wave's phase a little each time so the breaks don't look stamped. Foam drifts only while on screen. On case-study pages use it once or twice at natural breaks (for example before Results).
-- Construction tape on Kids Mart stays.
-- **Footer as a bookend:** a thin horizon strip (the same glow blend, ~40px tall) with the shoreline line above it, then the footer text on `--sky`.
-- **Scrollbar** (fix from the review; it looked odd next to Signal → Value): the page must scroll on the document itself, never on an inner wrapper (check that `html`/`body` aren't creating a second scroll container, e.g. through `overflow` on a layout wrapper, and that ScrollTrigger uses the window as its scroller). Style the native scrollbar to blend: `scrollbar-width: thin; scrollbar-color: rgb(169 185 190 / .45) transparent;` on `html`. No custom scrollbar widgets.
-- Case-study pages: the same palette; a short header band on `--sky` with the name of the case study in Archivo and a thin horizon glow strip under it; content on `--lagoon`.
-
-### Length and navigation pass (Ron's review, 2 Dec evening; do this before step 3)
-Ron: "the work and experience sections feel too long and tiring to scroll, there's too much text, especially on mobile." Measured in the browser on 2 Dec (after step 2): the home page is **13,076px tall on a 390×844 phone (15.5 screens)**. Experience is 2,912px (3.5 screens) and Work is 3,038px (3.6 screens). On desktop at 1440×900 the page is 11,814px; Work is 3,080px because the selected-work cards sit in the narrow column next to the sticky sidebar. The same WizeX facts appear five times (hero, Signal → Value, Experience, the wizechat card, the case study).
-**Target:** the phone page at most ~9,500px (about a third shorter), Experience under ~1,600px and Work under ~2,000px on a 390×844 phone. Measure before and after and report the numbers. The look of the entries (mono dates, tags, link buttons, cards) stays; what changes is the amount of text and the layout around it.
-
-**1. Experience: shorter entries (this copy replaces §6 Experience).** The detail lives in Signal → Value and the case studies, so the timeline only needs the headline facts.
-1. **Operations Head, WizeX**, BigBytes LLP, Dec 2025 – Sep 2026
-   - Ran customer discovery with ~20 small-business owners and built the ROI case we sold on: automation at ~18% of the cost of hiring an extra employee.
-   - Project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months. Across WizeX: 16 active clients, ₹11.7 lakh ARR.
-   - Automated internal expense, accounts and work tracking with Google Apps Script and Gemini.
-   - Links: Case study (/work/wizex), BigBytes. (wizeflow and the salescamp pilot go in its "More", point 4.)
-2. **Research Intern (team lead)**, Indian Institute of Technology Mandi, Feb 2025 – Jun 2025
-   - Reduced "device shift", the accuracy drop when audio comes from a different recorder: +12.2% (GRL) and +5.6% (CST) on unseen devices (DCASE TAU 2020), with PyTorch pipelines on PaSST over 16.9k+ clips.
-   - Links: GRL code, CST code.
-3. **Co-Founder**, TripAmigo, Apr 2024 – Jun 2025
-   - Sold custom tours to ~20 colleges (60+ travellers each), and built and ran the company website, tripamigo.in.
-   - Link: tripamigo.in.
-4. **Vice President**, Kerala Management Association, RSET Chapter, Sep 2024 – Dec 2025
-   - Led 5+ events bridging engineering and management students, and supported delegate management at the 42nd KMA Annual Management Convention.
-5. **B.Tech, Computer Science & Business Systems**, Rajagiri School of Engineering & Technology, Oct 2022 – May 2026: one line, `CGPA 8.34. MeitY IndiaAI Fellowship (₹1,00,000) for final-year research.`
-- Remove the separate "Products:" line and the muted tools lines.
-- **Tag rows ("skills used") move inside "More" below 768px** (point 4). On desktop keep them visible, at most one row per entry (trim to the 4–5 most relevant tags).
-- Leadership sub-list stays as it is (it's already short).
-
-**2. Work: lighter on phones, wider on desktop.**
-- **Desktop (≥1024px): remove the sticky left sidebar** (name, tagline, section list and icons). The bottom nav now does its job, so the sidebar is a second navigation with a different order, and it squeezes the content into a narrow column. Experience keeps its date margin column inside the 1280px page container. Ron liked the entries, not the sidebar; if he wants it back, it's one revert.
-- **Selected-work cards on desktop:** image on the left (about 55%), text on the right, one card per row, so each card is about one image tall (~380px) instead of image-above-text (~1,000px). The wizechat and Domain Adaptation cards keep image left; Kids Mart flips to image right, so the three alternate.
-- **Selected-work cards on phones:** image above text, but the image at 16:9 and at most ~210px tall; the outcome row is a single line (wrap allowed only at 360px); "Read case study" stays.
-- **Other projects:** compact on every size: title and its context on one line, **one sentence**, links, and a "More" toggle (point 4). Tag rows move inside "More" below 768px. Copy (replaces §6 "Other projects"):
-  - *Voice Scam Shield* (Hack-Nation Global AI Hackathon, Aug 2025): `I built the backend of a scam-call detector that combines voice-deepfake detection, Whisper transcription and scam-phrase rules into one risk score; Roshan Sherry built the frontend.` Link: Code.
-  - *FoodFit* (Hacksus'25, team lead): `A full-stack ML web app, built in 24 hours, that tracks food consumption and predicts waste.` Link: Code.
-  - *TripAmigo website* (co-founder): `The production site for the travel company I co-founded.` Links: Live, Code.
-  - *Sustania* (team lead, Jul – Nov 2024): `An Arduino IoT irrigation system with a React dashboard and a scikit-learn model.` Link: Code. (Still no accuracy figure and no paper link.)
-- **Fold Hackathons into Other projects** and remove the Hackathons section: the two hackathon builds already name their hackathon above, and HackQuest'25 is in Leadership. End Other projects with one muted line: `Also took part in AI Builders Lab Bootcamp, Reply Code Challenge, GenCyS CTF, Hacktivate and HacKernel 2.0.` Remove Hackathons from any nav or list; the numbered section labels renumber in page order.
-
-**3. Leftovers from step 2 (fix in this pass):**
-- Contact heading becomes `Contact` with the §6 line under it (`I'm looking for roles where technology, data and business decisions meet: tech consulting, AI and automation, process intelligence. Email is the fastest way to reach me.`). Remove the gradient accent word and the gradient background washes there.
-- Remove every em dash from the copy now (not in step 4), e.g. "Process Mining Fundamentals, Celonis Academy (in progress)". Use a colon, comma or parentheses.
-- Keep as they are (part of the Phase 1–5 look Ron chose): the numbered section labels and the subtle card hover. Only renumber the labels after removing Hackathons.
-
-**4. Details on demand (Ron, 2 Dec): "More" inside each entry.** The short copy above is what everyone sees, and every key number stays in it (recruiters skim and most won't open anything). The supporting detail that isn't repeated elsewhere goes behind a small toggle at the end of the entry:
-- Native `<details>`/`<summary>` (no JS needed, works with the keyboard and screen readers, the text stays in the HTML for search). The summary is a small squircle link button reading "More", which changes to "Less" when open. Opening is instant; the revealed content may fade in (opacity, 200ms). No height animation, no modal, no separate page.
-- On phones, the tag row of each entry moves inside its "More" (instead of being hidden). On desktop the tag row stays visible and "More" holds only the extra text.
-- What goes inside (only what isn't already shown above it):
-  - WizeX: `Planned milestones, delegated work across the tech team, and managed domains and hosting on DigitalOcean and Cloudflare.` `wizeflow, a customisable clinic workflow-management product: 2 clinic clients.` `salescamp, a short outbound sales pilot, run in-house to win customers for wizechat and wizeflow: trained callers with scripts and a progress-tracking web app; ~10 demos and 2–3 paid conversions. It didn't fully work out: cold outbound was slow to convert.`
-  - IIT Mandi: `Built modular Python/PyTorch pipelines over 16.9k+ audio clips using PaSST, a pretrained audio transformer, and validated the methods first on SVHN → MNIST (92.5% target accuracy).`
-  - TripAmigo: `Designed itineraries, streamlined trip-planning workflows and ran digital marketing.`
-  - Voice Scam Shield: `A FastAPI service combining voice-activity detection, Whisper transcription, AASIST-L voice-deepfake detection and scam-phrase rules into one risk score (Safe, Suspicious or Scam). Roshan built the mobile-first frontend.` plus its tags.
-  - FoodFit, TripAmigo website, Sustania: their tags only (FoodFit also `Aimed at UN SDG 12, responsible consumption.`).
-  - KMA and Education: no "More" (nothing to add).
-- Closed is the default on every size. Height targets above are measured with everything closed.
-
-**Check:** 390×844, 360×780 and 1440×900 full-page screenshots before and after, plus the page height and each section's height in a table. Nav: the lens sits on the home mark in the hero and on the right item in every section, in page order.
-
-### Length pass, round 2 (Ron, 2 Dec: "not sure the cutting was effective enough")
-Measured in the browser after step 2b at 390×844: the page went from 13,071px to **10,883px (12.9 screens)**, only 17% shorter. The cuts were at the edges; the real repetition is still there. Section heights on the phone: About 1,068, Experience 1,956 (the WizeX entry alone 492), Work 2,544, Skills 1,423, Contact 674. Desktop (9,587px) is fine and should not change except where noted.
-**Target:** the phone page under ~9,300px, with these four changes. Report the same height table again.
-
-1. **About: say why, not what (about −450px on phones; applies to every size).** About's second paragraph retells WizeX, TripAmigo, IIT Mandi and Kids Mart, all of which follow directly below it. New copy (replaces §6 About):
-   > I studied Computer Science & Business Systems because I grew up in a business family and kept seeing how much better a business runs when the people building its technology understand the business. That's the work I want to do.
-   >
-   > Right now I'm building purchasing software for my family's baby and kids store and learning process mining, because finding where a process leaks time and money is exactly the problem I like.
-   >
-   > Off the keyboard: trekking, competitive 10K and trail runs, long cycling rides, and any trip that ends somewhere green.
-   Keep the facts row under it as it is.
-2. **Experience: one more cut (about −450px on phones).**
-   - WizeX visible bullets become two: `Ran customer discovery with ~20 small-business owners, built the ROI case we sold on (automation at ~18% of the cost of a hire) and project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months.` and `Across WizeX: 16 active clients, ₹11.7 lakh ARR.` The Apps Script and Gemini bullet moves into its "More", before the wizeflow and salescamp lines.
-   - **Move the KMA Vice President entry into Leadership** (it is a student leadership role, like the others there). Experience then has WizeX, IIT Mandi, TripAmigo and Education.
-   - **Leadership becomes three one-line entries** (role and organisation, dates in the mono face, then one short clause), no paragraphs:
-     - Vice President, Kerala Management Association, RSET Chapter (Sep 2024 – Dec 2025): `5+ events bridging engineering and management students.`
-     - Chairperson, RSET Astronomy Club (May 2025 – Apr 2026): `live data workshops on the NASA Exoplanet Archive, MAST and Galaxy Zoo.`
-     - Organizer, HackQuest'25 (Oct 2025): `a 24-hour hackathon at RSET.`
-3. **Skills on phones: Build and Run as two tabs (about −650px on phones).** Below 768px, show a two-button segmented control ("Build" and "Run", squircle, the active one filled `--raised` with `--text`), with Build selected first; only the selected column is shown. Use real tab semantics (`role="tablist"`, `role="tab"`, `aria-selected`, `role="tabpanel"`, arrow keys move between tabs); both panels stay in the HTML. Switching is instant with a 150ms opacity fade. On tablet and desktop nothing changes: both columns side by side, and the Build ↔ Run highlight stays. Also, on every size, remove the "Events & community" group from Run (it repeats Leadership) and set the Learning box as two plain lines without the box on phones.
-4. **Nothing else.** The selected-work cards, Other projects, the body text size and the hero stay as they are (Claude Code's options b and d are not taken; a is replaced by the tabs above, c by the Leadership change).
-
-### Education as its own block (Ron, 2 Dec: "it looks blended in")
-After 2c the phone page is 9,679px (11.5 screens, from 15.5), which is accepted; don't chase the remaining ~375px. One more change: Education is still drawn as a fifth timeline entry, identical to the jobs, with only a tiny "Education" label, so it reads as another job.
-- Take Education out of the timeline. The timeline is jobs only: WizeX, IIT Mandi, TripAmigo.
-- Under the timeline, two blocks in the same boxed style the Leadership block already uses, each with its small heading: **Education** first, then **Leadership**. On desktop (≥1024px) they sit side by side in two columns of equal width; below that they stack (Education on top).
-- Education block content: `B.Tech, Computer Science & Business Systems` (Archivo 700), `Rajagiri School of Engineering & Technology` (Literata), `Oct 2022 – May 2026` (mono dates, as elsewhere), then one line `CGPA 8.34. MeitY IndiaAI Fellowship (₹1,00,000) for final-year research.` No "More", no tags.
-- The section heading stays "Experience". The page and section heights should not grow on phones (report them); on desktop Experience should get shorter because the two blocks sit side by side.
-
-### Final polish (Ron's review after step 4, 2 Dec night)
-Measured in the browser at 390×844 and 1440×900.
-1. **Card motion back (Ron: "it lost some animation like the slightly bouncy cards").** Phase 3 removed the scroll reveals, where cards and entries rose in with a stagger, and on phones the cards now have no motion at all (the hover lift only runs with a mouse). Bring back one reveal, for cards and entries only, as the one exception to the reveal ban:
-   - What moves: the three selected-work cards, the four Other projects entries, the three Experience timeline entries, the Education and Leadership boxes, and the Publications entry. Headings, paragraphs, About, Skills and Contact do not.
-   - How: each rises 16px and fades in (opacity 0 → 1, translateY 16px → 0) once, when about 15% of it is in view, over 650ms with a gentle overshoot, `cubic-bezier(0.34, 1.4, 0.64, 1)` (it settles about 1–2px past its place and back, "slightly bouncy", never a wobble). Items that enter together stagger by 70ms.
-   - Safe by default: everything is visible without JavaScript; the hidden start state is only applied by a class the script adds before first paint, and anything already in view on load shows immediately. `prefers-reduced-motion: reduce` → no reveal. Transform and opacity only.
-   - Touch: on touch screens, cards and entries with a link get a press response, `scale(0.985)` while pressed, 120ms, released with the same overshoot curve. The desktop hover lift stays as it is.
-2. **Contact and the footer fit one screen.** Now Contact is 674px plus the footer 316px on a phone (about 990px on an 844px screen, with the nav covering the bottom 100px), and 630 + 262px on desktop. Make Contact plus the footer one final screen: at 390×844, 360×780 and 1440×900 the Contact heading, line, email button, links and the whole footer are visible at once when scrolled to the bottom, with the footer text clear of the nav.
-   - Tighter Contact: less top padding (about 48px on phones, 80px on desktop), heading ~40px on phones; the LinkedIn, GitHub and Résumé buttons in one row (wrapping only below 380px); "Open in mail app" on the same line as the copy button where it fits.
-   - Tighter footer: the glow strip 24px, the copyright line and the links in one compact block, and bottom padding just enough to clear the nav (nav height + 16px + `env(safe-area-inset-bottom)`).
-   - Report the combined height at the three sizes.
-3. **Construction tape covers the photo edge to edge.** On desktop the tape runs x 721–1189 while the photo spans 778–1349: it starts outside the photo and stops 160px short. On phones it stops ~40px short of the right edge. Put the tape inside the photo's frame (clipped by it), make it about 130% of the photo's width and centred so that after the −4° rotation it runs off both edges, and keep it across the lower third of the photo. Same on the Kids Mart case-study page if the same component is used there.
-4. **Section separation by background bands.** Add one token, `--lagoon-deep: #092424` (OKLCH lightness 0.03 below `--lagoon`; text 13.3:1, muted 8.0:1, teal 6.5:1), and alternate the major groups on the home page:
-   - Signal → Value: `--lagoon` (as now); About: `--lagoon-deep`; Experience: `--lagoon`; Work (Selected work and Other projects): `--lagoon-deep`; Publications and Skills: `--lagoon`; Contact and the footer: `--sky`, so the page ends where it began.
-   - Where a shoreline break sits on a boundary, the shoreline is the edge between the two tones. Where there is no shoreline (About → Experience), blend the two tones over about 64px in OKLCH, never a hard line.
-   - Run `scripts/contrast.mjs` on both tones. Case-study pages: alternate the same way between their main sections only if it reads well; otherwise leave them.
+### Lower sections (Experience and below)
+They keep the Phase 1–5 look Ron chose (mono dates, tags, link buttons, cards), recoloured to the final palette, with every pill shape a squircle (`border-radius: 12px`, 10px on small tags, plus `corner-shape: squircle`). Decisions made in the review rounds of 2 Dec:
+- **Length, phones first.** The phone page went from 15.5 to about 11.5 screens. Key numbers stay visible; supporting detail sits behind native `<details>` "More" toggles (closed by default, "More"/"Less", no height animation), and on phones each entry's tags move inside its "More". Report page and section heights at 390×844 after any change here.
+- **About** says why, not what: two short paragraphs plus the hobbies line, then the facts row.
+- **Experience**: a jobs-only timeline (WizeX in two visible bullets, IIT Mandi, TripAmigo), then two boxes, **Education** first and **Leadership** (KMA Vice President, Astronomy Club Chairperson, HackQuest'25 organizer, one line each), side by side from 1024px and stacked below.
+- **Work**: selected-work cards with image and text side by side on desktop (alternating sides) and a 16:9 image (max ~210px) above text on phones; Other projects as title, context, one sentence, links and "More". Hackathons are folded into Other projects with one "Also took part in…" line.
+- **Skills**: Build and Run side by side on tablet and desktop (with the Build ↔ Run highlight); accessible Build/Run tabs on phones; no "Events & community" group.
+- **Contact and the footer are one final screen** at 390×844, 360×780 and 1440×900: heading "Contact", one line, the email button with copy, LinkedIn/GitHub/Résumé in one row; the footer with a 24px glow strip, copyright `© 2026 Ronn Mathew Sino. Built with Astro, hosted on GitHub Pages.`, links, and bottom padding that clears the nav.
+- **Background bands**: Signal → Value `--lagoon`, About `--lagoon-deep`, Experience `--lagoon`, Work `--lagoon-deep`, Publications and Skills `--lagoon`, Contact and the footer `--sky`. Shoreline breaks after Signal → Value, after Experience, after Work and before Contact mark the colour change; elsewhere the tones blend over ~64px, never a hard line.
+- **Construction tape** (Kids Mart): amber and lagoon stripes, rotated −4°, about 130% of the photo's width so it runs off both edges, clipped to the photo, in its lower third; slow marquee that pauses on hover.
+- **Case-study pages**: a short `--sky` header band with the title in Archivo and a thin glow strip, content on `--lagoon`, one shoreline break, no bands.
+- Scrollbar: the document scrolls (never an inner wrapper), `scrollbar-width: thin; scrollbar-color: rgb(169 185 190 / .45) transparent;`.
 
 ## 5. Motion (suits the sea; only these things move on their own)
 
@@ -299,8 +160,8 @@ SVG `stroke-dashoffset`, and canvas drawing. **`prefers-reduced-motion: reduce` 
   the waves calm and converge into one line, which hands off into Signal → Value's main wave.
 - Off-screen or hidden tab: pause everything (already built for the canvas).
 
-### 5.2 Signal → Value (rebuild the Phase 3 sequence in this new form)
-- Desktop: pin for ~150vh. The main wave **draws left to right** with scroll (`stroke-dashoffset`). Each step's dot appears
+### 5.2 Signal → Value
+- Desktop: pin for ~120vh. The main wave **draws left to right** with scroll (`stroke-dashoffset`). Each step's dot appears
   (scale 0.6 → 1, 300ms) and its label fades in as the line reaches it. Figures are final from the start (no counting).
 - After step 5 lands, the **feedback curve draws from 5 back to 2** (~0.8s eased), then its arrowhead appears, then the italic sentence fades in.
 - Afterwards, small `--sun` dots travel slowly along the main wave (one every few seconds), and occasionally one rides the
@@ -321,97 +182,24 @@ SVG `stroke-dashoffset`, and canvas drawing. **`prefers-reduced-motion: reduce` 
   - `prefers-reduced-motion: reduce` → no counting, final values only.
   - Nowhere else on the site: no count-ups on the home page.
 
-### 5.4 Not allowed
-Section fade-ins (cards and entries only may rise in, §4 "Final polish"), count-ups (the one exception is in §5.3), hover lifts, magnetic buttons, parallax on content, smooth-scroll libraries, cursor followers.
+### 5.4 Card rise-in (the one reveal; Ron asked for the "slightly bouncy cards" back)
+- Only the three selected-work cards, the four Other projects entries, the three timeline entries, the Education and Leadership boxes and the Publications entry. Headings, paragraphs, About, Skills and Contact never animate in.
+- Each rises 16px and fades in once, when ~15% is in view, over 650ms with `cubic-bezier(0.34, 1.4, 0.64, 1)` (settles 1–2px past and back); items arriving together stagger 70ms.
+- Never hidden without JavaScript, with reduced motion, or when landing on an anchor; things already in view show at once.
+- Touch: cards and entries with a link press to `scale(0.985)` (120ms) and spring back. The desktop hover lift (−2px with a teal edge) stays.
+
+### 5.5 Not allowed
+Section fade-ins (only cards and entries rise in, §5.4), count-ups (the one exception is in §5.3), hover lifts, magnetic buttons, parallax on content, smooth-scroll libraries, cursor followers.
 
 ## 6. Section copy
-
-### About
-> I studied Computer Science & Business Systems because I grew up in a business family and kept seeing how much better a
-> business runs when the people building its technology understand the business. That's the work I want to do.
->
-> At WizeX (BigBytes LLP) I sat with small-business owners, mapped how they handled customers on WhatsApp, built the ROI case
-> we sold on, and project-managed our product from architecture to paying customers in four months. Before that I co-founded
-> TripAmigo, a college-travel company, and did ML research at IIT Mandi and in my final-year project, work that earned a MeitY
-> IndiaAI Fellowship and a first-author IEEE paper. Right now I'm building purchasing software for my family's two-branch
-> baby and kids store, and learning process mining, because finding where a process leaks time and money is exactly the
-> problem I like.
->
-> Off the keyboard: trekking, competitive 10K and trail runs, long cycling rides, and any trip that ends somewhere green.
-
-End the About text with one plain sentence of facts: `B.Tech in Computer Science & Business Systems from RSET (2026, CGPA 8.34), MeitY IndiaAI Fellow, first-author IEEE paper.`
-
-### Experience (dates and place in the margin column; role and org, then 2–5 bullets, then a muted tools line)
-1. **Operations Head, WizeX, BigBytes LLP**, Dec 2025 – Sep 2026. Products: wizechat (main), wizeflow, salescamp.
-   - **wizechat** (WhatsApp automation for small businesses): ran discovery with ~20 non-technical owners, mapped their customer workflows and designed automations to fit. Across WizeX: 16 active clients, ₹11.7 lakh ARR.
-   - Built the ROI case at the core of the sales pitch: automation cost ~18% of hiring an extra employee, an 82% saving.
-   - Project-managed the build from architecture to live customers in 4 months: planned milestones, delegated work across the tech team, and managed domains and hosting on DigitalOcean and Cloudflare.
-   - **wizeflow**, a customisable clinic workflow-management product: 2 clinic clients. **salescamp**, a short outbound sales pilot: trained callers with scripts and a progress-tracking web app; ~10 demos, 2–3 paid conversions.
-   - Automated internal expense, accounts and work tracking in Google Sheets with Apps Script and Gemini.
-   - Links: case study → /work/wizex · [BigBytes](https://bigbytes.org)
-2. **Research Intern (team lead), Indian Institute of Technology Mandi**, Feb 2025 – Jun 2025
-   - Reduced "device shift", the accuracy drop when audio comes from a different phone or recorder than the training data: +12.2% (GRL) and +5.6% (CST) on unseen devices over a no-adaptation baseline (DCASE TAU 2020).
-   - Built modular Python/PyTorch pipelines over 16.9k+ audio clips using PaSST, a pretrained audio transformer; validated the methods first on SVHN → MNIST (92.5% target accuracy).
-   - Links: github.com/UDA-IIT-Mandi/UDA-Gradient-Reversal-Layer · github.com/UDA-IIT-Mandi/UDA-Cycle-Self-Training
-3. **Vice President, Kerala Management Association, RSET Chapter**, Sep 2024 – Dec 2025
-   - Led planning and coordination of 5+ events bridging engineering and management students; supported delegate management at the 42nd KMA Annual Management Convention 2025.
-4. **Co-Founder, TripAmigo**, Apr 2024 – Jun 2025. A college tours company in Kochi.
-   - Sold custom tours to ~20 colleges (60+ travellers each), designing itineraries and streamlining trip-planning workflows.
-   - Built and deployed the company website, tripamigo.in, and ran digital marketing.
-5. **Education: B.Tech, Computer Science & Business Systems, Rajagiri School of Engineering & Technology**, Oct 2022 – May 2026. CGPA 8.34. MeitY IndiaAI Fellowship (₹1,00,000) for final-year research.
-
-**Leadership** (compact sub-list under the timeline)
-- Chairperson, RSET Astronomy Club (May 2025 – Apr 2026; earlier Operations Co-Lead and Acting Chairperson). Ran live data workshops on the NASA Exoplanet Archive, MAST and Galaxy Zoo.
-- Organizer, HackQuest'25: core organizing team for a 24-hour hackathon at RSET (Oct 2025).
-
-### Work
-Three selected-work entries (large image, title link, one sentence, one plain outcome line; see §4), then four other projects as short text entries.
-
-**Selected work** (in this order)
-1. *wizechat at WizeX*: "WhatsApp automation for small businesses, from customer discovery to paying customers in four months." Outcome line: "₹11.7 lakh ARR and 16 active clients across WizeX." Visual: `wizechat-inbox-dark.png` cropped to the chat area, with the WhatsApp customer view overlapping in a phone frame; small wizechat logo.
-2. *Kids Mart Purchase & Reorder App*: "Purchasing software for my family's two-branch baby and kids store, built on top of its existing ERP." Outcome line: "In progress. Stage 2, an AI reorder assistant, is planned." Visual: `kids-mart-building.webp`. **Construction tape** across one corner of the image (see §7.3).
-3. *Domain Adaptation for Acoustic Scene Classification*: "Keeping sound-recognition models accurate when the recording device changes." Outcome line: "Accuracy on unseen devices up from 53.9% to 65.5%. MeitY IndiaAI Fellowship." Visual: t-SNE before/after thumbnail.
-
-**Other projects** (title, one or two sentences, a muted tools line, text links)
-- *Voice Scam Shield*: Hack-Nation Global AI Hackathon (Aug 2025), built with Roshan Sherry. I built the backend: a FastAPI service combining voice-activity detection, Whisper transcription, AASIST-L voice-deepfake detection and scam-phrase rules into one risk score (Safe / Suspicious / Scam); Roshan built the mobile-first frontend. Tools: FastAPI, Whisper, AASIST-L. [Code](https://github.com/Roshan-Sherry/voice-scam-detector). Never imply Ron wrote the whole project.
-- *FoodFit*: built in 24 hours at Hacksus'25 as team lead: a full-stack ML web app that tracks food consumption and predicts waste (UN SDG 12). Tools: Python, TypeScript, React, REST API. [Code](https://github.com/RonnMath03/FoodFit).
-- *TripAmigo website*: the production site for the travel company I co-founded. Tools: React, TypeScript, Tailwind, Vite. [Live](https://www.tripamigo.in/), [Code](https://github.com/RonnMath03/TripAmigo).
-- *Sustania* (last, visually quietest): team lead on an Arduino IoT irrigation system with a React dashboard, SQLite back end and a scikit-learn model (Jul – Nov 2024). Tools: Arduino, React, scikit-learn. [Code](https://github.com/RonnMath03/Sustania). **No accuracy figure, no paper link** (Ron's choice). Image: `Sustania/media/Screenshots/1-dashboard.png`.
-
-### Hackathons (three short text entries plus one "also" sentence; no tiles)
-- **Hack-Nation Global AI Hackathon**, Aug 2025: built the backend of Voice Scam Shield
-- **Hacksus'25**, Mar 2025: team lead, built FoodFit in 24 hours
-- **HackQuest'25**, Oct 2025: organizer
-- Also: AI Builders Lab Bootcamp, Reply Code Challenge, GenCyS CTF, Hacktivate and HacKernel 2.0 (Hack Club RSET)
-
-### Publications
-- **R. M. Sino**, A. A. Pius, D. James, M. Antony, A. Rao, A. Dileep. *State-of-the-Art Domain Adaptation in Deep Learning for Acoustic Scene Classification.* ICTEST 2026, IEEE Xplore. Links: Paper (https://ieeexplore.ieee.org/abstract/document/11722993), Code (https://github.com/RonnMath03/UDA-mfdwc-wavelet_features). A short muted note: "First author. A literature review."
-- Only this paper. Do **not** list the Sustania paper.
-
-### Skills: two columns, "Build" and "Run", plus a "Learning" line
-**Build**
-- Languages & data: Python, SQL (MS SQL Server, MySQL, Oracle, SQLite), TypeScript / JavaScript, C / C++, Pandas, NumPy
-- ML & generative AI: PyTorch, scikit-learn, Whisper, domain adaptation (GRL, CST), LLM integration, prompt and context engineering, LLM workflow automation
-- Web & cloud: React, FastAPI, REST APIs, WhatsApp Business API, Google Apps Script, Git / GitHub Actions, Cloudflare, DigitalOcean
-- AI-augmented delivery: Claude Code (Anthropic certificate, Nov 2026), Antigravity, Gemini
-
-**Run**
-- Customer discovery & requirements: workshops with non-technical owners, mapping workflows, writing PRDs
-- Value & sales: ROI cases, sales pitches, client onboarding
-- Delivery: project management, milestones, delegation across a tech team
-- Operations: procurement & inventory processes, internal process automation
-- Events & community: KMA chapter events, Astronomy Club workshops, HackQuest'25
-
-**Learning:** Process Mining Fundamentals, Celonis Academy (in progress). IBM Artificial Intelligence Fundamentals (Dec 2024).
-
-Interaction: hovering/tapping a "Run" item softly highlights related "Build" items (e.g. Operations ↔ SQL, Google Apps Script; Value & sales ↔ WhatsApp Business API). Keep it subtle.
-
-### Contact
-- Heading: `Contact`
-- Line: `I'm looking for roles where technology, data and business decisions meet: tech consulting, AI and automation, process intelligence. Email is the fastest way to reach me.`
-- The email address as a mailto link, with a small "Copy" text button beside it (shows "Copied"; aria-live).
-- Text links: LinkedIn (linkedin.com/in/ronnmathewsino), GitHub (github.com/RonnMath03), Résumé (PDF).
-- Footer: `© 2026 Ronn Mathew Sino. Built with Astro, hosted on GitHub Pages.` plus a link to the source.
+The launched copy is in `src/content/site.ts`; change wording there (not here), following the CLAUDE.md content rules. A few wordings carry facts and must stay exact:
+- WizeX experience: `Ran customer discovery with ~20 small-business owners, built the ROI case we sold on (automation at ~18% of the cost of a hire) and project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months.` and `Across WizeX: 16 active clients, ₹11.7 lakh ARR.` Its "More": milestones, delegation, DigitalOcean and Cloudflare; Apps Script and Gemini; wizeflow (2 clinic clients); salescamp (`a short outbound sales pilot, run in-house to win customers for wizechat and wizeflow: trained callers with scripts and a progress-tracking web app; ~10 demos and 2–3 paid conversions. It didn't fully work out: cold outbound was slow to convert.`).
+- IIT Mandi: +12.2% (GRL) and +5.6% (CST) on unseen devices (DCASE TAU 2020), PaSST, 16.9k+ clips; SVHN → MNIST 92.5% in its "More".
+- Education: B.Tech, Computer Science & Business Systems, RSET, Oct 2022 – May 2026, CGPA 8.34, MeitY IndiaAI Fellowship (₹1,00,000).
+- Voice Scam Shield: Ron built the backend; Roshan Sherry built the frontend. Sustania: no accuracy figure, no paper link.
+- Publications: only the ICTEST 2026 paper, marked "First author" and "Literature review".
+- Learning: Process Mining Fundamentals, Celonis Academy (in progress); IBM Artificial Intelligence Fundamentals (Dec 2024).
+- Contact: `I'm looking for roles where technology, data and business decisions meet: tech consulting, AI and automation, process intelligence. Email is the fastest way to reach me.`
 
 ## 7. Case studies (template: summary list → Problem → What I did → Results → What I learned / next)
 
@@ -494,7 +282,7 @@ Summary list (Role, When, Team, Tools, Outcome as a definition list; write the v
 
 **Under-construction treatment (fun but classy):**
 - **Construction tape:** a strip of diagonal stripes in `--amber` and `--bg` (stay on palette, not hazard yellow/black), rotated ≈ −4°, with bold Literata capitals scrolling along it (it's a sign, so capitals are right here):
-  `WORK IN PROGRESS ● STAGE 1: PURCHASING & STOCK ● STAGE 2: AI REORDER ASSISTANT (PLANNED) ●`. On the home card it crosses one corner; on the case-study page it runs across the full width under the title. Slow marquee, pauses on hover, static with reduced motion.
+  `WORK IN PROGRESS ● STAGE 1: PURCHASING & STOCK ● STAGE 2: AI REORDER ASSISTANT (PLANNED) ●`. On the home card it crosses the lower third of the photo edge to edge (§4 "Lower sections"); on the case-study page it runs across the full width under the title. Slow marquee, pauses on hover, static with reduced motion.
 - **Build-progress tracker** like a construction schedule: `PRD ✓` → `Stage 1: purchasing (building, not live yet)` (animated striped progress bar) → `Stock counting (next)` → `Stage 2: RAG reorder assistant (planned)`. Don't show any go-live dates.
 - Optional micro-detail: a small original hard-hat or traffic-cone SVG next to the status.
 - Stage labels and status live in `site.ts` (`kidsMart.stages`) so Ron can update them; `kidsMart.underConstruction = false` removes the tape.
@@ -504,7 +292,7 @@ Summary list (Role, When, Team, Tools, Outcome as a definition list; write the v
 - Description: `Working where technology meets business: led a WhatsApp automation SaaS (WizeX, BigBytes LLP) from discovery to ₹11.7 lakh ARR, ML research at IIT Mandi (MeitY IndiaAI Fellow), and retail purchasing software in progress.`
 - Generate an OG image (1200×630) at build time or as a static PNG: dark forest background, sunset-gradient waveform, name + one-liner.
 - `sitemap` integration, `robots.txt`, canonical URLs, JSON-LD `Person` (name, url, sameAs LinkedIn/GitHub, alumniOf RSET).
-- Favicon: a Literata "R" on `--bg` (regenerate with `scripts/make-icons.mjs` after the font change).
+- Favicon and app icons: the nav's "R" (Archivo 800) on `--sky`, from `scripts/make-icons.mjs`.
 - Custom 404: flat waveform with the line "No signal here." + link home.
 
 ## 9. Assets
@@ -524,52 +312,7 @@ assets-inbox/
 - Ron's local folders may be added with `/add-dir` for specific files; copy only what's needed into `assets-inbox/`, never datasets.
 - Never commit files > 1 MB to `src/`.
 
-## 10. Phases (do one phase per session unless told otherwise; each ends with CLAUDE.md "Verification" + PR)
-
-**Phase 0: Clean slate & skeleton**
-- Tag the last old-site commit as `old-site-2024` and push the tag. Remove the old site files (index.html, style*.css, images, readme.md); history keeps them. Keep CLAUDE.md, SPEC.md and `assets-inbox/`.
-- Scaffold Astro + TS + Tailwind; add `withastro/action` deploy workflow, `.nojekyll`, `.gitignore` (include `node_modules`, `dist`, `.astro`, `.screenshots/`, `.overnight/`, `assets-inbox/**/*.mov`), `PROGRESS.md`.
-- Tokens (`tokens.css`), Fontsource fonts, theme toggle with no-flash bootstrap, Base layout, nav, footer, placeholder home.
-- Playwright screenshot script (`npm run shots`).
-- If `.claude/skills/` doesn't already contain Emil Kowalski's skills (Ron installs them before an overnight run), try `npx skills@latest add emilkowalski/skills`, but only in an interactive session; in overnight mode skip it and note it in PROGRESS.md.
-- ✅ Acceptance: builds, deploy workflow valid, theme toggle works without flash, screenshots taken, first deploy to ronnmath03.github.io succeeds after Ron's OK.
-
-**Phase 1: All content, static**
-- `src/content/site.ts` with every piece of copy above; all home sections built responsive in both themes, no fancy motion yet.
-- Résumé link, project cards, publications, skills, contact with copy-to-clipboard.
-- ✅ Acceptance: every section readable and polished at 390px and 1440px; no `TODO(Ron)` visible in the UI.
-
-**Phase 2: Hero waveform (standout 1)**
-- Canvas waveform per §5.1, SplitText headline entrance, scroll handoff, reduced-motion and touch behaviour.
-- ✅ Acceptance: 60 fps feel, pauses off-screen, looks great in both themes, Lighthouse perf still ≥ 90 mobile.
-
-**Phase 3: Signal → Value (standout 2) and the remaining motion** (rescoped 2 Dec 2026)
-- Unfinished work from the overnight run is in `git stash` (see PROGRESS.md). Pop it, resolve conflicts, then keep only what §4 and §5 still allow:
-  - **Keep/finish:** the Signal → Value sequence per §5.2 (pinned on desktop, drawn line on phones, small slow dots, no counting), the slow construction-tape marquee, and the Build ↔ Run highlight in Skills (it answers hover/tap).
-  - **Remove:** section scroll reveals, staggered list reveals, Lenis, magnetic buttons, nav show/hide on scroll. Uninstall Lenis if nothing uses it.
-- Style Signal → Value per the revised §4 (Literata, no mono, no uppercase, no glow) so Phase 6 doesn't redo it.
-- ✅ Acceptance: GSAP only loads on the home page; reduced motion shows the static diagram; Lighthouse stays at 100 for performance.
-
-**Phase 4: Case studies**
-- `/work/[slug]` pages per §7 (wizex, domain-adaptation, kids-mart): summary card, sections, animated results chart, t-SNE compare slider, big-number counters, demo video, phone-frame galleries, next/previous case-study links, page transition (View Transitions API via Astro's `<ClientRouter />` if it plays well with GSAP; otherwise simple fade).
-- ✅ Acceptance: all three pages complete, images optimised, TODOs only in `site.ts`, never visible.
-
-**Phase 5: Polish & launch**
-- SEO/meta/OG/sitemap/JSON-LD/favicon/404 per §8; accessibility pass; performance pass; final screenshots; Lighthouse scores in PROGRESS.md.
-- Update the GitHub profile README (`RonnMath03/RonnMath03`) only if Ron asks; not part of this repo.
-- ✅ Acceptance: quality bar in CLAUDE.md met.
-
-**Phase 6: Design revision ("sunset over the sea")**
-- Step 1 (hero + Signal → Value) is built. Ron reviewed it on 2 Dec. Remaining work, in this order, stopping for Ron's OK after each:
-  1. **Fixes from the review:** hero alignment pass (§4 "Alignment"), the scrollbar (§4 "The rest of the page"), the floating glass bottom nav replacing the top bar (§4 "Navigation"), and disable the Astro dev toolbar.
-  2. **Lower sections:** revert the WizeX experience entry to the existing design; change every pill to a squircle and recolour to the final palette (§4 "The rest of the page"). (Done.)
-  2b. **Length and navigation pass** (§4 "Length and navigation pass"): nav in page order with the home mark, shorter Experience and Other projects, Hackathons folded in, sidebar removed, selected-work cards side by side on desktop, Contact heading and em dashes. (Done.)
-  2c. **Length pass, round 2** (§4 "Length pass, round 2"): shorter About, WizeX in two bullets, KMA moved into a one-line Leadership list, Skills as Build/Run tabs on phones. (Done.)
-  2d. **Education as its own block** (§4 "Education as its own block"): jobs-only timeline, then Education and Leadership boxes, side by side on desktop.
-  3. **Footer bookend and case-study pages** in the final palette with the new nav (keep their existing content and components; same squircle and recolour rule).
-  4. **OG image, favicons, tests and final review:** regenerate `scripts/make-icons.mjs` output in the new look; update tests for the new markup (bottom nav, no light theme); add checks for no "—" in built HTML and no light-theme CSS.
-  5. **Final polish** (§4 "Final polish"): the card reveal with a slight overshoot and touch press, Contact and the footer on one screen, the tape across the whole photo, background bands between sections. Then launch.
-- Dark only throughout: remove the light theme, its tokens, the toggle and its tests.
-- Remove every em dash from `site.ts` and page copy.
-- ✅ Acceptance: all tests pass, Lighthouse 100 for performance (mobile), AA contrast everywhere, none of the §4 tells left.
-- (The earlier "Ask me" chips idea is dropped.)
+## 10. Build history and changes after launch
+- Built 26 Nov – 2 Dec 2026 in phases: 0 skeleton and deploy, 1 static content, 2 hero waveform, 3 Signal → Value, 4 case studies, 5 SEO and polish (partly overnight with `overnight.sh`), then 6, the "sunset over the sea" redesign in review rounds with Ron (hero and nav, lower sections, two length passes, Education box, footer and case studies, OG image and favicons, final polish). Launched 2 Dec 2026; the old site is tagged `old-site-2024`.
+- **Changes after launch:** work on a branch from up-to-date `main`, follow CLAUDE.md "Verification", show Ron, and merge and push only with his OK (pushing `main` deploys). Keep PROGRESS.md current.
+- **Open items:** set `wizex.productLive = true` once chat.bigbytes.org is live (then the case study links the product); update the Kids Mart stages and results when purchasing goes live; Stage 2 stays "planned" until it exists.
