@@ -1,5 +1,5 @@
 ---
-// Build | Run (+ Learning). data-related attributes are wired to the subtle highlight in Phase 3.
+// Build | Run (+ Learning). Hovering or tapping a Run group that has related Build items softly highlights them.
 import { skills, ui } from '../content/site';
 import SectionHeading from './SectionHeading.astro';
 
@@ -11,7 +11,7 @@ const columns = [
 
 <section id="skills" class="block" aria-labelledby="skills-title">
   <SectionHeading id="skills" index={6} label={skills.label} />
-  <div class="cols">
+  <div class="cols" data-skills>
     {
       columns.map((col) => (
         <div class={`col col-${col.key}`}>
@@ -41,6 +41,36 @@ const columns = [
     </ul>
   </div>
 </section>
+
+<script>
+  // Run → Build: hover (fine pointer) or tap a Run group to light up the Build items it relies on.
+  const cols = document.querySelector<HTMLElement>('[data-skills]');
+  if (cols) {
+    const buildItems = [...cols.querySelectorAll<HTMLElement>('.col-build li[data-skill]')];
+    const groups = [...cols.querySelectorAll<HTMLElement>('.col-run [data-related]')];
+    let active: HTMLElement | null = null;
+
+    const set = (group: HTMLElement | null) => {
+      if (group === active) return;
+      active?.classList.remove('is-active');
+      active = group;
+      const related = new Set(group?.dataset.related?.split('|') ?? []);
+      cols.classList.toggle('is-linking', !!group);
+      group?.classList.add('is-active');
+      buildItems.forEach((li) => li.classList.toggle('is-related', related.has(li.dataset.skill ?? '')));
+    };
+
+    for (const g of groups) {
+      g.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && set(g));
+      g.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && set(null));
+      // Touch: tap toggles; tapping anywhere else clears.
+      g.addEventListener('click', () => set(active === g ? null : g));
+    }
+    document.addEventListener('pointerdown', (e) => {
+      if (active && !active.contains(e.target as Node)) set(null);
+    });
+  }
+</script>
 
 <style>
   .cols {
@@ -101,6 +131,27 @@ const columns = [
     width: 1.25em;
     text-align: center;
     color: var(--muted);
+  }
+  /* Build ↔ Run highlight (script below). Colour only, 200 ms. */
+  li[data-skill],
+  li[data-skill]::before,
+  .group dt {
+    transition: color var(--dur-ui) var(--ease-out);
+  }
+  .cols:global(.is-linking) .col-build li[data-skill] {
+    color: var(--muted);
+  }
+  .cols:global(.is-linking) .col-build li[data-skill]:global(.is-related) {
+    color: var(--amber);
+  }
+  .cols:global(.is-linking) .col-build li[data-skill]:global(.is-related)::before {
+    color: var(--amber);
+  }
+  .group[data-related] dt {
+    cursor: default;
+  }
+  .group[data-related]:global(.is-active) dt {
+    color: var(--amber);
   }
   .learning {
     margin-top: var(--space-6);
