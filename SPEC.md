@@ -22,7 +22,7 @@ and fix business inefficiencies (process mining / process intelligence).
 Every section should reinforce **both halves**: *build* (tech) and *run* (business). Business outcomes lead; tech backs them up.
 
 **Source of truth for facts:** this spec. It was checked against Ron's resume and job-search handover on 2 Dec 2026.
-If anything here conflicts with `assets-inbox/resume.pdf`, stop and ask Ron.
+If anything here conflicts with `public/resume.pdf`, stop and ask Ron.
 
 ## 2. Inspiration (borrow ideas, never copy code or look)
 - **Layout:** superseded by §4 (CV-like margin column; no sticky sidebar).
@@ -47,7 +47,7 @@ If anything here conflicts with `assets-inbox/resume.pdf`, stop and ask Ron.
 /work/domain-adaptation  Case study
 /work/kids-mart          Case study (under construction)
 /404
-/resume.pdf              (assets-inbox/resume.pdf, the phone-free web copy)
+/resume.pdf              (public/resume.pdf, the phone-free web copy)
 ```
 Navigation: the floating bottom nav (§4), items in page order: "R" home mark, About, Experience, Work, Contact, plus Résumé on desktop. Dark only. Selected-work order: WizeX → Kids Mart → Domain Adaptation (business first).
 
@@ -100,7 +100,7 @@ Text contrast is AA or better everywhere. Run `scripts/contrast.mjs` after any c
 - **Archivo** (variable, with the width axis): the name, section headings, nav, buttons, Signal → Value step names.
   The name: weight 800, `font-stretch: 125%`, ~124px desktop (clamp down on phones), line-height 0.92. Headings: 700–800 at 110–120%.
 - **Literata** (keep the static 400, 400 italic and 600 cuts and the ₹ subset already built): body text, the hero lede and paragraph, captions.
-- Self-host both via Fontsource. Preload Archivo 800 (the name) and Literata 400. No other fonts. Remove Geist / Geist Mono / Instrument Serif if any remain.
+- Self-host both via Fontsource. Preload Archivo 800 (the name) and Literata 400. Geist Mono stays only for the mono dates, tags and labels the lower sections kept (see "Lower sections"); no other fonts (Geist and Instrument Serif removed 2 Dec).
 - Sentence case everywhere. Lining tabular figures for dates, tables and results.
 
 ### Page layout
@@ -297,23 +297,15 @@ Summary list (Role, When, Team, Tools, Outcome as a definition list; write the v
 - Custom 404: flat waveform with the line "No signal here." + link home.
 
 ## 9. Assets
-`assets-inbox/` (already prepared; raw → optimise via `astro:assets` → never ship raw):
-```
-assets-inbox/
-  resume.pdf                                   # web copy of Ron's resume, phone number removed → public/resume.pdf
-  wizex/      wizechat-logo.svg  wizeflow-logo.svg  wizex-logo-on-white.png  wizeflow-queue.png
-  wizechat/   wizechat-inbox-dark.png (phone number already removed)
-              wizechat-whatsapp-customer-view.png
-              whatsapp-list-menu-services.png  whatsapp-list-menu-edit-booking.png
-              wizechat-flow-builder.png  wizechat-flow-simulator.png
-              wizechat-campaign-demo.mp4  wizechat-campaign-demo-poster.jpg   (wizechat-demo.mov = raw, gitignored)
-  kids-mart/  kids-mart-building.webp  kids-mart-storefront-rideons.webp  kids-mart-interior.webp
-```
+Shipped assets live in `src/assets/` (optimised through `astro:assets`) and `public/` (`resume.pdf`, the campaign video and poster, icons, OG image). The file names in §7 are the original names Ron dropped in; the optimised copies keep them.
+- `assets-inbox/` is Ron's **local** drop zone for raw files and is untracked by git (since the 2 Dec cleanup). Optimise from it into `src/assets/` or `public/`; never ship raw files and never import from it. Rules for the raw files still apply: no phone numbers, client names or real customer messages; keep the wizeflow patient names blurred.
+- **Résumé:** to update it, replace `public/resume.pdf` with the new phone-free web copy (rendered from `resume_web.html` in the job-search project).
 - From public repos (clone; don't hotlink): t-SNE & per-class plots (`RonnMath03/UDA-mfdwc-wavelet_features/results/plots/`), Sustania dashboard (`RonnMath03/Sustania/media/Screenshots/`), FoodFit, TripAmigo visuals.
-- Ron's local folders may be added with `/add-dir` for specific files; copy only what's needed into `assets-inbox/`, never datasets.
+- Ron's local folders may be added with `/add-dir` for specific files; copy only what's needed into `assets-inbox/` (local) and optimise from there, never datasets.
 - Never commit files > 1 MB to `src/`.
 
 ## 10. Build history and changes after launch
-- Built 26 Nov – 2 Dec 2026 in phases: 0 skeleton and deploy, 1 static content, 2 hero waveform, 3 Signal → Value, 4 case studies, 5 SEO and polish (partly overnight with `overnight.sh`), then 6, the "sunset over the sea" redesign in review rounds with Ron (hero and nav, lower sections, two length passes, Education box, footer and case studies, OG image and favicons, final polish). Launched 2 Dec 2026; the old site is tagged `old-site-2024`.
+- Built 26 Nov – 2 Dec 2026 in phases: 0 skeleton and deploy, 1 static content, 2 hero waveform, 3 Signal → Value, 4 case studies, 5 SEO and polish (partly overnight with `overnight.sh`, removed after launch), then 6, the "sunset over the sea" redesign in review rounds with Ron (hero and nav, lower sections, two length passes, Education box, footer and case studies, OG image and favicons, final polish). Launched 2 Dec 2026; the old site is tagged `old-site-2024`.
+- **Cleanup (2 Dec, after launch):** removed the overnight tooling and its CLAUDE.md section, the merged `overnight-build` branch, the unused Geist and Instrument Serif fonts, and untracked `assets-inbox/`; PROGRESS.md cut to a short current state.
 - **Changes after launch:** work on a branch from up-to-date `main`, follow CLAUDE.md "Verification", show Ron, and merge and push only with his OK (pushing `main` deploys). Keep PROGRESS.md current.
 - **Open items:** set `wizex.productLive = true` once chat.bigbytes.org is live (then the case study links the product); update the Kids Mart stages and results when purchasing goes live; Stage 2 stays "planned" until it exists.

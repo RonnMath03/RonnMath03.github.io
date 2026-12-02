@@ -15,7 +15,7 @@ Positioning: *"Tech that works for the business."* Business outcomes lead; techn
 - **Tailwind CSS** (latest, v4 via the Vite plugin) + CSS custom properties for design tokens
 - **GSAP** with ScrollTrigger (free in the public `gsap` package), only on the home page (hero scroll scrub and Signal → Value)
 - No smooth-scroll library (Lenis removed in Phase 3)
-- Two fonts, self-hosted via **Fontsource**: **Archivo** (variable, width axis) for the name, headings, nav and buttons; **Literata** (static 400, 400 italic, 600 + the ₹ subset) for body text
+- Fonts, self-hosted via **Fontsource**: **Archivo** (variable, width axis) for the name, headings, nav and buttons; **Literata** (static 400, 400 italic, 600 + the ₹ subset) for body text; **Geist Mono** only for the mono dates, tags and labels the lower sections kept (Experience, Contact, case studies, construction tape). No other fonts (Geist and Instrument Serif removed 2 Dec).
 - `simple-icons` for the official LinkedIn and GitHub marks
 - No React/Vue unless a component genuinely needs it; prefer `.astro` components + small vanilla TS modules
 - No paid services, no server, no database, no API keys. Everything must run on GitHub Pages for free.
@@ -29,16 +29,18 @@ Positioning: *"Tech that works for the business."* Business outcomes lead; techn
 ```
 src/
   content/site.ts        # ALL copy and data (single source of truth). Components never hard-code copy.
-  components/            # Hero, SignalToValue, Experience, ProjectCard, CaseStudyHeader, ThemeToggle...
-  layouts/Base.astro     # <head>, SEO, theme bootstrap, nav, footer
-  pages/index.astro
+  components/            # Hero, SignalToValue, About, Experience, Work, ProjectCard, CaseStudyCard, Nav, Footer, Shoreline, More... (+ case/ for case-study parts)
+  layouts/Base.astro     # <head>, SEO, fonts, nav, footer
+  pages/index.astro · pages/404.astro
   pages/work/[slug].astro  # case studies: wizex, kids-mart, domain-adaptation
-  scripts/               # animation modules (hero-waveform.ts, signal-to-value.ts, reveals.ts, smooth-scroll.ts)
-  styles/tokens.css      # colour, type, spacing, motion tokens
-public/                  # resume.pdf, favicons, og image, optimised images
-assets-inbox/            # raw files Ron drops in. Optimise → move into src/assets or public. Never ship raw.
-.screenshots/phase-N/    # verification screenshots (gitignored)
-PROGRESS.md              # running log: what's done, what's next, open questions for Ron
+  scripts/               # hero-waveform.ts, signal-to-value.ts, reveal.ts, case-study.ts
+  styles/                # tokens.css (colour, type, spacing, motion), fonts.css, global.css
+  assets/                # optimised images, logos, fonts (via astro:assets)
+public/                  # resume.pdf, favicons, og image, video
+scripts/                 # check suites, contrast.mjs, lighthouse.mjs, shots.mjs, make-icons.mjs, make-fonts.py
+assets-inbox/            # Ron's LOCAL drop zone for raw files, untracked by git. Optimise into src/assets or public; never ship raw, never import from here.
+.screenshots/            # verification screenshots (gitignored)
+PROGRESS.md              # short current state: what's live, what's next, open questions for Ron (history is in git)
 ```
 
 ## Deployment
@@ -48,7 +50,7 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 - **Settings → Pages → Source** is already set to **GitHub Actions** (done by Ron). If a deploy fails for permissions, say so in PROGRESS.md; don't try to work around it.
 
 ## Content rules (important)
-- Use **only** facts and numbers written in SPEC.md or in `assets-inbox/`. Never invent metrics, clients, quotes, testimonials, dates or links.
+- Use **only** facts and numbers written in SPEC.md (or in a file Ron provides for that task). Never invent metrics, clients, quotes, testimonials, dates or links.
 - If something is missing, leave a clearly marked placeholder (`TODO(Ron): …`) in `site.ts`, list it in PROGRESS.md, and keep the UI looking intentional (hide the element rather than show broken UI).
 - The ICTEST 2026 paper is a **literature review**. Never imply it published the experimental results. It's the only paper listed; never list or link the Sustania paper and never quote a Sustania accuracy figure.
 - **WizeX naming:** employer is **BigBytes LLP**; title **"Operations Head, WizeX"**; brand spelled **WizeX**; products always lowercase: **wizechat** (main), **wizeflow**, **salescamp**. Link **bigbytes.org**; never link **wizex.tech**.
@@ -105,11 +107,3 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 - At the end of a phase: verify, summarise, and **wait for Ron's OK**. Only then merge into `main` (fast-forward or merge commit) and `git push`.
 - Never force-push `main`. Never delete history. Never push to `main` without Ron's OK.
 - Stop at the end of the phase you were asked to do. Don't start the next phase unless told to.
-
-## Overnight mode (unattended runs)
-When the prompt says you are running in **overnight mode** (started by `./overnight.sh`), these rules override the interactive ones above:
-- Ron is asleep. **Never ask questions** and never wait for an OK. Make the most reasonable choice and record it under "Decisions made overnight" in PROGRESS.md.
-- Work only on the branch **`overnight-build`** (create it from `main` if it doesn't exist, otherwise check it out and continue). Never commit to `main`, never merge, never push, never push tags. Ron reviews and merges in the morning.
-- Don't start long-running servers like `npm run dev` (they're killed when the session ends). For screenshots, `npm run shots` must start `astro preview` itself and stop it when done.
-- If something needs Ron (a missing asset, a denied command, a fact not in SPEC.md), leave a `TODO(Ron)`, note it in PROGRESS.md and carry on with the rest. If a command is denied, use an allowed alternative; don't retry the same thing.
-- Do exactly the phase named in the prompt. Finish with the Verification steps (skip "tell Ron the URL"), commit, then add one line to PROGRESS.md (`PHASE N: DONE: <summary>` or `PHASE N: INCOMPLETE: <reason>`) and commit that too. The script reads this line to decide what to run next.
