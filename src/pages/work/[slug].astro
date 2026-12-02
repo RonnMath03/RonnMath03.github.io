@@ -23,7 +23,7 @@ const slug = Astro.params.slug as CaseSlug;
 const meta = caseStudies[slug];
 ---
 
-<Base title={meta.seoTitle} description={meta.description}>
+<Base title={meta.seoTitle} description={meta.description} ogType="article">
   <article class="case" data-case={slug}>
     <CaseHeader meta={meta}>
       {
@@ -54,7 +54,7 @@ const meta = caseStudies[slug];
           <Image
             src={building}
             alt={kidsMartCase.gallery.building}
-            widths={[600, 1040]}
+            widths={[600, 760, 900, 1040]}
             sizes="(min-width: 1120px) 1040px, 92vw"
             class="km-hero"
             loading="lazy"

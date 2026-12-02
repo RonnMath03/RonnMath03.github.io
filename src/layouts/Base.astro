@@ -6,15 +6,47 @@ import '../styles/global.css';
 
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import { meta, ui } from '../content/site';
+import { links, meta, ui } from '../content/site';
 
 interface Props {
   title?: string;
   description?: string;
+  /** 'article' for case studies; 'website' otherwise. */
+  ogType?: 'website' | 'article';
+  /** true on the 404 page: keeps it out of search results. */
+  noindex?: boolean;
+  /** Adds the JSON-LD Person block (home page only). */
+  person?: boolean;
 }
 
-const { title = meta.title, description = meta.description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? meta.url).href;
+const {
+  title = meta.title,
+  description = meta.description,
+  ogType = 'website',
+  noindex = false,
+  person = false,
+} = Astro.props;
+const site = Astro.site ?? new URL(meta.url);
+// Pages are served without a trailing slash; strip one so canonical, og:url and the sitemap agree.
+// With build.format 'file' the home page reports "/index.html" at build time.
+const path =
+  Astro.url.pathname
+    .replace(/\.html$/, '')
+    .replace(/(^|\/)index$/, '$1')
+    .replace(/(.)\/$/, '$1') || '/';
+const canonical = new URL(path, site).href;
+const ogImage = new URL(meta.ogImage, site).href;
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: meta.name,
+  url: meta.url,
+  jobTitle: meta.jobTitle,
+  image: ogImage,
+  sameAs: [links.linkedin, links.github],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: meta.alumniOf },
+};
 ---
 
 <!doctype html>
@@ -50,15 +82,33 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? meta.url).href;
 
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="author" content={meta.name} />
     <meta name="theme-color" content="#0B1210" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={meta.name} />
+    <meta property="og:locale" content={meta.locale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={meta.ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={meta.ogImageAlt} />
+
+    {person && <script type="application/ld+json" set:html={JSON.stringify(personLd)} />}
   </head>
   <body>
     <a href="#main" class="skip-link">{ui.skipLink}</a>

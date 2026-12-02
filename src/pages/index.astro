@@ -12,7 +12,7 @@ import Skills from '../components/Skills.astro';
 import Contact from '../components/Contact.astro';
 ---
 
-<Base>
+<Base person>
   <Hero />
   <SignalToValue />
 
@@ -43,7 +43,8 @@ import Contact from '../components/Contact.astro';
     gap: var(--space-16);
   }
   .content > :global(.block) {
-    scroll-margin-top: calc(64px + var(--space-4));
+    /* + html scroll-padding-top (72px) = the same 96px landing offset as before. */
+    scroll-margin-top: var(--space-3);
   }
   @media (min-width: 1024px) {
     .columns {
