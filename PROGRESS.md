@@ -4,6 +4,60 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 6, step 1: hero + Signal → Value, "sunset over the sea" (interactive session, 2 Dec 2026)
+
+### Status: built on `overnight-build`, waiting for Ron's OK before step 2 (rest of the home page).
+
+### Done
+- **Palette and type:** `tokens.css` is dark only with the final §4 palette (`--sky`, `--water`, `--water-near`, `--lagoon`, `--raised`, `--line`, `--muted`/`--muted-sky`, `--teal`, `--teal-band`, `--amber`, `--coral`, `--sun`, `--sand`, `--foam`). The horizon glow and sea are OKLCH blends with an sRGB fallback. The water → lagoon blend uses SPEC's stops. Archivo (variable, width axis, latin, 90 kB) is self-hosted and preloaded.
+- **Dark only:** removed the theme bootstrap, `ThemeToggle.astro` and the light-theme CSS. `--bg` etc. remain as aliases until step 2 restyles the other sections.
+- **Nav:** on `--sky`, with "Ronn Mathew Sino" in Archivo 700/115% on the left. No toggle, no résumé button.
+- **Hero** per §4:
+  - the name on two lines (Archivo 800/125%) on the sky
+  - the glow, and a 220px sun half set into the sea
+  - one canvas draws the swell edge (4px / 760px) with its 1.3px sun line, 18 twinkling glints and the 4 waves (teal → amber → coral → teal, brightest under the sun)
+  - the lede / paragraph / facts grid, the amber + outline buttons and three square icon buttons
+  - the shoreline
+- **Hero motion** (§5.1):
+  - arrival (CSS): the sun rises 24px and the glow fades from 60% to 100% over 1.6s, while the waves grow from flat
+  - idle travel and breathing; the glints twinkle on 3–5s cycles
+  - the pointer swell, and glints brighten near the pointer
+  - scrubbed sunset: the sun sinks 40px, the glow dims 30%, and the waves converge into one line
+  - everything pauses off-screen or in a hidden tab
+- **Shoreline** (`Shoreline.astro`): sand wave + foam line, drawn as one seamless 480px tile at build time and used as CSS masks (colours stay tokens). The foam drifts one tile per 20s, only while on screen. It's at the bottom of the hero and of Signal → Value.
+- **Signal → Value** rebuilt per §4/§5.2:
+  - the main wave (5px gradient + a faint parallel line) with five steps on its crests and troughs, labels alternating above and below
+  - one cubic feedback curve from 5 back to 2 with an open arrowhead, then the italic sentence and the footnote
+  - Desktop: pinned for 150vh. The wave draws left to right with scroll, each dot scales 0.6 → 1 (300ms) and its label fades in as the line reaches it, then the feedback curve draws (0.8s), then the arrowhead, then the sentence. Afterwards small sun dots travel the wave, and every third rides the feedback curve back to 2.
+  - Phones: a vertical wave in a lane left of the steps. The line draws with scroll, and the feedback curve draws when step 5 comes on screen.
+  - Reduced motion / no JS: the finished diagram, and GSAP isn't loaded.
+- **Icons:** GitHub from `simple-icons`.
+
+### Verification
+- `npx astro check`: 0 errors, 0 warnings, 0 hints. `npm run build` ✓.
+- Screenshots in `.screenshots/phase-6/s1-*` (1440×900 and 390×844: hero, hero mid-scroll, the sequence at several scroll points, reduced motion). Fixed after looking:
+  - the hero was 27px taller than the screen, hiding the shoreline
+  - the teal band rose behind the name
+  - the name broke onto 3 lines on phones
+  - the label wraps ("Project-/manage", "₹11.7/lakh")
+  - too much space under step 5 on phones
+- **Lighthouse `/`:** 100 · 100 · 100 · 100, mobile and desktop.
+- **Home JS:** 55 kB gzipped (44.9 kB of it is the lazy GSAP chunk).
+- **Not yet updated:** `check-theme`, `check-hero` and `check-motion` still test the old markup (theme toggle, old Signal → Value), so they will fail. Step 4 rewrites the tests, as SPEC says.
+
+### Decisions
+- **LinkedIn mark:** simple-icons removed LinkedIn at LinkedIn's request, so the official "in" path (the one simple-icons last shipped) stays in `Icon.astro`. GitHub comes from the package.
+- **Phone name size:** 10.8vw (~42px at 390), not ~56px. At 125% width, 56px can't fit "Ronn Mathew" on one line in 358px. I kept the width and the two lines.
+- **Step 2's label** sits below-left of its dot, so the feedback curve can rise into step 2 from below-right without crossing it.
+- **Travelling dots** are desktop only. On phones the column is narrow and the line is already drawing as you scroll.
+- **Archivo** uses Fontsource's full variable latin file (90 kB). A subset to weights 600–800 and widths 110–125% could save about half. I'll try it in step 4 with `scripts/make-fonts.py`.
+
+### Questions for Ron
+- Pin length: is 150vh right on your trackpad and phone?
+- The sand band in the shoreline is solid `--sand` and fairly bright. Keep it, or soften it?
+
+---
+
 ## Phase 3 — Signal → Value and the remaining motion (rescoped, interactive session, 2 Dec 2026)
 
 ### Status: accepted by Ron (2 Dec). Committed on `overnight-build`; not merged, not pushed (Ron asked to hold the merge).

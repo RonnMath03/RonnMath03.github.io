@@ -1,46 +1,118 @@
 ---
-// Signal → Value (SPEC §5.2), standout moment 2. The markup is the static diagram, which is also the reduced-motion
-// and no-JS end state. src/scripts/signal-to-value.ts adds the motion on top:
-//   desktop: pinned, scrubbed sequence (the hero's line flows in from the left, steps appear one by one,
-//            small dots travel slowly along the finished edges)
-//   phones:  no pinning; the connecting line draws down as you scroll
-// Styled per the revised SPEC §4: Literata only, sentence case, no mono, no gradient, no glow, no counting.
-import { signalToValue as s, ui } from '../content/site';
+// Signal → Value (SPEC §4, §5.2): how Ron worked at WizeX, drawn as one wave. Five steps sit on its crests and troughs;
+// one amber feedback curve runs from step 5 back into step 2. The markup is the finished diagram, which is also the
+// reduced-motion and no-JS state; src/scripts/signal-to-value.ts adds the motion on top.
+// Desktop draws a horizontal wave (viewBox 1200 × 540); phones draw a vertical one in a lane left of the steps.
+import { signalToValue as s } from '../content/site';
+import Shoreline from './Shoreline.astro';
+
+/* ------------------------------------------------ desktop geometry (viewBox units) */
+const VB_W = 1200;
+const VB_H = 540;
+const CREST = 130;
+const TROUGH = 260;
+const MID = (CREST + TROUGH) / 2;
+const xs = [120, 360, 600, 840, 1080];
+// Steps alternate crest / trough. Labels sit above crests and below troughs; step 2's label sits below-left so the
+// feedback curve can come up into it from below-right.
+const D = xs.map((x, i) => ({ x, y: i % 2 === 0 ? CREST : TROUGH }));
+const place = ['above', 'below-left', 'above', 'below', 'above'] as const;
+const half = (xs[1] - xs[0]) / 2;
+// Lead-in from far off the left edge (the hero's calmed line hands off here), then smooth crests and troughs,
+// then a tail off the right edge. The SVG overflows; the section clips it.
+const mainD =
+  `M -2400 ${MID} H ${xs[0] - 180} C ${xs[0] - 90} ${MID} ${xs[0] - 90} ${D[0].y} ${xs[0]} ${D[0].y} ` +
+  D.slice(1)
+    .map((p, i) => `C ${D[i].x + half} ${D[i].y} ${p.x - half} ${p.y} ${p.x} ${p.y}`)
+    .join(' ') +
+  ` C ${xs[4] + 90} ${D[4].y} ${xs[4] + 90} ${MID} ${xs[4] + 180} ${MID} H 3600`;
+// The feedback curve: one cubic from just under step 5, dipping below everything, rising into step 2.
+const fbD = 'M 1080 146 C 1110 520 460 560 374 274';
+// Small open arrowhead at the end of the curve, pointing along its last tangent (from (460,560) to (374,274)).
+const arrowD = 'M 370.4 284.5 L 373.4 272.1 L 382.8 280.7';
+const feedbackAt = { x: 720, y: 482 };
+
+/* ------------------------------------------------ phone geometry (lane 72 wide, rows of 120) */
+const ROW = 120;
+const M_W = 72;
+const M_H = ROW * 5;
+const M = xs.map((_, i) => ({ x: i % 2 === 0 ? 50 : 28, y: ROW * i + 22 }));
+const mMid = 39;
+const mHalf = ROW / 2;
+const mainM =
+  `M ${mMid} -600 V -40 C ${mMid} -9 ${M[0].x} -9 ${M[0].x} ${M[0].y} ` +
+  M.slice(1)
+    .map((p, i) => `C ${M[i].x} ${M[i].y + mHalf} ${p.x} ${p.y - mHalf} ${p.x} ${p.y}`)
+    .join(' ') +
+  ` C ${M[4].x} ${M[4].y + 31} ${mMid} ${M[4].y + 31} ${mMid} ${M[4].y + 62} V ${M_H + 600}`;
+const fbM = `M ${M[4].x - 9} ${M[4].y + 4} C -4 ${M[4].y - 20} -4 ${M[1].y + 60} ${M[1].x - 9} ${M[1].y + 5}`;
+const arrowM = 'M 11.5 152 L 19.6 145.6 L 20.7 155.8'; // along the last tangent of fbM, ending under step 2
 ---
 
 <section id="signal-to-value" class="stv" aria-labelledby="stv-title" data-stv>
-  <div class="inner">
-    <header class="head" data-stv-head>
+  <div class="page inner">
+    <header class="head">
       <h2 id="stv-title">{s.heading}</h2>
       <p class="line">{s.line}</p>
     </header>
 
-    <p id="stv-intro" class="sr-only">{ui.srFlowIntro}</p>
-    <div class="flow-wrap">
-      <!-- Desktop rail: one line from the viewport's left edge (where the hero's line leaves off) to the last step. -->
-      <span class="rail" aria-hidden="true" data-stv-rail></span>
-      {s.nodes.map(() => <span class="token" aria-hidden="true" data-stv-token />)}
+    <div class="stage" style={`--vb-w:${VB_W};--vb-h:${VB_H};--row:${ROW}px;--lane:${M_W}px`} data-stv-stage>
+      <!-- Desktop: horizontal wave -->
+      <svg class="wave wave-d" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true" data-stv-svg="desktop">
+        <defs>
+          <linearGradient id="stv-grad-d" gradientUnits="userSpaceOnUse" x1={xs[0]} y1="0" x2={xs[4]} y2="0">
+            <stop offset="0" stop-color="var(--teal)"></stop>
+            <stop offset="0.55" stop-color="var(--amber)"></stop>
+            <stop offset="1" stop-color="var(--coral)"></stop>
+          </linearGradient>
+        </defs>
+        <path class="under" d={mainD} transform="translate(0 13)" stroke="url(#stv-grad-d)" data-stv-under></path>
+        <path class="main" d={mainD} stroke="url(#stv-grad-d)" data-stv-main></path>
+        <path class="fb" d={fbD} pathLength="1" data-stv-fb></path>
+        <path class="arrow" d={arrowD} data-stv-arrow></path>
+        <g data-stv-travellers></g>
+        {D.map((p, i) => <circle class:list={['dot', { last: i === 4 }]} cx={p.x} cy={p.y} r={i === 4 ? 11 : 7} data-stv-dot data-x={p.x} />)}
+      </svg>
 
-      <ol class="flow" aria-labelledby="stv-intro">
+      <!-- Phones: vertical wave in a lane left of the steps -->
+      <svg class="wave wave-m" viewBox={`0 0 ${M_W} ${M_H}`} width={M_W} height={M_H} aria-hidden="true" data-stv-svg="phone">
+        <defs>
+          <linearGradient id="stv-grad-m" gradientUnits="userSpaceOnUse" x1="0" y1={M[0].y} x2="0" y2={M[4].y}>
+            <stop offset="0" stop-color="var(--teal)"></stop>
+            <stop offset="0.55" stop-color="var(--amber)"></stop>
+            <stop offset="1" stop-color="var(--coral)"></stop>
+          </linearGradient>
+        </defs>
+        <path class="under" d={mainM} transform="translate(8 0)" stroke="url(#stv-grad-m)" data-stv-under></path>
+        <path class="main" d={mainM} stroke="url(#stv-grad-m)" data-stv-main></path>
+        <path class="fb" d={fbM} pathLength="1" data-stv-fb></path>
+        <path class="arrow" d={arrowM} data-stv-arrow></path>
+        {M.map((p, i) => <circle class:list={['dot', { last: i === 4 }]} cx={p.x} cy={p.y} r={i === 4 ? 9 : 6} data-stv-dot />)}
+      </svg>
+
+      <p id="stv-intro" class="sr-only">{s.srIntro}</p>
+      <ol class="steps" aria-labelledby="stv-intro">
         {
-          s.nodes.map((n, i) => (
-            <li class="node" data-stv-node>
-              <span class="edge" aria-hidden="true" data-stv-edge />
-              <span class="marker" aria-hidden="true" data-stv-marker />
-              <div class="node-body" data-stv-body>
-                <h3 class="step">
-                  <span class="step-num" aria-hidden="true">{i + 1}</span>
-                  {n.step}
-                </h3>
-                <p class="value">{n.value}</p>
-                <p class="note">{n.line}</p>
-              </div>
+          s.steps.map((step, i) => (
+            <li
+              class:list={['step', place[i], { last: i === 4 }]}
+              style={`--x:${D[i].x};--y:${D[i].y}`}
+              data-stv-label
+            >
+              <h3 class="step-name">
+                <span class="num">{i + 1}</span> {step.name}
+              </h3>
+              <p class="detail">{step.detail}</p>
             </li>
           ))
         }
       </ol>
+      <p class="feedback" style={`--x:${feedbackAt.x};--y:${feedbackAt.y}`} data-stv-sentence>{s.feedback}</p>
     </div>
+
+    <p class="footnote">{s.footnote}</p>
   </div>
+  <Shoreline class="stv-shore" />
 </section>
 
 <script>
@@ -53,185 +125,211 @@ import { signalToValue as s, ui } from '../content/site';
 
 <style>
   .stv {
-    /* The rail runs to the viewport edge; clip it (and the travelling dots) to the section. */
-    overflow: clip;
-    font-family: var(--font-text);
+    position: relative;
+    overflow: clip; /* the wave runs past both viewport edges */
+    background:
+      var(--water-to-lagoon) top / 100% 320px no-repeat,
+      var(--lagoon);
     font-variant-numeric: lining-nums tabular-nums;
   }
   .inner {
-    max-width: var(--page-max);
-    margin-inline: auto;
-    padding: var(--space-16) var(--gutter);
+    padding-top: var(--space-12);
+    padding-bottom: calc(30px + var(--space-8));
   }
   .head {
-    max-width: 40rem;
+    max-width: 44rem;
   }
   h2 {
     margin: 0;
-    font-family: var(--font-text);
-    font-size: clamp(2.25rem, 1.6vw + 1.75rem, 2.875rem); /* 36 → 46px */
-    font-weight: 600;
-    font-optical-sizing: auto;
-    letter-spacing: normal;
-    line-height: 1.15;
+    font-family: var(--font-display);
+    font-size: clamp(2.125rem, 2.4vw + 1.2rem, 3.25rem); /* ~52px on desktop */
+    font-weight: 800;
+    font-stretch: 120%;
+    line-height: 1.05;
   }
   .line {
     margin: var(--space-2) 0 0;
     font-size: 1.125rem;
-    line-height: 1.6;
+    line-height: 1.55;
     color: var(--muted);
-    max-width: 60ch;
+    max-width: 58ch;
   }
 
-  .flow-wrap {
-    position: relative;
-    margin-top: var(--space-12);
+  /* ------------------------------------------------ the wave */
+  .wave {
+    overflow: visible;
+    fill: none;
   }
-  .flow {
-    position: relative;
-    list-style: none;
+  .main {
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .under {
+    stroke-width: 1.5;
+    opacity: 0.28;
+  }
+  .fb,
+  .arrow {
+    stroke: var(--amber);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dot {
+    fill: var(--text);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .dot.last {
+    fill: var(--amber);
+  }
+  .wave :global(.traveller) {
+    fill: var(--sun);
+  }
+
+  .step-name {
     margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--space-4);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    font-stretch: 110%;
+    line-height: 1.3;
   }
-  .node {
-    position: relative;
+  .num {
+    margin-right: 0.3em;
   }
-
-  /* Rail: from the viewport's left edge to the centre of the last marker. Grid columns are equal, so the last
-     marker's centre sits one column width (minus half a marker) in from the right. */
-  .rail {
-    position: absolute;
-    top: 5px;
-    left: calc((100% - 100vw) / 2);
-    right: calc((100% - 4 * var(--space-4)) / 5 - 6px);
-    height: 1px;
-    background: var(--teal);
+  .last .step-name {
+    color: var(--amber);
   }
-  .token {
-    position: absolute;
-    top: 3px;
-    left: 0;
-    width: 5px;
-    height: 5px;
-    margin-left: -2.5px;
-    border-radius: 50%;
-    background: var(--amber);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 1;
-  }
-  .edge {
-    display: none;
-  }
-
-  .marker {
-    position: relative;
-    z-index: 2;
-    display: block;
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    border: 1px solid var(--teal);
-    background: var(--bg);
-  }
-  .node:last-child .marker {
-    border-color: var(--amber);
-    background: var(--amber);
-  }
-  .node-body {
-    margin-top: var(--space-3);
-  }
-  .node-body > * {
-    margin: 0;
-  }
-  .step {
-    font-family: var(--font-text);
-    font-size: 1rem;
-    font-weight: 500;
-    letter-spacing: normal;
-    line-height: 1.4;
+  .detail {
+    margin: 0.3em 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
     color: var(--muted);
   }
-  .step-num {
-    margin-right: 0.4em;
-  }
-  .value {
-    margin-top: var(--space-1);
-    font-size: clamp(1.5rem, 1vw + 1.1rem, 1.75rem); /* 24 → 28px */
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--text);
-  }
-  .note {
-    margin-top: var(--space-1);
-    font-size: 1rem;
+  .feedback {
+    margin: 0;
+    font-style: italic;
+    font-size: 1.0625rem;
     line-height: 1.5;
-    color: var(--text);
-    max-width: 24ch;
+    color: var(--sun);
+  }
+  .footnote {
+    margin: var(--space-4) 0 0;
+    font-size: 0.875rem;
+    color: var(--muted);
   }
 
-  /* Desktop with motion: the section fills the viewport while it is pinned (same query as the script). */
-  @media (min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  /* ------------------------------------------------ desktop: labels laid over the wave */
+  @media (min-width: 900px) {
+    .stage {
+      position: relative;
+      margin-top: var(--space-6);
+      aspect-ratio: var(--vb-w) / var(--vb-h);
+    }
+    .wave-d {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .wave-m {
+      display: none;
+    }
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .step,
+    .feedback {
+      position: absolute;
+      left: calc(var(--x) / var(--vb-w) * 100%);
+      top: calc(var(--y) / var(--vb-h) * 100%);
+    }
+    .step {
+      width: 15rem;
+      text-align: center;
+    }
+    .step-name {
+      white-space: nowrap;
+    }
+    .step.above {
+      transform: translate(-50%, calc(-100% - 22px));
+    }
+    .step.below {
+      transform: translate(-50%, 22px);
+    }
+    .step.below-left {
+      text-align: right;
+      transform: translate(calc(-100% - 6px), 20px);
+    }
+    .feedback {
+      width: 30rem;
+      text-align: center;
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Desktop with motion: the section fills the viewport while pinned (same query as the script). */
+  @media (min-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
     .stv {
       min-height: 100svh;
-      display: grid;
-      align-content: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     .inner {
       width: 100%;
-      padding-block: var(--space-8);
+      padding-top: calc(64px + var(--space-3)); /* clear the sticky nav while pinned */
+      padding-bottom: calc(30px + var(--space-4));
+    }
+    .stage {
+      /* Keep the whole diagram on one screen on shorter desktops. */
+      max-width: calc((100svh - 400px) * var(--vb-w) / var(--vb-h));
     }
   }
 
-  /* Phones and tablets: a vertical flow with the line running down the left. */
+  /* ------------------------------------------------ phones: a vertical wave with labels to the right */
   @media (max-width: 899px) {
     .inner {
-      padding: var(--space-12) var(--gutter);
+      padding-top: var(--space-8);
     }
-    .flow-wrap {
+    .stage {
+      position: relative;
       margin-top: var(--space-6);
+      padding-left: calc(var(--lane) + var(--space-2));
     }
-    .rail,
-    .token {
+    .wave-d {
       display: none;
     }
-    .flow {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-    .node {
-      display: grid;
-      grid-template-columns: 11px 1fr;
-      column-gap: var(--space-3);
-      padding-bottom: var(--space-4);
-    }
-    .node:last-child {
-      padding-bottom: 0;
-    }
-    .marker {
-      margin-top: 7px;
-    }
-    .edge {
-      display: block;
+    .wave-m {
       position: absolute;
-      top: 22px;
-      bottom: 4px;
-      left: 5px;
-      width: 1px;
-      background: var(--teal);
-      transform-origin: top center;
+      left: 0;
+      top: 0;
     }
-    .node:last-child .edge {
-      display: none;
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
     }
-    .node-body {
-      margin-top: 0;
+    .step {
+      height: var(--row);
+      padding-top: 10px; /* the name's first line centres on its dot (y = 22) */
     }
-    .note {
-      max-width: 40ch;
+    .step.last {
+      height: auto;
     }
+    .feedback {
+      margin-top: var(--space-2);
+      max-width: 32ch;
+    }
+  }
+
+  .stv-shore {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
   }
 </style>
