@@ -251,10 +251,15 @@ const sizes = '(min-width: 1024px) 720px, (min-width: 768px) 90vw, 100vw';
     position: absolute;
     inset: 0;
     z-index: 5;
-    border-radius: inherit;
+    border-radius: var(--radius-card);
   }
+  /* Keyboard focus: the site's teal ring, drawn around the whole card (inset, because the card clips overflow). */
   .stretched:focus-visible {
     outline: none;
+  }
+  .stretched:focus-visible::after {
+    outline: 2px solid var(--teal);
+    outline-offset: -2px;
   }
   .outcome {
     margin: var(--space-1) 0 0;

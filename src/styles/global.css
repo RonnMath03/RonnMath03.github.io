@@ -59,9 +59,10 @@
     color: var(--text);
   }
 
-  /* Anchored sections clear the sticky nav. */
-  section[id] {
-    scroll-margin-top: 64px;
+  /* Anchors and keyboard focus both clear the 64px sticky nav (WCAG 2.4.11: focus not obscured).
+     scroll-padding on the scroller covers focus scrolling too, which scroll-margin on sections can't. */
+  html {
+    scroll-padding-top: 72px;
   }
 
   a {

@@ -60,7 +60,7 @@ const box = (b: number[], s: { w: number; h: number }) => {
     <div class="stage">
       <figure class="side side-inbox">
         <div class="shot inbox-shot">
-          <Image src={inbox} alt={t.inboxAlt} widths={[420, 640, 912]} sizes="(min-width: 1024px) 380px, 92vw" loading="lazy" />
+          <Image src={inbox} alt={t.inboxAlt} widths={[420, 560, 680, 800, 912]} sizes="(min-width: 1024px) 380px, 92vw" loading="lazy" />
           {
             inboxBoxes.map((b, i) => (
               <span class:list={['hl', { on: i === 0 }]} data-hl={i} style={box(b, INBOX)} aria-hidden="true">
@@ -75,7 +75,7 @@ const box = (b: number[], s: { w: number; h: number }) => {
       <figure class="side side-phone">
         <PhoneFrame>
           <div class="shot">
-            <Image src={phone} alt={t.phoneAlt} widths={[280, 420, 738]} sizes="(min-width: 1024px) 260px, 60vw" loading="lazy" />
+            <Image src={phone} alt={t.phoneAlt} widths={[280, 420, 520, 620, 738]} sizes="(min-width: 1024px) 260px, 60vw" loading="lazy" />
             {
               phoneBoxes.map((b, i) => (
                 <span class:list={['hl', { on: i === 0 }]} data-hl={i} style={box(b, PHONE)} aria-hidden="true">
