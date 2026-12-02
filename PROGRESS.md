@@ -27,6 +27,9 @@ Running log for the portfolio build. Newest phase at the top.
 - **Lighthouse on the live site** (new `LH_BASE=https://ronnmath03.github.io node scripts/lighthouse.mjs …`): `/`, `/work/wizex`, `/work/kids-mart` and `/work/domain-adaptation` all 100 · 100 · 100 · 100 on mobile and desktop. (Locally `/404` scores SEO 63 because of its intentional `noindex`.)
 - Nothing differed from local.
 
+### After launch (2 Dec 2026)
+- Removed "Available now" everywhere (Ron): the hero facts list is now Based in and Previously, and the phone line reads "Based in Kochi, Kerala." Checked at 1440×900 and 1280×720 (facts on column 10, icons on the shared right edge, no odd gap; at 1440 the shorter facts column leaves 22px more sea under the waves) and at 390×844 and 360×780 (still fits 24px above the nav). All suites pass.
+
 ### Open items (SPEC §10)
 - Set `wizex.productLive = true` once chat.bigbytes.org is live; the case study then links the product.
 - Update the Kids Mart stages and results when purchasing goes live. Stage 2 stays "planned" until it exists.
