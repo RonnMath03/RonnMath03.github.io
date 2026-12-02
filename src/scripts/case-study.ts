@@ -2,7 +2,6 @@
 // final states, and under prefers-reduced-motion nothing counts, grows or autoplays.
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 4); // close to --ease-out
 
 /** Calls `fn` once, the first time `el` is well inside the viewport. */
 function onceInView(el: Element, fn: () => void, rootMargin = '0px 0px -15% 0px') {
@@ -18,30 +17,89 @@ function onceInView(el: Element, fn: () => void, rootMargin = '0px 0px -15% 0px'
   io.observe(el);
 }
 
-/* ---------- Big-number counters ---------- */
+/* ---------- Big-number counters (SPEC §5.3: the one count-up on the site) ---------- */
+// Safeguards, so a wrong number is never what someone takes away:
+// - the final figure is in the HTML; the digits are aria-hidden and a visually hidden copy holds the final text
+// - the figures only drop to their start value while the group is fully off screen, and count once, when the group
+//   is at least 60% in view (or fills 60% of the viewport, for groups taller than the screen)
+// - 800ms, cubic-bezier(0.22, 1, 0.36, 1), ending on exactly the final value and formatting
+// - reduced motion: nothing counts (this function returns before touching the DOM)
+const COUNT_MS = 800;
+
+/** cubic-bezier(x1, y1, x2, y2) as a function of time, solved for x by Newton–Raphson. */
+function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const a = (p1: number, p2: number) => 1 - 3 * p2 + 3 * p1;
+  const b = (p1: number, p2: number) => 3 * p2 - 6 * p1;
+  const c = (p1: number) => 3 * p1;
+  const at = (t: number, p1: number, p2: number) => ((a(p1, p2) * t + b(p1, p2)) * t + c(p1)) * t;
+  const slope = (t: number, p1: number, p2: number) => 3 * a(p1, p2) * t * t + 2 * b(p1, p2) * t + c(p1);
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) {
+      const d = slope(t, x1, x2);
+      if (Math.abs(d) < 1e-6) break;
+      t -= (at(t, x1, x2) - x) / d;
+    }
+    return at(t, y1, y2);
+  };
+}
+const countEase = cubicBezier(0.22, 1, 0.36, 1);
+
 function initCounters() {
   if (reduced()) return;
   document.querySelectorAll<HTMLElement>('[data-counters]').forEach((group) => {
     const nums = [...group.querySelectorAll<HTMLElement>('[data-count]')];
+    if (!nums.length) return;
     const fmt = (el: HTMLElement, v: number) => v.toFixed(Number(el.dataset.decimals ?? 0));
-    // Start values: 0, or data-from (e.g. 53.9 → 65.5 counts from the baseline).
-    nums.forEach((el) => (el.textContent = fmt(el, Number(el.dataset.from ?? 0))));
-    onceInView(group, () => {
+    const from = (el: HTMLElement) => Number(el.dataset.from ?? 0);
+    const to = (el: HTMLElement) => Number(el.dataset.count);
+    let done = false;
+    let primed = false;
+
+    const run = () => {
+      done = true;
       const start = performance.now();
-      const dur = 1400;
       const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / dur);
-        nums.forEach((el, i) => {
-          const local = Math.min(1, Math.max(0, (now - start - i * 80) / (dur - 320)));
-          const from = Number(el.dataset.from ?? 0);
-          const to = Number(el.dataset.count);
-          el.textContent = fmt(el, from + (to - from) * easeOut(local));
-        });
+        const t = Math.min(1, (now - start) / COUNT_MS);
+        const e = countEase(t);
+        nums.forEach((el) => (el.textContent = fmt(el, from(el) + (to(el) - from(el)) * e)));
         if (t < 1) requestAnimationFrame(tick);
-        else nums.forEach((el) => (el.textContent = fmt(el, Number(el.dataset.count))));
+        else nums.forEach((el) => (el.textContent = fmt(el, to(el))));
       };
       requestAnimationFrame(tick);
-    });
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (done) return;
+          if (!entry.isIntersecting) {
+            // Fully off screen: safe to show the start values (nobody can see them).
+            if (!primed) {
+              nums.forEach((el) => (el.textContent = fmt(el, from(el))));
+              primed = true;
+            }
+            continue;
+          }
+          const visible = entry.intersectionRect.height;
+          const enough = entry.intersectionRatio >= 0.6 || visible >= window.innerHeight * 0.6;
+          // Already in view when the page loads (e.g. a deep link): keep the final values, never count.
+          if (!primed) {
+            done = true;
+            io.disconnect();
+            return;
+          }
+          if (enough) {
+            io.disconnect();
+            run();
+          }
+        }
+      },
+      { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] },
+    );
+    io.observe(group);
   });
 }
 

@@ -105,7 +105,7 @@ try {
     }
     const synced = results.every((r, i) => r.on.length === 2 && r.on.every((x) => x === String(i)) && r.stepOn.join() === String(i));
     check('two sides: each step lights the matching bubble in both views', synced, JSON.stringify(results.map((r) => r.on)));
-    const pinned = results.slice(1).every((r) => r.stageTop >= 64 && r.stageBottom <= 900);
+    const pinned = results.slice(1).every((r) => r.stageTop >= 24 && r.stageBottom <= 900); // sticky at 32px: no top bar since Phase 6
     check('two sides: stage stays pinned in view while steps scroll', pinned, results.map((r) => `${r.stageTop}-${r.stageBottom}`).join(' '));
 
     // Counters land exactly on the real numbers.

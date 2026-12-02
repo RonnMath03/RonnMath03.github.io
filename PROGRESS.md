@@ -4,9 +4,47 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 6, step 4 (in progress) + salescamp wording and count-up (interactive, 2 Dec 2026)
+
+### Status: PARTIAL, stopped at the usage limit. Not merged, not pushed.
+
+### Done
+- **salescamp wording** (CLAUDE.md, SPEC §7.2, Ron's message):
+  - Signal → Value footnote "Client and revenue figures are across WizeX."
+  - WizeX bullet "Across WizeX: 16 active clients, ₹11.7 lakh ARR."
+  - The "More" line and the /work/wizex block say "run in-house to win customers for wizechat and wizeflow: trained callers with scripts…"; the lesson has no "for our customers".
+  - Products row "wizechat (main), wizeflow, salescamp (in-house pilot)".
+  - A grep finds no "three products", "I trained" or "our customers" left.
+  - Ron's message is newer than SPEC for the footnote and bullet: SPEC still says "(wizechat and wizeflow)", and his shorter wording is used.
+- **Count-up (§5.3)**, case-study result figures only:
+  - final values in the HTML; figures only drop to their start values while fully off screen
+  - counts once at ≥60% in view, 800ms, cubic-bezier(0.22, 1, 0.36, 1), exact final formatting
+  - aria-hidden digits plus a visually hidden final value (Domain Adaptation's now reads "53.9% to 65.5%")
+  - reduced motion shows final values; none on the home page
+  - Verified in the browser (`.overnight/count.mjs`).
+- **OG image and favicons:**
+  - `scripts/make-icons.mjs` rewritten for the new look: the OG image is a sunset scene with the name in Archivo and the lede in Literata.
+  - `public/favicon.svg` is the nav's "R" (Archivo 800/125%, outlined with fontTools so it needs no font) on `--sky`; the PNG/ICO icons are re-rendered.
+  - Manifest colours and the OG alt text are updated.
+  - SPEC §8 still says "Literata R"; the newer Navigation section says to use the nav's R, which is what's used.
+- **Tests:**
+  - new `scripts/lib/harness.mjs`
+  - `check-nav.mjs` replaces `check-theme.mjs` (the light theme is gone): **13/13**
+  - `check-case.mjs` sticky expectation fixed (no top bar)
+  - `check-launch.mjs` still 103/103
+
+### Left for step 4
+- Rewrite `check-hero.mjs` (times out on the old markup) and `check-motion.mjs` (3 failures; it tests the old Signal → Value styling) for the new hero, Signal → Value, Skills tabs and the no-count-up-on-home rule.
+- Add to `check-launch.mjs`: no "—" in built HTML and no light-theme CSS. Both are already verified by hand: 0 and 0.
+- Re-run all suites and `check-case` (expect 37/37).
+- Final review screenshots of every page at 390×844 and 1440×900, Lighthouse on all pages, `scripts/contrast.mjs`.
+- Ron's OK, then merge.
+
+---
+
 ## Phase 6, step 3: footer bookend and case-study pages (interactive, 2 Dec 2026)
 
-### Status: built on `overnight-build`, waiting for Ron's OK before step 4.
+### Status: accepted by Ron (2 Dec).
 
 ### Done
 - **Footer bookend** (every page):
