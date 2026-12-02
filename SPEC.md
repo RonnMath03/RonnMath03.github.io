@@ -59,9 +59,16 @@ no light theme, no theme toggle.
 
 **The idea:** the hero is a sunset over the sea. The waves are the audio waveform (Ron's research) and also the sea, and as
 you scroll they flow into the Signal → Value process (the business side). Bold in one place, the hero; quiet and well set
-everywhere else. Still no AI-template tells (see the list below).
+everywhere else.
+
+**Ron's review of the first build (2 Dec, afternoon):** the hero and Signal → Value are right (fix alignment and the
+scrollbar). For **Experience and every section below it, Ron prefers the design that was already built in Phases 1–5**
+(mono dates, tags, link buttons, card layouts) over the new plain version. Keep that design there, with only the changes
+listed under "The rest of the page". The top title bar is replaced by a **floating bottom nav** (see "Navigation").
 
 ### Still banned (the "tells")
+Applies to the hero, Signal → Value and all new work. The existing lower sections keep their current styling as Ron asked
+(their mono dates and tags are fine), but their pill shapes become squircles, and the copy rules below apply everywhere.
 - Pills, chips, badges, tag lozenges; blinking or pulsing dots; glows; gradient text; gradient washes used as decoration.
 - Monospace labels, ALL-CAPS or letter-spaced labels, eyebrow labels above headings, numbered section labels ("01 — About").
   Numbers only where content is a real sequence (the Signal → Value steps, the Kids Mart build stages, the two-sides steps).
@@ -102,19 +109,38 @@ Text contrast is AA or better everywhere. Run `scripts/contrast.mjs` after any c
 
 ### Hero (desktop 1440 × 900; full viewport height, min 720px)
 Top to bottom, as on the canvas artboard G:
-1. **Nav** on `--sky`: "Ronn Mathew Sino" (Archivo 700, 115%) on the left; Work, Experience, About, Contact on the right. No theme toggle, no Résumé button in the nav (it's in the hero).
+1. **No top bar.** Navigation is the floating bottom nav (below). The hero starts with the sky.
 2. **Name** in Archivo 800, two lines ("Ronn Mathew" / "Sino"), top-left, on the sky.
 3. **Horizon glow**: one smooth vertical blend from `--sky` into `--teal-band`, `--amber` and `--coral`, ending at the horizon (~52% of the height). No hard stripes.
 4. **Sun**: a flat `--sun` disc (~220px) on the right third, half set into the sea.
 5. **Sea edge**: the top of the sea is a long, slow swell (amplitude ~4px, wavelength ~760px), not a straight line and not choppy, with a faint `--sun` line (1.3px, 45% opacity) along it. The sea starts as `--water-near` and blends down into `--water`.
 6. **Waves** (the existing canvas waveform): 4 layered lines across the sea just below the horizon, teal → amber → coral → teal along the width, brightest under the sun; a few sun glints (the old spectrogram dots) under the sun.
 7. **Text on the sea**, on a 12-column grid: the lede (Literata 27px, 4 columns), the paragraph (Literata 15.5px, 5 columns), and a small definition list (3 columns): Based in: Kochi, Kerala / Available: Now / Previously: WizeX (BigBytes LLP), IIT Mandi.
-8. **Actions row** at the bottom: a solid `--amber` button "See selected work" (dark text), an outlined `--text` button "Résumé (PDF)", and on the right three 52px square outlined icon buttons: Email (envelope icon), LinkedIn and GitHub (their **official marks** from the free `simple-icons` package, drawn in `currentColor`, each with an `aria-label`). Square corners on all buttons.
+8. **Actions row** near the bottom, sitting at least 24px above the floating nav (so nothing overlaps on any screen size): a solid `--amber` button "See selected work" (dark text), an outlined `--text` button "Résumé (PDF)", and on the right three 52px square outlined icon buttons: Email (envelope icon), LinkedIn and GitHub (their **official marks** from the free `simple-icons` package, drawn in `currentColor`, each with an `aria-label`). Square corners on all buttons.
 9. **Shoreline divider** along the very bottom: a gentle sand-coloured wave (~30px) with a foam line. It's the border between the hero and Signal → Value.
+
+**Alignment (fix from the review; it looked "a bit out of alignment"):**
+- Put every hero element on one 12-column grid with the same outer margins as the rest of the page (the Signal → Value heading's left edge is the reference).
+- One shared left edge: name, lede and the "See selected work" button. Archivo's large letters carry side bearing, so pull the name left optically (about −0.045em, check it against the lede's left edge in a screenshot at 1440 and 1190).
+- One shared right edge: the definition list and the icon buttons.
+- The paragraph starts on a grid line (column 6) and the definition list on column 10; the sun's centre sits on the column 10/11 line.
+- Vertical spacing on the 8px scale: name → horizon, horizon → text block, text block → actions row, actions row → nav are deliberate and even (no stray gaps; the empty band under the actions row in the first build is too large).
+- Check at 1440, 1280, 1190 and 390 wide. The name scales with the viewport (`clamp()`), so it never runs into the right margin.
 
 **Phones (390px):** name ~56px on two lines; horizon at ~45%; sun smaller and further right; text stacks (lede, paragraph, list); buttons full width stacked, icon buttons in a row of three.
 
 **Hero copy:** lede `I work where technology meets business: tech consulting, data, AI and automation.` Paragraph `I project-managed a WhatsApp automation product from architecture to paying customers in four months, did ML research at IIT Mandi, and I'm now building purchasing software for my family's baby and kids store.`
+
+### Navigation: floating bottom nav, "liquid glass" (replaces the top title bar)
+- A **pill-shaped glass bar** floating at the bottom centre of the viewport (24px from the bottom, plus `env(safe-area-inset-bottom)`), on every page.
+- Items: Work, Experience, About, Contact (Archivo 600, 15px), and a small "Résumé" item at the end. On case-study pages the first item is "Home".
+- **Glass material:** fill `rgb(14 38 32 / 0.55)`; `backdrop-filter: blur(18px) saturate(160%)` (with the `-webkit-` prefix); a 1px inner border `rgb(255 255 255 / 0.14)`; a thin specular highlight along the top inner edge (a 1px inset light line, 0.25 opacity); a soft shadow `0 8px 32px rgb(0 0 0 / 0.35)`. Height ~56px, horizontal padding 8px, items 44px tall.
+- **Active section:** a smaller glass "lens" pill (`rgb(237 232 220 / 0.12)` with its own 1px highlight) sits behind the current section's item and glides to the next item as you scroll (transform only, ~320ms, `cubic-bezier(0.22, 1, 0.36, 1)`). `aria-current="location"` on the active link.
+- Text inside stays readable over every background (hero sky, sun, sea, lagoon): check AA with the blur on; increase the fill opacity if any spot fails.
+- Fallbacks: no `backdrop-filter` support, or `prefers-reduced-transparency: reduce` → solid `--sky` fill. Reduced motion → the lens jumps without gliding.
+- Phones: the same bottom pill (thumb-friendly). If the items don't fit at 360px, drop "Résumé" from the bar (it's in the hero) before shrinking text below 14px.
+- Keyboard: a "Skip to content" link stays first in the tab order; the nav is a `<nav aria-label="Primary">`.
+- Development only: disable Astro's dev toolbar (`devToolbar: { enabled: false }` in `astro.config.mjs`), because it sits at the bottom centre and covers the nav while Ron reviews.
 
 ### Signal → Value (the section under the hero)
 - Background: the OKLCH blend from `--water` into `--lagoon` (above), then `--lagoon`.
@@ -131,13 +157,17 @@ Top to bottom, as on the canvas artboard G:
 - This **replaces** the earlier Signal → Value design (the Signal/Model/Product/Customers/Value nodes). The research story now lives in the hero waves and the domain adaptation case study.
 - Phones: the wave runs vertically (top to bottom) with labels to the right; the feedback curve becomes a curve on the left side going back up from 5 to 2.
 
-### The rest of the page
-- Background `--lagoon` down to the footer. The shoreline divider appears only at the two transitions (hero → Signal → Value, Signal → Value → the rest); don't repeat it between every section. Section headings in Archivo 700/115%, sentence case, ~36px. Body in Literata 18px.
-- Keep the CV-like layout for Experience (dates and place in a narrow margin column, then role, bullets, a muted tools line).
-- Selected work: large image, title link, one sentence, one plain outcome line. No card boxes.
-- Construction tape on Kids Mart stays (amber + `--lagoon` stripes, bold Archivo capitals; it's a sign).
-- Links: `--teal`, underlined 1px, offset 0.2em. Buttons only as in the hero.
+### The rest of the page (Experience and everything below: keep the existing design)
+- **Keep the Phase 1–5 design** of Experience, Selected work, Other projects, Hackathons, Publications, Skills and Contact as it is now: margin-column dates in the mono face, role and org line, bullets, link buttons, tag rows, cards where they exist. Ron likes it.
+- **Undo the Phase 6 restyle of the WizeX experience entry** so it matches the other entries again.
+- **Minor changes only:**
+  - Every pill shape (tags, link buttons such as "GRL code", chips, small badges) becomes a **squircle**: `border-radius: 12px` plus `corner-shape: squircle` where supported (progressive enhancement; browsers without it show the rounded rectangle). Small tags: 10px. Nothing in these sections stays fully round-ended.
+  - Recolour to the final palette: background `--lagoon`, tag fill `--raised`, tag text `--teal`, borders `--line`. Body text stays Literata; the mono face stays for dates and tags.
+  - Copy rules still apply: no em dashes in copy.
+- Background `--lagoon` down to the footer. The shoreline divider appears only at the two transitions (hero → Signal → Value, Signal → Value → the rest); don't repeat it between every section.
+- Construction tape on Kids Mart stays.
 - **Footer as a bookend:** a thin horizon strip (the same glow blend, ~40px tall) with the shoreline line above it, then the footer text on `--sky`.
+- **Scrollbar** (fix from the review; it looked odd next to Signal → Value): the page must scroll on the document itself, never on an inner wrapper (check that `html`/`body` aren't creating a second scroll container, e.g. through `overflow` on a layout wrapper, and that ScrollTrigger uses the window as its scroller). Style the native scrollbar to blend: `scrollbar-width: thin; scrollbar-color: rgb(169 185 190 / .45) transparent;` on `html`. No custom scrollbar widgets.
 - Case-study pages: the same palette; a short header band on `--sky` with the name of the case study in Archivo and a thin horizon glow strip under it; content on `--lagoon`.
 
 ## 5. Motion (suits the sea; only these things move on their own)
@@ -170,6 +200,7 @@ SVG `stroke-dashoffset`, and canvas drawing. **`prefers-reduced-motion: reduce` 
 - Amber button: background lightens slightly on hover, presses down 1px on active. Outline buttons: fill with `--text` and the text turns dark.
   Icon buttons: same fill swap. Links: underline thickens.
 - Construction tape marquee: slow, pauses on hover.
+- Bottom nav: the lens glides between items as you scroll (see "Navigation"); on hover an item's text brightens to `--text`.
 - The compare slider, video, two-sides steps and copy-email behaviour stay as built.
 
 ### 5.4 Not allowed
@@ -411,14 +442,12 @@ assets-inbox/
 - ✅ Acceptance: quality bar in CLAUDE.md met.
 
 **Phase 6: Design revision ("sunset over the sea")**
-- Apply the final §4 and §5 across every page. Dark only: remove the light theme, its tokens, the toggle and its tests.
-- Fonts: Archivo (variable, width axis) + Literata (the static cuts and ₹ subset already built). Preload Archivo 800 and Literata 400.
-- Build the hero exactly as §4 "Hero" describes (sky, name, blended horizon glow, sun, swell edge, waves, text grid, actions row, shoreline divider), reusing the existing waveform canvas.
-- Rebuild Signal → Value per §4 and §5.2 (main wave with five steps, one-curve feedback loop, OKLCH blend from the hero's water).
-- Restyle the rest of the site and the three case studies per §4 "The rest of the page".
-- LinkedIn and GitHub icons from `simple-icons` (official marks), email as an envelope icon.
-- Remove every em dash from `site.ts` and page copy. Regenerate the OG image and favicons in the new look (`scripts/make-icons.mjs`).
-- Update all tests for the new markup; add checks: no "—" in built HTML, no "→" at the end of link text, no uppercase-transformed labels except the construction tape, no light-theme CSS.
-- Work in this order and stop for Ron's OK after step 1: (1) hero + Signal → Value, (2) the rest of the home page, (3) case studies, (4) OG image, favicons, tests and final review.
+- Step 1 (hero + Signal → Value) is built. Ron reviewed it on 2 Dec. Remaining work, in this order, stopping for Ron's OK after each:
+  1. **Fixes from the review:** hero alignment pass (§4 "Alignment"), the scrollbar (§4 "The rest of the page"), the floating glass bottom nav replacing the top bar (§4 "Navigation"), and disable the Astro dev toolbar.
+  2. **Lower sections:** revert the WizeX experience entry to the existing design; change every pill to a squircle and recolour to the final palette (§4 "The rest of the page"). Nothing else about those sections changes.
+  3. **Footer bookend and case-study pages** in the final palette with the new nav (keep their existing content and components; same squircle and recolour rule).
+  4. **OG image, favicons, tests and final review:** regenerate `scripts/make-icons.mjs` output in the new look; update tests for the new markup (bottom nav, no light theme); add checks for no "—" in built HTML and no light-theme CSS.
+- Dark only throughout: remove the light theme, its tokens, the toggle and its tests.
+- Remove every em dash from `site.ts` and page copy.
 - ✅ Acceptance: all tests pass, Lighthouse 100 for performance (mobile), AA contrast everywhere, none of the §4 tells left.
 - (The earlier "Ask me" chips idea is dropped.)

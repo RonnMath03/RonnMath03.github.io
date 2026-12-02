@@ -67,7 +67,8 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 - First names visible in the provided wizechat assets ("Rimsha" in the campaign video, "Shwetha" in the simulator) are WizeX employees used as test contacts; Ron approved keeping them (2 Dec).
 
 ## Design rules
-- Follow SPEC.md §4 exactly: sky/water/lagoon palette, Archivo + Literata, the sunset hero, the shoreline divider, square-cornered buttons, plain text instead of pills, chips, tags and badges; no status dots, eyebrows, numbered section labels, gradient text, card boxes, glows or hover lifts.
+- Follow SPEC.md §4 exactly: sky/water/lagoon palette, Archivo + Literata, the sunset hero, the shoreline divider, square-cornered hero buttons, and the floating liquid-glass bottom nav (no top bar). No status dots, eyebrows, numbered section labels, gradient text, glows or hover lifts in new work.
+- **Experience and the sections below keep their existing (Phase 1–5) design**, as Ron asked: only their pills become squircles and their colours move to the final palette. Don't redesign them.
 - **Dark only.** No light theme, no theme toggle, no `prefers-color-scheme` switching. Set `color-scheme: dark`.
 - Palette tokens are in SPEC.md §4. Only use tokens, never raw hex in components. Blends (horizon glow, water → lagoon) are computed in OKLCH with the stops given in §4.
 - Generous whitespace, strong type hierarchy, max text width ~68ch, 8px spacing grid. Square corners except images and device frames (6px).
