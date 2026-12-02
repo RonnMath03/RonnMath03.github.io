@@ -258,6 +258,13 @@ Measured in the browser after step 2b at 390×844: the page went from 13,071px t
 3. **Skills on phones: Build and Run as two tabs (about −650px on phones).** Below 768px, show a two-button segmented control ("Build" and "Run", squircle, the active one filled `--raised` with `--text`), with Build selected first; only the selected column is shown. Use real tab semantics (`role="tablist"`, `role="tab"`, `aria-selected`, `role="tabpanel"`, arrow keys move between tabs); both panels stay in the HTML. Switching is instant with a 150ms opacity fade. On tablet and desktop nothing changes: both columns side by side, and the Build ↔ Run highlight stays. Also, on every size, remove the "Events & community" group from Run (it repeats Leadership) and set the Learning box as two plain lines without the box on phones.
 4. **Nothing else.** The selected-work cards, Other projects, the body text size and the hero stay as they are (Claude Code's options b and d are not taken; a is replaced by the tabs above, c by the Leadership change).
 
+### Education as its own block (Ron, 2 Dec: "it looks blended in")
+After 2c the phone page is 9,679px (11.5 screens, from 15.5), which is accepted; don't chase the remaining ~375px. One more change: Education is still drawn as a fifth timeline entry, identical to the jobs, with only a tiny "Education" label, so it reads as another job.
+- Take Education out of the timeline. The timeline is jobs only: WizeX, IIT Mandi, TripAmigo.
+- Under the timeline, two blocks in the same boxed style the Leadership block already uses, each with its small heading: **Education** first, then **Leadership**. On desktop (≥1024px) they sit side by side in two columns of equal width; below that they stack (Education on top).
+- Education block content: `B.Tech, Computer Science & Business Systems` (Archivo 700), `Rajagiri School of Engineering & Technology` (Literata), `Oct 2022 – May 2026` (mono dates, as elsewhere), then one line `CGPA 8.34. MeitY IndiaAI Fellowship (₹1,00,000) for final-year research.` No "More", no tags.
+- The section heading stays "Experience". The page and section heights should not grow on phones (report them); on desktop Experience should get shorter because the two blocks sit side by side.
+
 ## 5. Motion (suits the sea; only these things move on their own)
 
 Principle: everything moves like water: slow, eased, continuous. The hero and Signal → Value are the two orchestrated
@@ -534,7 +541,8 @@ assets-inbox/
   1. **Fixes from the review:** hero alignment pass (§4 "Alignment"), the scrollbar (§4 "The rest of the page"), the floating glass bottom nav replacing the top bar (§4 "Navigation"), and disable the Astro dev toolbar.
   2. **Lower sections:** revert the WizeX experience entry to the existing design; change every pill to a squircle and recolour to the final palette (§4 "The rest of the page"). (Done.)
   2b. **Length and navigation pass** (§4 "Length and navigation pass"): nav in page order with the home mark, shorter Experience and Other projects, Hackathons folded in, sidebar removed, selected-work cards side by side on desktop, Contact heading and em dashes. (Done.)
-  2c. **Length pass, round 2** (§4 "Length pass, round 2"): shorter About, WizeX in two bullets, KMA moved into a one-line Leadership list, Skills as Build/Run tabs on phones.
+  2c. **Length pass, round 2** (§4 "Length pass, round 2"): shorter About, WizeX in two bullets, KMA moved into a one-line Leadership list, Skills as Build/Run tabs on phones. (Done.)
+  2d. **Education as its own block** (§4 "Education as its own block"): jobs-only timeline, then Education and Leadership boxes, side by side on desktop.
   3. **Footer bookend and case-study pages** in the final palette with the new nav (keep their existing content and components; same squircle and recolour rule).
   4. **OG image, favicons, tests and final review:** regenerate `scripts/make-icons.mjs` output in the new look; update tests for the new markup (bottom nav, no light theme); add checks for no "—" in built HTML and no light-theme CSS.
 - Dark only throughout: remove the light theme, its tokens, the toggle and its tests.
