@@ -77,7 +77,7 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 - Must look excellent at **390px (phone) and 1440px (desktop)**. Many recruiters open links on phones.
 
 ## Motion rules
-- Motion follows SPEC.md §5 ("moves like water"): the hero (arrival, idle waves and glints, drifting foam, scroll sunset) and the Signal → Value sequence are the only things that move on their own. Everything else is static unless it answers the visitor (menu, buttons, copy, slider, video, the two-sides steps). No section reveals, hover lifts or magnetic buttons, and no count-ups except the case-study result figures (SPEC.md §5.3, with its safeguards).
+- Motion follows SPEC.md §5 ("moves like water"): the hero (arrival, idle waves and glints, drifting foam, scroll sunset) and the Signal → Value sequence are the only things that move on their own. Everything else is static unless it answers the visitor (menu, buttons, copy, slider, video, the two-sides steps). No section reveals, hover lifts or magnetic buttons, and no count-ups except the case-study result figures (SPEC.md §5.3). The one reveal allowed is the card and entry rise-in with a slight overshoot (SPEC.md §4 "Final polish").
 - Animate only `transform`, `opacity`, `clip-path`, SVG `stroke-dashoffset` and canvas drawing. Never animate layout properties.
 - UI transitions 150–300 ms; reveals 500–900 ms; use custom ease-out curves (e.g. `cubic-bezier(0.22, 1, 0.36, 1)`), never linear for UI.
 - Nothing should block reading.

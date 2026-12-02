@@ -74,7 +74,7 @@ Applies to the hero, Signal → Value and all new work. The existing lower secti
   Numbers only where content is a real sequence (the Signal → Value steps, the Kids Mart build stages, the two-sides steps).
 - A single accent word in a headline set in italic, another font or a colour.
 - " · " meta strings and "→" appended to links or buttons.
-- Identical bordered cards with hover lift. Count-up numbers (except the case-study result figures, see §5.3). Fade-and-rise reveals on every section. Magnetic buttons. Smooth-scroll hijacking.
+- Identical bordered cards with hover lift. Count-up numbers (except the case-study result figures, see §5.3). Fade-and-rise reveals on every section (the one exception is the card reveal in §4 "Final polish"). Magnetic buttons. Smooth-scroll hijacking.
 - Emoji. **Em dashes (—) in any site copy** (use a colon, comma, full stop or parentheses; unspaced en dashes only in ranges).
 - Clichéd copy ("Let's build something that matters", "passionate", "crafting", "seamless", "leverage").
 
@@ -164,7 +164,7 @@ Top to bottom, as on the canvas artboard G:
   4 Project-manage the build: Architecture to live customers in 4 months
   5 Live and paying (amber): 16 active clients, ₹11.7 lakh ARR
 - **The feedback curve**: ONE simple curve (a single cubic arc, 3.5px, `--amber`, round caps) from step 5 dipping below the main wave and rising back into step 2, ending in a small open arrowhead. Nothing else on it: no second line, no wiggles. Below its lowest point, one italic sentence in `--sun`-ish amber: `Feedback and new requirements from live clients flowed back into the next round of workflows.`
-- Footnote: `Client and revenue figures are across WizeX: wizechat and wizeflow.`
+- Footnote: `Client and revenue figures are across WizeX.`
 - **Shoreline at the bottom:** the section ends with the same shoreline divider as the hero (sand wave ~30px with the foam line), as a continuation of it. The shoreline is the transition device between the hero, Signal → Value and the rest of the page.
 - This **replaces** the earlier Signal → Value design (the Signal/Model/Product/Customers/Value nodes). The research story now lives in the hero waves and the domain adaptation case study.
 - Phones: the wave runs vertically (top to bottom) with labels to the right; the feedback curve becomes a curve on the left side going back up from 5 to 2.
@@ -191,7 +191,7 @@ Ron: "the work and experience sections feel too long and tiring to scroll, there
 **1. Experience: shorter entries (this copy replaces §6 Experience).** The detail lives in Signal → Value and the case studies, so the timeline only needs the headline facts.
 1. **Operations Head, WizeX**, BigBytes LLP, Dec 2025 – Sep 2026
    - Ran customer discovery with ~20 small-business owners and built the ROI case we sold on: automation at ~18% of the cost of hiring an extra employee.
-   - Project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months. Across WizeX (wizechat and wizeflow): 16 active clients, ₹11.7 lakh ARR.
+   - Project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months. Across WizeX: 16 active clients, ₹11.7 lakh ARR.
    - Automated internal expense, accounts and work tracking with Google Apps Script and Gemini.
    - Links: Case study (/work/wizex), BigBytes. (wizeflow and the salescamp pilot go in its "More", point 4.)
 2. **Research Intern (team lead)**, Indian Institute of Technology Mandi, Feb 2025 – Jun 2025
@@ -249,7 +249,7 @@ Measured in the browser after step 2b at 390×844: the page went from 13,071px t
    > Off the keyboard: trekking, competitive 10K and trail runs, long cycling rides, and any trip that ends somewhere green.
    Keep the facts row under it as it is.
 2. **Experience: one more cut (about −450px on phones).**
-   - WizeX visible bullets become two: `Ran customer discovery with ~20 small-business owners, built the ROI case we sold on (automation at ~18% of the cost of a hire) and project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months.` and `Across WizeX (wizechat and wizeflow): 16 active clients, ₹11.7 lakh ARR.` The Apps Script and Gemini bullet moves into its "More", before the wizeflow and salescamp lines.
+   - WizeX visible bullets become two: `Ran customer discovery with ~20 small-business owners, built the ROI case we sold on (automation at ~18% of the cost of a hire) and project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months.` and `Across WizeX: 16 active clients, ₹11.7 lakh ARR.` The Apps Script and Gemini bullet moves into its "More", before the wizeflow and salescamp lines.
    - **Move the KMA Vice President entry into Leadership** (it is a student leadership role, like the others there). Experience then has WizeX, IIT Mandi, TripAmigo and Education.
    - **Leadership becomes three one-line entries** (role and organisation, dates in the mono face, then one short clause), no paragraphs:
      - Vice President, Kerala Management Association, RSET Chapter (Sep 2024 – Dec 2025): `5+ events bridging engineering and management students.`
@@ -264,6 +264,23 @@ After 2c the phone page is 9,679px (11.5 screens, from 15.5), which is accepted;
 - Under the timeline, two blocks in the same boxed style the Leadership block already uses, each with its small heading: **Education** first, then **Leadership**. On desktop (≥1024px) they sit side by side in two columns of equal width; below that they stack (Education on top).
 - Education block content: `B.Tech, Computer Science & Business Systems` (Archivo 700), `Rajagiri School of Engineering & Technology` (Literata), `Oct 2022 – May 2026` (mono dates, as elsewhere), then one line `CGPA 8.34. MeitY IndiaAI Fellowship (₹1,00,000) for final-year research.` No "More", no tags.
 - The section heading stays "Experience". The page and section heights should not grow on phones (report them); on desktop Experience should get shorter because the two blocks sit side by side.
+
+### Final polish (Ron's review after step 4, 2 Dec night)
+Measured in the browser at 390×844 and 1440×900.
+1. **Card motion back (Ron: "it lost some animation like the slightly bouncy cards").** Phase 3 removed the scroll reveals, where cards and entries rose in with a stagger, and on phones the cards now have no motion at all (the hover lift only runs with a mouse). Bring back one reveal, for cards and entries only, as the one exception to the reveal ban:
+   - What moves: the three selected-work cards, the four Other projects entries, the three Experience timeline entries, the Education and Leadership boxes, and the Publications entry. Headings, paragraphs, About, Skills and Contact do not.
+   - How: each rises 16px and fades in (opacity 0 → 1, translateY 16px → 0) once, when about 15% of it is in view, over 650ms with a gentle overshoot, `cubic-bezier(0.34, 1.4, 0.64, 1)` (it settles about 1–2px past its place and back, "slightly bouncy", never a wobble). Items that enter together stagger by 70ms.
+   - Safe by default: everything is visible without JavaScript; the hidden start state is only applied by a class the script adds before first paint, and anything already in view on load shows immediately. `prefers-reduced-motion: reduce` → no reveal. Transform and opacity only.
+   - Touch: on touch screens, cards and entries with a link get a press response, `scale(0.985)` while pressed, 120ms, released with the same overshoot curve. The desktop hover lift stays as it is.
+2. **Contact and the footer fit one screen.** Now Contact is 674px plus the footer 316px on a phone (about 990px on an 844px screen, with the nav covering the bottom 100px), and 630 + 262px on desktop. Make Contact plus the footer one final screen: at 390×844, 360×780 and 1440×900 the Contact heading, line, email button, links and the whole footer are visible at once when scrolled to the bottom, with the footer text clear of the nav.
+   - Tighter Contact: less top padding (about 48px on phones, 80px on desktop), heading ~40px on phones; the LinkedIn, GitHub and Résumé buttons in one row (wrapping only below 380px); "Open in mail app" on the same line as the copy button where it fits.
+   - Tighter footer: the glow strip 24px, the copyright line and the links in one compact block, and bottom padding just enough to clear the nav (nav height + 16px + `env(safe-area-inset-bottom)`).
+   - Report the combined height at the three sizes.
+3. **Construction tape covers the photo edge to edge.** On desktop the tape runs x 721–1189 while the photo spans 778–1349: it starts outside the photo and stops 160px short. On phones it stops ~40px short of the right edge. Put the tape inside the photo's frame (clipped by it), make it about 130% of the photo's width and centred so that after the −4° rotation it runs off both edges, and keep it across the lower third of the photo. Same on the Kids Mart case-study page if the same component is used there.
+4. **Section separation by background bands.** Add one token, `--lagoon-deep: #092424` (OKLCH lightness 0.03 below `--lagoon`; text 13.3:1, muted 8.0:1, teal 6.5:1), and alternate the major groups on the home page:
+   - Signal → Value: `--lagoon` (as now); About: `--lagoon-deep`; Experience: `--lagoon`; Work (Selected work and Other projects): `--lagoon-deep`; Publications and Skills: `--lagoon`; Contact and the footer: `--sky`, so the page ends where it began.
+   - Where a shoreline break sits on a boundary, the shoreline is the edge between the two tones. Where there is no shoreline (About → Experience), blend the two tones over about 64px in OKLCH, never a hard line.
+   - Run `scripts/contrast.mjs` on both tones. Case-study pages: alternate the same way between their main sections only if it reads well; otherwise leave them.
 
 ## 5. Motion (suits the sea; only these things move on their own)
 
@@ -305,7 +322,7 @@ SVG `stroke-dashoffset`, and canvas drawing. **`prefers-reduced-motion: reduce` 
   - Nowhere else on the site: no count-ups on the home page.
 
 ### 5.4 Not allowed
-Section fade-ins, count-ups (the one exception is in §5.3), hover lifts, magnetic buttons, parallax on content, smooth-scroll libraries, cursor followers.
+Section fade-ins (cards and entries only may rise in, §4 "Final polish"), count-ups (the one exception is in §5.3), hover lifts, magnetic buttons, parallax on content, smooth-scroll libraries, cursor followers.
 
 ## 6. Section copy
 
@@ -551,6 +568,7 @@ assets-inbox/
   2d. **Education as its own block** (§4 "Education as its own block"): jobs-only timeline, then Education and Leadership boxes, side by side on desktop.
   3. **Footer bookend and case-study pages** in the final palette with the new nav (keep their existing content and components; same squircle and recolour rule).
   4. **OG image, favicons, tests and final review:** regenerate `scripts/make-icons.mjs` output in the new look; update tests for the new markup (bottom nav, no light theme); add checks for no "—" in built HTML and no light-theme CSS.
+  5. **Final polish** (§4 "Final polish"): the card reveal with a slight overshoot and touch press, Contact and the footer on one screen, the tape across the whole photo, background bands between sections. Then launch.
 - Dark only throughout: remove the light theme, its tokens, the toggle and its tests.
 - Remove every em dash from `site.ts` and page copy.
 - ✅ Acceptance: all tests pass, Lighthouse 100 for performance (mobile), AA contrast everywhere, none of the §4 tells left.
