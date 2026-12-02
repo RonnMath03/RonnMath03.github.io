@@ -74,7 +74,7 @@ Applies to the hero, Signal → Value and all new work. The existing lower secti
   Numbers only where content is a real sequence (the Signal → Value steps, the Kids Mart build stages, the two-sides steps).
 - A single accent word in a headline set in italic, another font or a colour.
 - " · " meta strings and "→" appended to links or buttons.
-- Identical bordered cards with hover lift. Count-up numbers. Fade-and-rise reveals on every section. Magnetic buttons. Smooth-scroll hijacking.
+- Identical bordered cards with hover lift. Count-up numbers (except the case-study result figures, see §5.3). Fade-and-rise reveals on every section. Magnetic buttons. Smooth-scroll hijacking.
 - Emoji. **Em dashes (—) in any site copy** (use a colon, comma, full stop or parentheses; unspaced en dashes only in ranges).
 - Clichéd copy ("Let's build something that matters", "passionate", "crafting", "seamless", "leverage").
 
@@ -164,7 +164,7 @@ Top to bottom, as on the canvas artboard G:
   4 Project-manage the build: Architecture to live customers in 4 months
   5 Live and paying (amber): 16 active clients, ₹11.7 lakh ARR
 - **The feedback curve**: ONE simple curve (a single cubic arc, 3.5px, `--amber`, round caps) from step 5 dipping below the main wave and rising back into step 2, ending in a small open arrowhead. Nothing else on it: no second line, no wiggles. Below its lowest point, one italic sentence in `--sun`-ish amber: `Feedback and new requirements from live clients flowed back into the next round of workflows.`
-- Footnote: `Client and revenue figures are across WizeX: wizechat, wizeflow and salescamp.`
+- Footnote: `Client and revenue figures are across WizeX: wizechat and wizeflow.`
 - **Shoreline at the bottom:** the section ends with the same shoreline divider as the hero (sand wave ~30px with the foam line), as a continuation of it. The shoreline is the transition device between the hero, Signal → Value and the rest of the page.
 - This **replaces** the earlier Signal → Value design (the Signal/Model/Product/Customers/Value nodes). The research story now lives in the hero waves and the domain adaptation case study.
 - Phones: the wave runs vertically (top to bottom) with labels to the right; the feedback curve becomes a curve on the left side going back up from 5 to 2.
@@ -191,7 +191,7 @@ Ron: "the work and experience sections feel too long and tiring to scroll, there
 **1. Experience: shorter entries (this copy replaces §6 Experience).** The detail lives in Signal → Value and the case studies, so the timeline only needs the headline facts.
 1. **Operations Head, WizeX**, BigBytes LLP, Dec 2025 – Sep 2026
    - Ran customer discovery with ~20 small-business owners and built the ROI case we sold on: automation at ~18% of the cost of hiring an extra employee.
-   - Project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months. Across WizeX's three products (wizechat, wizeflow, salescamp): 16 active clients, ₹11.7 lakh ARR.
+   - Project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months. Across WizeX (wizechat and wizeflow): 16 active clients, ₹11.7 lakh ARR.
    - Automated internal expense, accounts and work tracking with Google Apps Script and Gemini.
    - Links: Case study (/work/wizex), BigBytes. (wizeflow and the salescamp pilot go in its "More", point 4.)
 2. **Research Intern (team lead)**, Indian Institute of Technology Mandi, Feb 2025 – Jun 2025
@@ -227,7 +227,7 @@ Ron: "the work and experience sections feel too long and tiring to scroll, there
 - Native `<details>`/`<summary>` (no JS needed, works with the keyboard and screen readers, the text stays in the HTML for search). The summary is a small squircle link button reading "More", which changes to "Less" when open. Opening is instant; the revealed content may fade in (opacity, 200ms). No height animation, no modal, no separate page.
 - On phones, the tag row of each entry moves inside its "More" (instead of being hidden). On desktop the tag row stays visible and "More" holds only the extra text.
 - What goes inside (only what isn't already shown above it):
-  - WizeX: `Planned milestones, delegated work across the tech team, and managed domains and hosting on DigitalOcean and Cloudflare.` `wizeflow, a customisable clinic workflow-management product: 2 clinic clients.` `salescamp, a short outbound sales pilot: trained callers with scripts and a progress-tracking web app; ~10 demos and 2–3 paid conversions. It didn't fully work out: cold outbound was slow to convert.`
+  - WizeX: `Planned milestones, delegated work across the tech team, and managed domains and hosting on DigitalOcean and Cloudflare.` `wizeflow, a customisable clinic workflow-management product: 2 clinic clients.` `salescamp, a short outbound sales pilot, run in-house to win customers for wizechat and wizeflow: trained callers with scripts and a progress-tracking web app; ~10 demos and 2–3 paid conversions. It didn't fully work out: cold outbound was slow to convert.`
   - IIT Mandi: `Built modular Python/PyTorch pipelines over 16.9k+ audio clips using PaSST, a pretrained audio transformer, and validated the methods first on SVHN → MNIST (92.5% target accuracy).`
   - TripAmigo: `Designed itineraries, streamlined trip-planning workflows and ran digital marketing.`
   - Voice Scam Shield: `A FastAPI service combining voice-activity detection, Whisper transcription, AASIST-L voice-deepfake detection and scam-phrase rules into one risk score (Safe, Suspicious or Scam). Roshan built the mobile-first frontend.` plus its tags.
@@ -249,7 +249,7 @@ Measured in the browser after step 2b at 390×844: the page went from 13,071px t
    > Off the keyboard: trekking, competitive 10K and trail runs, long cycling rides, and any trip that ends somewhere green.
    Keep the facts row under it as it is.
 2. **Experience: one more cut (about −450px on phones).**
-   - WizeX visible bullets become two: `Ran customer discovery with ~20 small-business owners, built the ROI case we sold on (automation at ~18% of the cost of a hire) and project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months.` and `Across WizeX's three products (wizechat, wizeflow, salescamp): 16 active clients, ₹11.7 lakh ARR.` The Apps Script and Gemini bullet moves into its "More", before the wizeflow and salescamp lines.
+   - WizeX visible bullets become two: `Ran customer discovery with ~20 small-business owners, built the ROI case we sold on (automation at ~18% of the cost of a hire) and project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months.` and `Across WizeX (wizechat and wizeflow): 16 active clients, ₹11.7 lakh ARR.` The Apps Script and Gemini bullet moves into its "More", before the wizeflow and salescamp lines.
    - **Move the KMA Vice President entry into Leadership** (it is a student leadership role, like the others there). Experience then has WizeX, IIT Mandi, TripAmigo and Education.
    - **Leadership becomes three one-line entries** (role and organisation, dates in the mono face, then one short clause), no paragraphs:
      - Vice President, Kerala Management Association, RSET Chapter (Sep 2024 – Dec 2025): `5+ events bridging engineering and management students.`
@@ -297,9 +297,15 @@ SVG `stroke-dashoffset`, and canvas drawing. **`prefers-reduced-motion: reduce` 
 - Construction tape marquee: slow, pauses on hover.
 - Bottom nav: the lens glides between items as you scroll (see "Navigation"); on hover an item's text brightens to `--text`.
 - The compare slider, video, two-sides steps and copy-email behaviour stay as built.
+- **Count-up on the case-study result figures (Ron likes it, 2 Dec; the one exception to the count-up ban):** the big figures in /work/wizex Results and the Domain Adaptation headline may count up, with these safeguards so a wrong number is never what someone takes away:
+  - The final figure is in the HTML from the first paint (no-JS visitors, search engines and link previews see the real number); the script only animates after the figure is at least 60% in view, once per page load.
+  - Duration 700–900ms, ease-out (`cubic-bezier(0.22, 1, 0.36, 1)`), counting from 0 (or the "from" value for 53.9% → 65.5%) to the exact final value, ending on exactly the same formatting (₹11.7L, ~20, 82%).
+  - Screen readers hear each figure once, as its final value: the animated digits are `aria-hidden="true"` and a visually hidden copy holds the final text.
+  - `prefers-reduced-motion: reduce` → no counting, final values only.
+  - Nowhere else on the site: no count-ups on the home page.
 
 ### 5.4 Not allowed
-Section fade-ins, count-ups, hover lifts, magnetic buttons, parallax on content, smooth-scroll libraries, cursor followers.
+Section fade-ins, count-ups (the one exception is in §5.3), hover lifts, magnetic buttons, parallax on content, smooth-scroll libraries, cursor followers.
 
 ## 6. Section copy
 
@@ -418,9 +424,9 @@ Summary list (Role, When, Team, Tools, Outcome as a definition list; write the v
 - Links: Code (final-year repo + the two IIT Mandi repos), Paper (ICTEST 2026, literature review).
 
 ### 7.2 /work/wizex: "wizechat at WizeX"
-Naming (strict): company brand **WizeX** (capital W, capital X); employer **BigBytes LLP**; products **all lowercase**: **wizechat** (main product), **wizeflow**, **salescamp**, even at the start of a sentence or heading.
+Naming (strict): company brand **WizeX** (capital W, capital X); employer **BigBytes LLP**; products **all lowercase**: **wizechat** (main product), **wizeflow** and **salescamp**, even at the start of a sentence or heading. **salescamp (Ron, 2 Dec):** a product, but it was only piloted in-house, to win customers for wizechat and wizeflow; it was never sold to outside clients and earned no revenue of its own. Use the resume wording ("a short outbound sales pilot: trained callers with scripts and a progress-tracking web app"). Never write "I trained callers" (Ron was part of the team), never say it ran sales for clients or "our customers", and never attribute clients or ARR to it.
 
-Summary list (Role, When, Team, Tools, Outcome as a definition list; write the values as plain sentences, no " · "): **Role** Operations Head, WizeX · BigBytes LLP · **Timeline** Dec 2025 – Sep 2026 · **Products** wizechat (main), wizeflow, salescamp ·
+Summary list (Role, When, Team, Tools, Outcome as a definition list; write the values as plain sentences, no " · "): **Role** Operations Head, WizeX · BigBytes LLP · **Timeline** Dec 2025 – Sep 2026 · **Products** wizechat (main), wizeflow, salescamp (in-house pilot) ·
 **What I owned** customer discovery, the ROI case, project management, hosting & domains, client onboarding ·
 **Outcome (across WizeX)** live customers in 4 months · ~20 clients onboarded · 16 active · ₹11.7 lakh ARR ·
 **Links** [BigBytes](https://bigbytes.org). Product link `https://chat.bigbytes.org` only if `site.ts` has `wizex.productLive = true` (default **false**; Ron will confirm when the app has moved there). **Never link to wizex.tech** (being shut down).
@@ -440,7 +446,7 @@ Logos (in `assets-inbox/wizex/`): `wizechat-logo.svg` and `wizeflow-logo.svg` ha
 - **Results (large static figures in a simple list, headed "Across WizeX"):** 4 months from architecture to live customers; ~20 clients onboarded; 16 active; ₹11.7 lakh ARR; 82% cheaper than hiring an extra employee (the ROI case).
 - **Beyond wizechat:** two short text entries side by side (no boxes, no badges).
   - **wizeflow**: a customisable clinic workflow-management product (patient queue and tokens, calendar, patient records, doctors, services); 2 clinic clients. Use `wizeflow-logo.svg` and the screenshot `assets-inbox/wizex/wizeflow-queue.png` (today's patient queue; patient names already blurred; keep them blurred, never crop to the names).
-  - **salescamp**: a short outbound sales pilot: trained callers with scripts and a web app to track their progress; ~10 demos, 2–3 paid conversions (those clients are part of the ~20 above). Present it honestly as a pilot that didn't fully work out, with the lesson: cold outbound was slow to convert for our customers; most demos stopped at the demo or the trial. (Ron may refine the lesson.)
+  - **salescamp** (label "Pilot"): `A short outbound sales pilot, run in-house to win customers for wizechat and wizeflow: trained callers with scripts and a web app to track their progress.` Stats: ~10 demos, 2–3 paid conversions (those clients are part of the ~20 above). Lesson: `It didn't fully work out. Cold outbound was slow to convert; most demos stopped at the demo or the trial.` (No "for our customers": the pilot only sold WizeX's own products, and it was never sold to outside clients.) (Ron may refine the lesson.)
 - **Internal automation:** automated the company's own expense, accounts and work tracking in Google Sheets with Apps Script and Gemini. (Do not mention Claude here.)
 - **What I learned:** shipping fast depends on clear milestones, ownership and talking to customers every week. (Ron may refine.)
 

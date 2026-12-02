@@ -53,8 +53,8 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 - The ICTEST 2026 paper is a **literature review**. Never imply it published the experimental results. It's the only paper listed; never list or link the Sustania paper and never quote a Sustania accuracy figure.
 - **WizeX naming:** employer is **BigBytes LLP**; title **"Operations Head, WizeX"**; brand spelled **WizeX**; products always lowercase: **wizechat** (main), **wizeflow**, **salescamp**. Link **bigbytes.org**; never link **wizex.tech**.
 - **Ron project-managed wizechat; he did not code it.** Use "project-managed", "led", "delegated", "designed automations", never "built" or "developed" for wizechat.
-- Clients (~20 onboarded, 16 active) and ₹11.7 lakh ARR are **across WizeX** (all three products), not wizechat alone. The 82% figure is **one ROI case** used in the sales pitch, never "each client saved".
-- **salescamp** is always a pilot that didn't fully work out (~10 demos, 2–3 paid conversions), never a success story.
+- Clients (~20 onboarded, 16 active) and ₹11.7 lakh ARR are **across WizeX** (wizechat and wizeflow), not wizechat alone. The 82% figure is **one ROI case** used in the sales pitch, never "each client saved".
+- **salescamp** is always a pilot that didn't fully work out (~10 demos, 2–3 paid conversions), never a success story. It was only piloted in-house, to win customers for wizechat and wizeflow; it was never sold to outside clients and earned no revenue of its own. Use the resume wording ("trained callers with scripts and a progress-tracking web app"), never "I trained callers" (Ron was part of the team), and never attribute clients or ARR to salescamp or say it served "our customers".
 - Internal expense/accounts automation used **Google Apps Script and Gemini**. Never say Claude.
 - AI tools (Claude Code, Antigravity, Gemini) appear in Skills, not as the way Ron does everything. Don't call the site or Ron's work "AI-first".
 - Kids Mart: never name the ERP vendor. Stage 2 (RAG assistant) is always labelled **planned** until it exists.
@@ -77,7 +77,7 @@ PROGRESS.md              # running log: what's done, what's next, open questions
 - Must look excellent at **390px (phone) and 1440px (desktop)**. Many recruiters open links on phones.
 
 ## Motion rules
-- Motion follows SPEC.md §5 ("moves like water"): the hero (arrival, idle waves and glints, drifting foam, scroll sunset) and the Signal → Value sequence are the only things that move on their own. Everything else is static unless it answers the visitor (menu, buttons, copy, slider, video, the two-sides steps). No section reveals, count-ups, hover lifts or magnetic buttons.
+- Motion follows SPEC.md §5 ("moves like water"): the hero (arrival, idle waves and glints, drifting foam, scroll sunset) and the Signal → Value sequence are the only things that move on their own. Everything else is static unless it answers the visitor (menu, buttons, copy, slider, video, the two-sides steps). No section reveals, hover lifts or magnetic buttons, and no count-ups except the case-study result figures (SPEC.md §5.3, with its safeguards).
 - Animate only `transform`, `opacity`, `clip-path`, SVG `stroke-dashoffset` and canvas drawing. Never animate layout properties.
 - UI transitions 150–300 ms; reveals 500–900 ms; use custom ease-out curves (e.g. `cubic-bezier(0.22, 1, 0.36, 1)`), never linear for UI.
 - Nothing should block reading.
