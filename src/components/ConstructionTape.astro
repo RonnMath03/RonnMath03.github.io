@@ -1,6 +1,6 @@
 ---
 // Kids Mart "under construction" tape (SPEC §7.3). On-palette stripes (amber + bg), rotated ≈ −4°.
-// Phase 1: static. Phase 3 adds the slow marquee (pauses on hover; static with reduced motion).
+// Slow marquee (three identical copies, moved by one copy's width), pauses on hover; static with reduced motion.
 interface Props {
   text: string;
   /** corner: crosses one corner of the home card. full: runs across the page width. */
@@ -51,13 +51,30 @@ const { text, variant = 'full' } = Astro.props;
   }
   .track {
     display: flex;
-    gap: 2.5em;
     white-space: nowrap;
-    padding-left: 1em;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.1em;
+    animation: tape 38s linear infinite;
+  }
+  /* Spacing lives on each copy (not as a gap), so one copy + its padding is exactly a third of the track. */
+  .track span {
+    padding-left: 2.5em;
+  }
+  @keyframes tape {
+    to {
+      transform: translateX(-33.3333%);
+    }
+  }
+  :global(:hover) > .tape .track,
+  .tape:hover .track {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+    }
   }
   .tape-corner {
     left: -10%;

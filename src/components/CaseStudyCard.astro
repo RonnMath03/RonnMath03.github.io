@@ -93,6 +93,10 @@ const sizes = '(min-width: 1024px) 720px, (min-width: 768px) 90vw, 100vw';
 </article>
 
 <style>
+  /* The card's stretched link sits above the tape, so pause the marquee when the card itself is hovered. */
+  .cs:hover :global(.tape .track) {
+    animation-play-state: paused;
+  }
   .cs {
     position: relative;
     overflow: hidden;
