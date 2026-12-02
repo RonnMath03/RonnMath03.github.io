@@ -154,7 +154,7 @@ export const about = {
   label: 'About',
   // Why, not what (SPEC §4 Length pass, round 2): the experience it used to retell follows directly below.
   paragraphs: [
-    'I studied Computer Science & Business Systems because I grew up in a business family and kept seeing how much better a business runs when the people building its technology understand the business. That’s the work I want to do.',
+    'Growing up in a business family, I kept seeing the same pattern: a business runs better when the people building its technology understand the business. That’s what led me to Computer Science & Business Systems, and it’s the work I want to do.',
     'Right now I’m building purchasing software for my family’s baby and kids store and learning process mining, because finding where a process leaks time and money is exactly the problem I like.',
     'Off the keyboard: trekking, competitive 10K and trail runs, long cycling rides, and any trip that ends somewhere green.',
   ],
