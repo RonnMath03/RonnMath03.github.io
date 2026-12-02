@@ -4,9 +4,40 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
-## Phase 6, review fixes round 2: page container, name size, Signal → Value tablet bug (interactive, 2 Dec 2026)
+## Phase 6, review fixes round 3: phone hero fits one screen, nav lens centred (interactive, 2 Dec 2026)
 
 ### Status: built on `overnight-build`, waiting for Ron's OK before step 2.
+
+### Done
+- **The hero fits the first screen** (SPEC §4):
+  - The hero is exactly `max(600px, 100svh)` tall, never taller.
+  - **Phones (<768):**
+    - name ~54px on three lines; top padding 32px + safe area
+    - horizon at 33%, sun 120px further right; a compact glow token (`--horizon-glow-compact`) starts the glow lower, so the name stays on dark sky
+    - under the horizon only the lede (20px), the two buttons side by side (48px; "Selected work" below 480px), and the icon row (44px), anchored 24px above the nav
+  - **Short phones (<700px tall):** name ~46px, horizon 32%, sun 96px.
+  - **Paragraph and facts on phones:** they move to a phone-only intro block at the top of Signal → Value, same copy and order. It's two copies, because CSS can't move markup between sections; each is `display: none` where it isn't shown, so screen readers hear it once.
+  - The tablet text estimate was raised (768×1024 overflowed by 10px).
+  - `.overnight/s4.mjs` at 390×844, 375×667, 412×915, 360×780, 768×1024, 1280×720 and 1440×900 checks five things, all pass:
+    - hero height = viewport height
+    - its last element is ≥ 24px above the nav (24 on phones, 32 on tablet/desktop)
+    - no hero text under the nav
+    - no sideways overflow
+    - the paragraph appears exactly once
+- **Nav lens centred:** `clipFor()` now measures from the bar's own box (`getBoundingClientRect` minus `clientLeft`/`clientTop`), not `offsetLeft` (which was measured from the `<ul>` and missed the bar's 8px padding). It's still recomputed on resize and after `document.fonts.ready`. Checked on all four items at 360 (7 / 7px each side), 390 (10 / 10px) and 1440 (14 / 14px); the lens edges match the link to within 0.6px.
+
+### Open question for Ron
+- **Tall phones:** with the horizon at SPEC's 33%, a 390×844 screen has ~190px of empty sea between the waves and the lede (the text block is anchored above the nav). Options:
+  - (a) keep it: the sea breathes, the text sits in thumb reach
+  - (b) let the horizon drop on tall phones to close the gap (~45% at 844px tall, 33% on short phones)
+  - (c) put the lede right under the waves and leave the gap above the buttons
+  - I'd pick (b).
+
+---
+
+## Phase 6, review fixes round 2: page container, name size, Signal → Value tablet bug (interactive, 2 Dec 2026)
+
+### Status: accepted by Ron (2 Dec).
 
 ### Done
 - **One page container** (SPEC §4 Alignment): `--page-max: 1280px`, `--gutter: clamp(24px, 5.5vw, 80px)`, `--page-width` for the padded box.

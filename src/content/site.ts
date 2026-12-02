@@ -113,7 +113,7 @@ export const hero = {
     { term: 'Previously', value: 'WizeX (BigBytes LLP), IIT Mandi' },
   ],
   factsLabel: 'Quick facts',
-  primary: { label: 'See selected work', href: '/#work' },
+  primary: { label: 'See selected work', shortLabel: 'Selected work', href: '/#work' },
   resume: { label: 'Résumé (PDF)', href: links.resume },
   /** Square icon buttons (SPEC §4 hero, item 8): label is the accessible name. */
   icons: [

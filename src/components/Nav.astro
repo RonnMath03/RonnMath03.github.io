@@ -157,9 +157,16 @@ const target = (href: string) => (isHome && href.startsWith('/#') ? href.slice(2
     let current: HTMLAnchorElement | null = null;
     let ticking = false;
 
+    // Measured from the bar itself (the lens fills the bar's padding box). offsetLeft would be measured from the <ul>
+    // and miss the bar's 8px side padding, leaving the lens 8px left of the item (SPEC §4 Navigation bug, 2 Dec).
     const clipFor = (a: HTMLAnchorElement) => {
-      const right = bar.clientWidth - (a.offsetLeft + a.offsetWidth);
-      return `inset(6px ${right}px 6px ${a.offsetLeft}px round 22px)`;
+      const b = bar.getBoundingClientRect();
+      const r = a.getBoundingClientRect();
+      const left = r.left - b.left - bar.clientLeft;
+      const right = b.right - r.right - bar.clientLeft;
+      const top = r.top - b.top - bar.clientTop;
+      const bottom = b.bottom - r.bottom - bar.clientTop;
+      return `inset(${top}px ${right}px ${bottom}px ${left}px round 22px)`;
     };
     const place = (a: HTMLAnchorElement | null, glide: boolean) => {
       if (!a) {

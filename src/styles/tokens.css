@@ -50,6 +50,15 @@
     var(--amber) 90%,
     var(--coral) 100%
   );
+  /* Phones: a shorter sky, so the glow starts lower and the three-line name stays on the dark part. */
+  --horizon-glow-compact: linear-gradient(
+    to bottom,
+    var(--sky) 0%,
+    var(--sky) 64%,
+    var(--teal-band) 80%,
+    var(--amber) 93%,
+    var(--coral) 100%
+  );
   --sea: linear-gradient(to bottom, var(--water-near) 0%, var(--water-near-low) 12%, var(--water) 46%);
   /* Water → lagoon at the top of Signal → Value: SPEC's precomputed OKLCH stops over ~320px. */
   --water-to-lagoon: linear-gradient(
@@ -78,6 +87,14 @@
       var(--sky) 46%,
       var(--teal-band) 70%,
       var(--amber) 90%,
+      var(--coral) 100%
+    );
+    --horizon-glow-compact: linear-gradient(
+      in oklch to bottom,
+      var(--sky) 0%,
+      var(--sky) 64%,
+      var(--teal-band) 80%,
+      var(--amber) 93%,
       var(--coral) 100%
     );
     --sea: linear-gradient(
