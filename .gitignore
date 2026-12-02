@@ -11,5 +11,5 @@ npm-debug.log*
 .env
 .env.*
 
-# raw assets that must never ship
-assets-inbox/**/*.mov
+# Ron's local drop zone for raw files (never commit, never ship)
+assets-inbox/

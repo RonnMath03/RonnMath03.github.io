@@ -120,12 +120,11 @@
 
   --sunset: linear-gradient(90deg, var(--teal) 0%, var(--amber) 65%, var(--coral) 100%);
 
-  /* Type (SPEC §4): Archivo (display) + Literata (text). --font-mono and --font-serif remain only until the remaining sections are revised. */
+  /* Type (SPEC §4): Archivo (display) + Literata (text). Geist Mono (--font-mono) stays only for the mono dates, tags and labels the lower sections kept. */
   --font-text: 'Literata', 'Literata Fallback', Georgia, serif;
   --font-display: 'Archivo Variable', 'Arial', sans-serif; /* name, headings, nav, buttons, step names */
   --font-sans: var(--font-text);
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 
   /* Scale ≈1.25: 14 · 16 · 18 · 22 · 28 · 36 · 46 · 60. Only the top two are fluid. */
   --text-sm: 0.875rem;
