@@ -16,9 +16,9 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const pages = [
   { name: 'home', path: '/' },
   // { name: '404', path: '/404' },
-  // { name: 'wizex', path: '/work/wizex' },
-  // { name: 'kids-mart', path: '/work/kids-mart' },
-  // { name: 'domain-adaptation', path: '/work/domain-adaptation' },
+  { name: 'wizex', path: '/work/wizex' },
+  { name: 'kids-mart', path: '/work/kids-mart' },
+  { name: 'domain-adaptation', path: '/work/domain-adaptation' },
 ];
 const viewports = [
   { name: 'mobile', width: 390, height: 844 },
@@ -113,7 +113,8 @@ try {
           );
           window.scrollTo(0, 0);
         });
-        await page.waitForTimeout(150);
+        // Let count-ups and bar growth that the scroll triggered finish.
+        await page.waitForTimeout(1600);
         await page.screenshot({ path: `${base}-full.png`, fullPage: true });
         // Slices of the full page at viewport height, for reviewing at real resolution.
         const height = await page.evaluate(() => document.documentElement.scrollHeight);
