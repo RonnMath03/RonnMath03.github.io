@@ -4,9 +4,37 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 6, review fixes round 2: page container, name size, Signal → Value tablet bug (interactive, 2 Dec 2026)
+
+### Status: built on `overnight-build`, waiting for Ron's OK before step 2.
+
+### Done
+- **One page container** (SPEC §4 Alignment): `--page-max: 1280px`, `--gutter: clamp(24px, 5.5vw, 80px)`, `--page-width` for the padded box.
+  - Used by `.page` (hero, Signal → Value, Experience), the home page's two-column block, Contact, the footer and the 404.
+  - At 1440 the content runs from x = 80 to x = 1360. On phones the gutter is 24px.
+  - Case pages keep their 1120px reading column until step 3 (case-study pages).
+- **Name back to the mockup size:** `min(8.6vw, sky cap)`, which gives 123.5px at 1440. It's left-aligned with the −0.07em optical pull, and no longer stretched to the grid width.
+  - The sky cap (the name ends above ~62% of the horizon) holds it at 95px on 800px-tall screens.
+  - Re-measured at 1440 / 1280 / 1190 / 390 / 360:
+    - name ink vs lede ink within 0.6px
+    - shared right edge exact
+    - paragraph on column 6, facts on column 10, sun centre on the 10/11 line exact
+    - 32 / 32 rhythm
+    - no horizontal overflow
+- **Signal → Value bug at ~800px:**
+  - The vertical wave had a 600-unit lead-in above step 1, drawn through the heading and intro (the SVG overflows). It now starts at step 1's dot and ends just under step 5.
+  - New check `.overnight/stv-overlap.mjs` at 768 / 800 / 900 / 1000 / 1024 / 1100 / 1190 / 1280 / 1440, in the finished (reduced-motion) state. It tests:
+    - every text box against every other
+    - the line's start against the heading
+    - text off screen
+    - samples along the main wave and the feedback curve against every text box
+  - The sampling found a second bug: from 900 to 1100px the feedback curve crossed step 4's label (the labels keep their width while the diagram scales down). Step 4's label now hangs below-left of its dot, like step 2's: the curve runs down-left from 5 and up into 2 from the right, so labels under the line hang left. All widths are clean now.
+
+---
+
 ## Phase 6, review fixes (new step 1 of SPEC's list): hero alignment, scrollbar, glass bottom nav (interactive, 2 Dec 2026)
 
-### Status: built on `overnight-build`, waiting for Ron's OK before step 2 (lower sections: WizeX entry revert, squircles, recolour).
+### Status: accepted by Ron (2 Dec) with fixes; see round 2 above.
 
 ### Ron's answers on the first build (applied)
 - Name on **three lines on phones** ("Ronn" / "Mathew" / "Sino") at about 64px (62.7px at 390, 57.4px at 360). Note: SPEC §4 "Phones" still says ~56px on two lines; Ron's later instruction wins.

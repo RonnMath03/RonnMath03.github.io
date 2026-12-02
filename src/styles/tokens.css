@@ -129,8 +129,11 @@
   --margin-col: 11rem;
   --text-col: 40rem;
   --col-gap: 3rem;
-  --page-max: 72rem;
-  --gutter: clamp(1rem, 4vw, 3rem);
+  /* One page container for every section (SPEC §4 Alignment): 1280px of content, side padding 24–80px.
+     At 1440 the content runs from x = 80 to x = 1360. */
+  --page-max: 1280px;
+  --gutter: clamp(24px, 5.5vw, 80px);
+  --page-width: calc(var(--page-max) + 2 * var(--gutter)); /* max-width of the padded (border-box) container */
   --radius-media: 6px;
 
   /* Spacing — 8px grid */

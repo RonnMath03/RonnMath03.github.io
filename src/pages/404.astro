@@ -72,8 +72,8 @@ const layers = [
     min-height: 100svh;
     display: grid;
     grid-template-rows: 1fr auto;
-    padding: var(--space-12) var(--space-3) var(--space-8);
-    max-width: 1200px;
+    padding: var(--space-12) var(--gutter) var(--space-8);
+    max-width: var(--page-width); /* the shared page container (SPEC §4 Alignment) */
     margin-inline: auto;
   }
   .copy {
@@ -105,7 +105,7 @@ const layers = [
   .wave {
     position: relative;
     margin-top: var(--space-8);
-    /* Full-bleed: break out of the 1200px column (body has overflow-x: clip). */
+    /* Full-bleed: break out of the page container (body has overflow-x: clip). */
     width: 100vw;
     margin-inline: calc(50% - 50vw);
     height: 120px;

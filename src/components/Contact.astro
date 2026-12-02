@@ -50,9 +50,9 @@ import Icon from './Icon.astro';
       radial-gradient(70% 80% at 0% 0%, color-mix(in srgb, var(--teal) 7%, transparent), transparent 60%);
   }
   .inner {
-    max-width: 1200px;
+    max-width: var(--page-width); /* the shared page container (SPEC §4 Alignment) */
     margin-inline: auto;
-    padding: var(--space-16) var(--space-3);
+    padding: var(--space-16) var(--gutter);
   }
   .eyebrow {
     margin: 0 0 var(--space-3);
@@ -151,7 +151,7 @@ import Icon from './Icon.astro';
 
   @media (max-width: 767px) {
     .inner {
-      padding: var(--space-12) var(--space-2);
+      padding-block: var(--space-12);
     }
     .email {
       width: 100%;

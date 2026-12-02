@@ -199,11 +199,12 @@ import Shoreline from './Shoreline.astro';
   .name {
     margin: 0;
     /* Archivo's big capitals carry side bearing: pull the name left so its ink lines up with the lede. */
-    margin-left: -0.07em; /* measured: −0.045em left the ink ~3px right of the lede at 1440 */
+    margin-left: -0.07em; /* measured: −0.045em left the ink ~3px right of the lede */
     font-family: var(--font-display);
-    /* ~124px on desktop. Never wider than the grid, and always ending on the dark sky above the glow (the glow starts
-       at 46% of the horizon; the name may reach ~62%), so it shrinks a little on short laptop screens. */
-    font-size: min(7.75rem, 11.4cqi, calc((var(--horizon) * 0.62 - var(--name-top)) / 1.84));
+    /* The mockup size: ~124px at 1440, scaling with the viewport (8.6vw). It doesn't fill the width; the sun owns the
+       right side. Capped so it always ends on the dark sky above the glow (the glow starts at 46% of the horizon; the
+       name may reach ~62%), so it shrinks a little on short laptop screens. */
+    font-size: min(8.6vw, calc((var(--horizon) * 0.62 - var(--name-top)) / 1.84));
     font-weight: 800;
     font-stretch: 125%;
     line-height: 0.92;

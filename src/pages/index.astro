@@ -34,9 +34,10 @@ import Contact from '../components/Contact.astro';
 
 <style>
   .columns {
-    max-width: 1200px;
+    /* The shared page container (SPEC §4 Alignment); the two-column layout inside is unchanged. */
+    max-width: var(--page-width);
     margin-inline: auto;
-    padding: var(--space-12) var(--space-3) var(--space-8);
+    padding: var(--space-12) var(--gutter) var(--space-8);
   }
   .content {
     min-width: 0;
@@ -57,7 +58,7 @@ import Contact from '../components/Contact.astro';
   }
   @media (max-width: 767px) {
     .columns {
-      padding: var(--space-8) var(--space-2) var(--space-6);
+      padding-block: var(--space-8) var(--space-6);
     }
     .content {
       gap: var(--space-12);

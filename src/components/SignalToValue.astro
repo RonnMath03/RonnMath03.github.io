@@ -13,10 +13,11 @@ const CREST = 130;
 const TROUGH = 260;
 const MID = (CREST + TROUGH) / 2;
 const xs = [120, 360, 600, 840, 1080];
-// Steps alternate crest / trough. Labels sit above crests and below troughs; step 2's label sits below-left so the
-// feedback curve can come up into it from below-right.
+// Steps alternate crest / trough. Labels sit above crests and below-left of troughs: the feedback curve leaves step 5
+// down and to the left and comes up into step 2 from below-right, so the labels under the line hang left, out of its
+// way at every width (a centred step 4 label met the curve below 1190px).
 const D = xs.map((x, i) => ({ x, y: i % 2 === 0 ? CREST : TROUGH }));
-const place = ['above', 'below-left', 'above', 'below', 'above'] as const;
+const place = ['above', 'below-left', 'above', 'below-left', 'above'] as const;
 const half = (xs[1] - xs[0]) / 2;
 // Lead-in from far off the left edge (the hero's calmed line hands off here), then smooth crests and troughs,
 // then a tail off the right edge. The SVG overflows; the section clips it.
@@ -39,12 +40,14 @@ const M_H = ROW * 5;
 const M = xs.map((_, i) => ({ x: i % 2 === 0 ? 50 : 28, y: ROW * i + 22 }));
 const mMid = 39;
 const mHalf = ROW / 2;
+// The vertical line starts at step 1's dot (never above it: it would run through the heading, SPEC §4 bug of 2 Dec)
+// and ends with a short tail under step 5, inside the lane.
 const mainM =
-  `M ${mMid} -600 V -40 C ${mMid} -9 ${M[0].x} -9 ${M[0].x} ${M[0].y} ` +
+  `M ${M[0].x} ${M[0].y} ` +
   M.slice(1)
     .map((p, i) => `C ${M[i].x} ${M[i].y + mHalf} ${p.x} ${p.y - mHalf} ${p.x} ${p.y}`)
     .join(' ') +
-  ` C ${M[4].x} ${M[4].y + 31} ${mMid} ${M[4].y + 31} ${mMid} ${M[4].y + 62} V ${M_H + 600}`;
+  ` C ${M[4].x} ${M[4].y + 24} ${mMid} ${M[4].y + 24} ${mMid} ${M[4].y + 48}`;
 const fbM = `M ${M[4].x - 9} ${M[4].y + 4} C -4 ${M[4].y - 20} -4 ${M[1].y + 60} ${M[1].x - 9} ${M[1].y + 5}`;
 const arrowM = 'M 11.5 152 L 19.6 145.6 L 20.7 155.8'; // along the last tangent of fbM, ending under step 2
 ---

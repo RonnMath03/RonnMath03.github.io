@@ -19,9 +19,9 @@ import { meta, links, ui } from '../content/site';
     border-top: 1px solid var(--line);
   }
   .inner {
-    max-width: 1200px;
+    max-width: var(--page-width); /* the shared page container (SPEC §4 Alignment) */
     margin-inline: auto;
-    padding: var(--space-4) var(--space-3);
+    padding: var(--space-4) var(--gutter);
     padding-bottom: calc(var(--space-4) + var(--nav-clear)); /* clear the floating bottom nav */
     display: flex;
     flex-wrap: wrap;
