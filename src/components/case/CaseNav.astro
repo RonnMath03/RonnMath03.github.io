@@ -59,8 +59,8 @@ const next = caseStudies[caseOrder[(i + 1) % caseOrder.length]];
     line-height: 1.25;
   }
   @media (hover: hover) and (pointer: fine) {
+    /* No hover lift (SPEC §4): the border tints and the arrow nudges. */
     .link:hover {
-      transform: translateY(-2px);
       border-color: color-mix(in srgb, var(--teal) 45%, var(--line));
     }
     .prev:hover .dir :global(svg) {

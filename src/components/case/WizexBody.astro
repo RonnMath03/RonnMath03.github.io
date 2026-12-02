@@ -3,9 +3,9 @@
 // Ron project-managed wizechat; nothing here says he built or coded it.
 import { Image } from 'astro:assets';
 import { caseSections as S, wizexCase as c } from '../../content/site';
-import Accent from '../Accent.astro';
 import Rich from '../Rich.astro';
 import CaseSection from './CaseSection.astro';
+import Shoreline from '../Shoreline.astro';
 import TwoSides from './TwoSides.astro';
 import PhoneFrame from './PhoneFrame.astro';
 import DemoVideo from './DemoVideo.astro';
@@ -58,7 +58,7 @@ const b = c.beyond;
 
   <div class="campaign wide">
     <div class="campaign-copy">
-      <h3 class="h3"><Accent text={c.campaign.title} /></h3>
+      <h3 class="h3">{c.campaign.title}</h3>
       <p>{c.campaign.text}</p>
       <p class="caption">{c.campaign.caption}</p>
     </div>
@@ -72,6 +72,7 @@ const b = c.beyond;
   </ul>
 </CaseSection>
 
+<Shoreline class="case-break" shift={-140} />
 <CaseSection id="results" index={4} title={S.results}>
   <BigNumbers items={c.results} note={c.resultsNote} />
 </CaseSection>
@@ -209,7 +210,7 @@ const b = c.beyond;
     overflow: hidden;
     border-radius: 12px;
     border: 1px solid var(--line);
-    background: var(--surface-2);
+    background: var(--raised);
     box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.55);
   }
   .browser :global(img) {
@@ -254,7 +255,7 @@ const b = c.beyond;
     padding: var(--space-6);
     border-radius: var(--radius-card);
     border: 1px solid var(--line);
-    background: var(--surface);
+    background: var(--raised);
   }
   .campaign-copy {
     max-width: 44ch;
@@ -315,7 +316,8 @@ const b = c.beyond;
   }
   .pilot {
     padding: 2px 8px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-tag);
+    corner-shape: squircle;
     border: 1px solid var(--line);
   }
   .stat {

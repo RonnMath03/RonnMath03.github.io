@@ -4,6 +4,7 @@
 import { Image } from 'astro:assets';
 import { caseSections as S, kidsMart, kidsMartCase as c } from '../../content/site';
 import CaseSection from './CaseSection.astro';
+import Shoreline from '../Shoreline.astro';
 import storefront from '../../assets/work/kids-mart-storefront-rideons.webp';
 import interior from '../../assets/work/kids-mart-interior.webp';
 
@@ -34,6 +35,8 @@ const hasResults = kidsMart.results.length > 0;
     }
   </ol>
 </CaseSection>
+
+<Shoreline class="case-break" shift={-60} />
 
 {
   hasResults ? (

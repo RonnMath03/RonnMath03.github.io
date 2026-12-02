@@ -1,6 +1,5 @@
 // Single source of truth for all copy and data (CLAUDE.md). Components never hard-code copy.
 // Facts come only from SPEC.md. Markup conventions inside strings:
-//   *word*    → Instrument Serif accent word (headings only, via splitAccent)
 //   **text**  → <strong> (body copy, via the Rich component)
 
 export const meta = {
@@ -26,7 +25,7 @@ export const notFound = {
   title: 'No signal here: Ronn Mathew Sino',
   description: 'This page doesn’t exist. Head back to the home page.',
   label: 'Error 404',
-  heading: 'No *signal* here.',
+  heading: 'No signal here.',
   body: 'The page you were looking for doesn’t exist, or it moved.',
   home: 'Back to the home page',
   work: 'See my work',
@@ -66,7 +65,7 @@ export const ui = {
   themeToggle: 'Toggle colour theme',
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
-  footer: `© ${meta.year} Ronn Mathew Sino · Built with Astro, hosted on GitHub Pages`,
+  footer: `© ${meta.year} Ronn Mathew Sino. Built with Astro, hosted on GitHub Pages.`,
   footerSource: 'Source',
   scrollCue: 'Scroll',
   readCaseStudy: 'Read case study',
@@ -539,7 +538,7 @@ export const wizexCase = {
     'Campaigns, contacts and per-company admin; light and dark themes.',
   ],
   twoSides: {
-    title: 'Two sides of one *conversation*',
+    title: 'Two sides of one conversation',
     intro: 'The same bot flow, seen by the team in the wizechat inbox and by the customer in WhatsApp.',
     inboxLabel: 'wizechat inbox · team view',
     phoneLabel: 'WhatsApp · customer view',
@@ -561,7 +560,7 @@ export const wizexCase = {
     bookingAlt: 'A WhatsApp booking confirmation with buttons to confirm or edit the booking.',
   },
   campaign: {
-    title: 'Campaigns that *convert*',
+    title: 'Campaigns that convert',
     text: 'Campaigns send personalised offers to a business’s contacts. Replies land in the same automated flows, so an offer can turn straight into a booking.',
     caption: 'A campaign that turns into a booking in three taps.',
     videoLabel:
@@ -676,7 +675,7 @@ export const domainCase = {
       'IIT Mandi and final-year experiments use different setups, so their baselines aren’t directly comparable.',
   },
   compare: {
-    title: 'Devices stop forming their own *clusters*',
+    title: 'Devices stop forming their own clusters',
     text: 'Each dot is one audio clip, placed by t-SNE from the model’s features and coloured by recording device.',
     before: 'No adaptation: each device forms its own cluster',
     after: 'PaSST + GRL: the device clusters merge',
@@ -768,16 +767,6 @@ export const caseStudies = {
 /* ------------------------------------------------------------------ Helpers */
 
 /** Splits "Tech that *works* for the business." into plain and accent parts. */
-export function splitAccent(text: string): { text: string; accent: boolean }[] {
-  return text
-    .split(/(\*[^*]+\*)/)
-    .filter(Boolean)
-    .map((part) =>
-      part.startsWith('*') && part.endsWith('*')
-        ? { text: part.slice(1, -1), accent: true }
-        : { text: part, accent: false },
-    );
-}
 
 /** Splits body copy on **bold** markers. */
 export function splitBold(text: string): { text: string; bold: boolean }[] {

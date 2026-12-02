@@ -119,18 +119,6 @@
     color: var(--muted);
   }
 
-  .accent {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: 0;
-    padding-inline-end: 0.06em; /* italic overhang */
-    background: var(--sunset);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
   .sr-only {
     position: absolute;
     width: 1px;

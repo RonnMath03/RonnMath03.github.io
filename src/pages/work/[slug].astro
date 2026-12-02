@@ -77,10 +77,16 @@ const meta = caseStudies[slug];
 </script>
 
 <style>
+  /* The shared page container (SPEC §4 Alignment), on --lagoon (body). */
   .case {
-    max-width: 1120px;
+    max-width: var(--page-width);
     margin-inline: auto;
-    padding: 0 var(--space-3) var(--space-12);
+    padding: 0 var(--gutter) var(--space-12);
+  }
+  /* Shoreline breaks at natural points (SPEC §4: once or twice per case study), edge to edge. */
+  .case :global(.case-break) {
+    width: 100vw;
+    margin: var(--space-12) calc(50% - 50vw) 0;
   }
 
   .brands {
@@ -102,7 +108,8 @@ const meta = caseStudies[slug];
     align-items: center;
     height: 34px;
     padding: 0 12px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-squircle);
+    corner-shape: squircle;
     background: var(--paper);
     border: 1px solid var(--paper-line);
   }
@@ -138,9 +145,6 @@ const meta = caseStudies[slug];
   }
 
   @media (max-width: 639px) {
-    .case {
-      padding-inline: var(--space-2);
-    }
     .wc-logo :global(svg) {
       height: 24px;
     }

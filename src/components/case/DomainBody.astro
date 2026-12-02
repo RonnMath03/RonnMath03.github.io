@@ -2,9 +2,9 @@
 // /work/domain-adaptation (SPEC §7.1). Only the final-year table is shown; IIT Mandi numbers appear only as the
 // two headline gains already on the résumé. The ICTEST paper is labelled a literature review.
 import { caseSections as S, domainCase as c, ui } from '../../content/site';
-import Accent from '../Accent.astro';
 import Icon from '../Icon.astro';
 import CaseSection from './CaseSection.astro';
+import Shoreline from '../Shoreline.astro';
 import ResultsChart from './ResultsChart.astro';
 import ResultsTable from './ResultsTable.astro';
 import CompareSlider from './CompareSlider.astro';
@@ -22,6 +22,7 @@ const h = c.headline;
   </ul>
 </CaseSection>
 
+<Shoreline class="case-break" shift={-260} />
 <CaseSection id="results" index={3} title={S.results}>
   <div class="headline" data-counters>
     <p class="hn" aria-hidden="true">
@@ -35,7 +36,7 @@ const h = c.headline;
   <ResultsTable />
 
   <div class="compare-intro">
-    <h3 class="h3"><Accent text={c.compare.title} /></h3>
+    <h3 class="h3">{c.compare.title}</h3>
     <p>{c.compare.text}</p>
   </div>
   <CompareSlider />

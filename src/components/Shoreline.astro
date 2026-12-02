@@ -8,8 +8,10 @@ interface Props {
   class?: string;
   /** Shifts the wave sideways (px), so repeated section breaks don't look stamped (SPEC §4). */
   shift?: number;
+  /** 'line': the foam line only (the footer bookend's "shoreline line"), no sand. */
+  variant?: 'full' | 'line';
 }
-const { class: className, shift = 0 } = Astro.props;
+const { class: className, shift = 0, variant = 'full' } = Astro.props;
 
 const T = 480; // tile width (px): every sine below has a whole number of periods per tile, so the tile repeats seamlessly
 const H = 30;
@@ -36,7 +38,7 @@ const foamMask = svg(`<path d='${foamPath}' fill='none' stroke='black' stroke-wi
 ---
 
 <div class:list={['shore', className]} aria-hidden="true" data-shore style={`--sand-mask:${sandMask};--foam-mask:${foamMask};--shift:${shift}px`}>
-  <span class="sand"></span>
+  {variant === 'full' && <span class="sand"></span>}
   <span class="foam"></span>
 </div>
 

@@ -4,7 +4,6 @@
 // views light up together (case-study.ts). Mobile: stacked, phone first, every step numbered on both images.
 import { Image } from 'astro:assets';
 import { wizexCase } from '../../content/site';
-import Accent from '../Accent.astro';
 import PhoneFrame from './PhoneFrame.astro';
 import inbox from '../../assets/work/wizechat-inbox-conversation.png';
 import phone from '../../assets/work/wizechat-whatsapp-customer-view.png';
@@ -38,7 +37,7 @@ const box = (b: number[], s: { w: number; h: number }) => {
 
 <div class="two-sides wide" data-two-sides>
   <div class="intro">
-    <h3 class="h3"><Accent text={t.title} /></h3>
+    <h3 class="h3">{t.title}</h3>
     <p class="muted">{t.intro}</p>
   </div>
 

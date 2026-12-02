@@ -4,9 +4,48 @@ Running log for the portfolio build. Newest phase at the top.
 
 ---
 
+## Phase 6, step 3: footer bookend and case-study pages (interactive, 2 Dec 2026)
+
+### Status: built on `overnight-build`, waiting for Ron's OK before step 4.
+
+### Done
+- **Footer bookend** (every page):
+  - the shoreline's foam line on `--lagoon` (`Shoreline variant="line"`, no sand, so it never doubles up with the break above Contact on one screen)
+  - a 40px horizon strip (the hero's glow blend in OKLCH, mirrored: coral at the top, fading up into the sky)
+  - the footer text on `--sky`, with the §6 copy "© 2026 Ronn Mathew Sino. Built with Astro, hosted on GitHub Pages." and links (Email, LinkedIn, GitHub, Source)
+- **Case-study pages** (`/work/wizex`, `/work/kids-mart`, `/work/domain-adaptation`):
+  - A short full-bleed header band on `--sky` with the back link, kicker, logos (WizeX) and the case study's name in Archivo 800/120%, then a 24px horizon glow strip. The lede, the Kids Mart tape and the summary card follow on `--lagoon`.
+  - Moved onto the shared 1280px page container (they were the last 1120px exception).
+  - Squircles: the WizeX logo chip, the salescamp "Pilot" label and the compare-slider tags. The 6px progress bar gets a 2px radius (a thin bar, not a pill). Step markers, the play button and the slider knob stay round: they're circles, not pills.
+  - Final palette: `--raised` for `--surface`, `--lagoon` for `--bg` in BuildTracker, ResultsChart, ResultsTable and WizexBody.
+  - **Bottom nav:** the "R" links to `/` (label "Home"); no lens (no in-page sections to track).
+  - One shoreline break each, edge to edge: before Results (WizeX, Domain Adaptation) and before "What success looks like" (Kids Mart).
+- **Removed what §4 bans:**
+  - the gradient accent words in three case headings and the 404 heading ("No signal here.")
+  - the `Accent` component, `splitAccent()` and the `.accent` CSS, deleted
+  - the hover lift on the previous / next case links (the border tint and arrow nudge stay)
+  - The home selected-work card keeps its subtle hover, as Ron asked in 2b.
+- **No em dashes:** a scan of all built HTML finds 0; also 0 `background-clip: text` and 0 light-theme selectors.
+
+### Heights (normal motion)
+| Page | 390×844 before | after | screens | 1440×900 before | after | screens |
+|---|---:|---:|---:|---:|---:|---:|
+| /work/wizex | 8,771 | 9,173 | 10.9 | 8,016 | 8,405 | 9.3 |
+| /work/kids-mart | 4,988 | 5,253 | 6.2 | 4,622 | 5,022 | 5.6 |
+| /work/domain-adaptation | 5,456 | 5,770 | 6.8 | 4,980 | 5,203 | 5.8 |
+
+All three are under 12 screens on a phone. The longest part by far is WizeX's "The product" section (4,595px on a phone: two-sides, list menus, flow builder, campaign video), then the header with the summary card (963px). Nothing was cut.
+The shared footer grew by ~70px (shoreline line + strip), so the home page is ~70px taller too.
+
+### Verification
+- `npx astro check` 0 errors; `npm run build` ✓; Lighthouse: all three case pages 100 · 100 · 100 · 100 on mobile and desktop.
+- Full-page screenshots: `.screenshots/phase-6/case-{before,after}-{wizex,kids-mart,domain-adaptation}-{390,1440}.png`.
+
+---
+
 ## Phase 6, step 2d: Education as its own block (interactive, 2 Dec 2026)
 
-### Status: built on `overnight-build`, waiting for Ron's OK before step 3.
+### Status: accepted by Ron (2 Dec).
 
 ### Done (SPEC §4 "Education as its own block")
 - Education is out of the timeline (jobs only: WizeX, IIT Mandi, TripAmigo). Its data moved to `experience.education` in `site.ts`.

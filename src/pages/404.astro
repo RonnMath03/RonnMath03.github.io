@@ -2,7 +2,6 @@
 // Custom 404 (SPEC §8): a flat waveform, "No signal here." and a way home.
 // GitHub Pages serves dist/404.html for any unknown path.
 import Base from '../layouts/Base.astro';
-import Accent from '../components/Accent.astro';
 import { notFound } from '../content/site';
 
 // A flat line with a faint residual ripple that dies out from left to right: the signal has gone quiet.
@@ -30,7 +29,7 @@ const layers = [
   <section class="nf" aria-labelledby="nf-title">
     <div class="copy">
       <p class="label">{notFound.label}</p>
-      <h1 id="nf-title" class="title"><Accent text={notFound.heading} /></h1>
+      <h1 id="nf-title" class="title">{notFound.heading}</h1>
       <p class="body">{notFound.body}</p>
       <div class="ctas">
         <a href="/" class="btn btn-primary">{notFound.home}</a>
