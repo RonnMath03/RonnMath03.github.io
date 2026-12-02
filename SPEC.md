@@ -193,6 +193,7 @@ Section fade-ins (only cards and entries rise in, §5.4), count-ups (the one exc
 
 ## 6. Section copy
 The launched copy is in `src/content/site.ts`; change wording there (not here), following the CLAUDE.md content rules. A few wordings carry facts and must stay exact:
+- About opening (Ron's pick, 2 Dec): `Growing up in a business family, I kept seeing the same pattern: a business runs better when the people building its technology understand the business. That's what led me to Computer Science & Business Systems, and it's the work I want to do.`
 - WizeX experience: `Ran customer discovery with ~20 small-business owners, built the ROI case we sold on (automation at ~18% of the cost of a hire) and project-managed wizechat, our WhatsApp automation product, from architecture to live customers in 4 months.` and `Across WizeX: 16 active clients, ₹11.7 lakh ARR.` Its "More": milestones, delegation, DigitalOcean and Cloudflare; Apps Script and Gemini; wizeflow (2 clinic clients); salescamp (`a short outbound sales pilot, run in-house to win customers for wizechat and wizeflow: trained callers with scripts and a progress-tracking web app; ~10 demos and 2–3 paid conversions. It didn't fully work out: cold outbound was slow to convert.`).
 - IIT Mandi: +12.2% (GRL) and +5.6% (CST) on unseen devices (DCASE TAU 2020), PaSST, 16.9k+ clips; SVHN → MNIST 92.5% in its "More".
 - Education: B.Tech, Computer Science & Business Systems, RSET, Oct 2022 – May 2026, CGPA 8.34, MeitY IndiaAI Fellowship (₹1,00,000).
